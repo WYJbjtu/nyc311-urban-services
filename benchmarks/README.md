@@ -64,9 +64,12 @@ projection, while the normalized layout enforces reference integrity.
 For each case the runner compares ordered results before timing. It records
 baseline and candidate-index plans on both layouts, plus table bytes, index
 bytes, owned-sequence bytes, load time and a bounded fact-upsert probe. The
-probe updates ingestion time on conflicting keys and rolls back its logical
-changes. It measures database writes only. Report full ETL performance
-separately. All experimental DDL and writes target session-local tables.
+probe updates ingestion time on conflicting keys and runs after the read and
+storage measurements. It runs once per configuration, with the candidate
+first, so cache and rolled-back page changes can affect the second run.
+Treat these values as indicative database write costs. Report full ETL
+performance separately. All experimental DDL and writes target session-local
+tables.
 
 The comparison measures warm runs with alternating layout order. The candidate
 phase follows baseline. Plans on temporary relations report local buffers and

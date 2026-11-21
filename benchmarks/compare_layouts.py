@@ -314,7 +314,6 @@ def compare(
             enabled = tuple(q for q in cases if q.name != "q5_radius_search" or manifest["points"])
             load_ms = create_layouts(conn)
             baseline = measure(conn, enabled, repetitions, rows)
-            baseline["upsert_probe"] = replay_write_cost(conn, rows)
             build_ms = {
                 "normalized": time_sql(conn, [CANDIDATE]),
                 "flat": time_sql(
@@ -327,7 +326,12 @@ def compare(
                 ),
             }
             candidate = measure(conn, enabled, repetitions, rows)
+            # Rolled-back writes can still change relation pages. Measure reads and
+            # relation sizes before either write probe.
             candidate["upsert_probe"] = replay_write_cost(conn, rows)
+            conn.exec_driver_sql("DROP INDEX pg_temp.ix_requests_agency_created_candidate")
+            conn.exec_driver_sql("DROP INDEX pg_temp.ix_requests_agency_created_flat")
+            baseline["upsert_probe"] = replay_write_cost(conn, rows)
             results[rows] = {
                 "cohort": {**manifest, "agency_matches": agency_count},
                 "layout_load_ms": load_ms,
