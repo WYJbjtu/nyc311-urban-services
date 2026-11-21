@@ -1,0 +1,21 @@
+name: nyc311-platform
+services:
+  db:
+    image: postgis/postgis:16-3.7@sha256:598aed6d6c562b21e071701e6f8ac3092eece7ae332418347025f9e38bcb351f
+    environment:
+      POSTGRES_DB: nyc311
+      POSTGRES_USER: nyc311_local
+      POSTGRES_PASSWORD: ${NYC311_DB_PASSWORD:?Initialize the project .env first}
+    ports:
+      - "127.0.0.1:${NYC311_DB_PORT:-15439}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "5432", "-U", "nyc311_local", "-d", "nyc311"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  pgdata:

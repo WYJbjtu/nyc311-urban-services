@@ -1,0 +1,85 @@
+# NYC 311 Urban Service Request Database Platform
+
+Track 1 database application project. This bootstrap gives the team a reproducible development database, a FastAPI liveness endpoint, and a React client that displays the endpoint's status. It does **not** ingest requests, create application tables or run migrations.
+
+## Prerequisites and isolation
+
+Use Python **3.12**, uv (CI: **0.13.6**), Node **24.x** with npm, Git and Docker with Compose v2+ (`docker compose`). Check `uv python find 3.12`, `uv --version`, `node --version`, `npm --version`, `docker version`, `docker compose version`. If anything is missing, stop and arrange installation with the developer; don't change global settings. The first sync, install and image pull need registry access. Dependency graph and hashes are tracked in `uv.lock` and `frontend/package-lock.json`.
+
+- **WSL2:** keep the checkout under `~/projects`, use WSL-installed uv/Node and a Linux Docker engine or Docker Desktop with integration enabled for that distro. Run everything from that shell.
+- **Native Windows:** use PowerShell in a Windows checkout with Windows uv/Node and Docker Desktop in Linux-container mode. Do not share `.venv` or `node_modules` between Windows and WSL. `.gitattributes` handles line endings; no global Git setting is required.
+- Work at the repository root. Confirm `docker context show` is the intended **local** engine. Use no `COMPOSE_*` overrides or alternate Compose files. `docker ps -a`, `docker network ls` and `docker volume ls` should show no unrelated resources with the `nyc311-platform` prefix. Never reuse, stop or reset a conflicting service.
+- Before first startup, check `ss -ltn 'sport = :15439'` (WSL) or `Get-NetTCPConnection -State Listen -LocalPort 15439 -ErrorAction SilentlyContinue` (PowerShell); under WSL with Docker Desktop check the Windows side too. An unexpected listener means **stop**: choose a verified free port in `.env` rather than probing the database or displacing its owner. The same rule applies to dev servers on 8000/5173.
+
+## Start locally (WSL or PowerShell)
+
+```sh
+uv sync --locked
+uv run --locked python scripts/init_env.py
+npm --prefix frontend ci
+docker compose config --quiet
+docker compose up -d --wait --wait-timeout 120 db
+docker compose ps
+docker compose port db 5432
+docker compose exec -T db psql -X -U nyc311_local -d nyc311 -c "SELECT current_database(), version(), postgis_full_version();"
+```
+
+The initializer fills the `.env.example` placeholder with a random local password, creates gitignored `.env` and never replaces it. On Windows, keep the file in a private checkout. Change `NYC311_DB_PORT` there **before** starting if necessary. Do not set conflicting shell overrides for `NYC311_DB_*`; do not use generic `POSTGRES_*`, `PGHOST` or `DATABASE_URL` to configure this project. Avoid printing expanded Compose config or environment. The password initializes a fresh volume only; changing `.env` does not rotate an existing database password.
+
+Compose project `nyc311-platform` runs only `db`: [postgis/postgis:16-3.7](https://github.com/postgis/docker-postgis#readme) (PostgreSQL 16 / PostGIS 3.7, Debian, upstream linux/amd64 image; Compose pins the published manifest digest for repeatability. Review and update the pin for security patches). The image initializes PostGIS in `nyc311`. Dedicated volume `nyc311-platform_pgdata` persists `/var/lib/postgresql/data`; the `nyc311-platform_default` network is not shared. `nyc311_local` is an initialization role for **local development only**. Use restricted application roles before deployment.
+
+| Caller | Database endpoint |
+| --- | --- |
+| Local Python | `127.0.0.1:15439/nyc311` (or the configured host port) |
+| Future services on this Compose network | `db:5432/nyc311` (never the published port) |
+
+`backend.app.db.config.database_url()` constructs the SQLAlchemy/psycopg URL without opening a connection. Use `in_compose=True` only inside this project's network and explicitly inject `NYC311_DB_PASSWORD` into the calling service. No fallback to other databases. The API currently needs no DB connection.
+
+In **two terminals**, from the root:
+
+```sh
+uv run --locked --env-file .env uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+```sh
+npm --prefix frontend run dev
+```
+
+Open <http://127.0.0.1:5173>. Vite proxies `/health` to FastAPI at <http://127.0.0.1:8000/health>; expect `{"status":"ok"}`. This is process liveness, not database readiness. Stop the dev servers with Ctrl+C; `docker compose stop db` stops **only the project database**, retaining the volume. Restart with the same `up` command. If Docker is unavailable, the API, UI and non-integration checks still work.
+
+## Validation
+
+```sh
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pytest
+npm --prefix frontend run build
+```
+
+Default pytest skips the live DB test. With the project's `db` healthy, enable the read-only version/extension test explicitly (it executes SQL inside that exact Compose service, not against an arbitrary host PostgreSQL):
+
+```sh
+# WSL / bash
+NYC311_TEST_DB=1 uv run --locked pytest -m integration
+curl --fail http://127.0.0.1:8000/health  # API must be running
+```
+
+```powershell
+# Windows PowerShell
+$env:NYC311_TEST_DB = '1'
+try { uv run --locked pytest -m integration } finally { Remove-Item Env:NYC311_TEST_DB }
+Invoke-RestMethod http://127.0.0.1:8000/health  # API must be running
+```
+
+CI runs locked Python tests, Ruff lint/format, the opt-in PostgreSQL/PostGIS check and a clean npm install + TypeScript/Vite build. CI uses an ephemeral runner-local password, not repository secrets.
+
+## Team handoff
+
+| Area | Owner and boundary |
+| --- | --- |
+| `docs/`, `migrations/`, `backend/app/db/` | Member 1: review [schema design brief](docs/schema-design.md) with the team before initializing Alembic or defining production tables. |
+| `etl/`, `data/sample/` | Member 2: profile a small permitted, sanitized sample; document fields, IDs, nulls, timestamps and coordinate quality. Never commit bulk data. |
+| `benchmarks/` | Member 3: define query semantics and baselines before adding indexes. |
+| `backend/app/{api,schemas,services}`, `frontend/`, `tests/` | Member 4: extend the vertical slice after agreeing on a read-only API contract. |
+
+See [AGENTS.md](AGENTS.md) for engineering conventions and guardrails.

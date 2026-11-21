@@ -1,0 +1,32 @@
+# Local configuration and generated artifacts
+.env
+.env.*
+!.env.example
+.local/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+coverage/
+.coverage
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+
+# Raw data stays local. Only reviewed small fixtures belong in data/sample.
+data/*
+!data/sample/
+*.csv
+*.jsonl
+*.geojson
+*.parquet
+*.zip
+*.gz
+*.sql.gz
+*.dump
+!data/sample/*.csv
+!data/sample/*.jsonl
