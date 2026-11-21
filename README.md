@@ -1,6 +1,6 @@
 # NYC 311 Urban Service Request Database Platform
 
-Track 1 database application project. This bootstrap gives the team a reproducible development database, a FastAPI liveness endpoint, and a React client that displays the endpoint's status. It does **not** ingest requests, create application tables or run migrations.
+Track 1 database application project. This project provides a PostgreSQL/PostGIS development database, an explicit NYC 311 schema migration, a database-independent FastAPI liveness endpoint and a React status client. Startup does **not** run migrations or ingest requests.
 
 ## Prerequisites and isolation
 
@@ -47,6 +47,18 @@ npm --prefix frontend run dev
 
 Open <http://127.0.0.1:5173>. Vite proxies `/health` to FastAPI at <http://127.0.0.1:8000/health>; expect `{"status":"ok"}`. This is process liveness, not database readiness. Stop the dev servers with Ctrl+C; `docker compose stop db` stops **only the project database**, retaining the volume. Restart with the same `up` command. If Docker is unavailable, the API, UI and non-integration checks still work.
 
+## Install the NYC 311 schema (explicit)
+
+After the ownership checks above, from this checkout with its existing healthy `db` and `.env`:
+
+```sh
+uv run --locked --env-file .env alembic upgrade head
+uv run --locked --env-file .env alembic current
+uv run --locked --env-file .env alembic check
+```
+
+Revision `0001_nyc311_snapshot` creates four application tables and seeds the one NYC feed, not any requests. Do not use a generic URL, `create_all`, or downgrade the application database. See the [migration and refresh handoff](docs/schema-handoff.md) for the disposable test database policy and the [ERD](docs/erd.md) for keys.
+
 ## Validation
 
 ```sh
@@ -56,18 +68,18 @@ uv run --locked pytest
 npm --prefix frontend run build
 ```
 
-Default pytest skips the live DB test. With the project's `db` healthy, enable the read-only version/extension test explicitly (it executes SQL inside that exact Compose service, not against an arbitrary host PostgreSQL):
+Default pytest skips live DB tests. With the verified project's `db` healthy, opt in to the read-only version check and the migration/constraint cycle. The latter **creates and drops only its own newly generated scratch database** in that cluster, not the `nyc311` database. It needs the project-local credentials and permission to create a database and enable PostGIS there:
 
 ```sh
 # WSL / bash
-NYC311_TEST_DB=1 uv run --locked pytest -m integration
+NYC311_TEST_DB=1 uv run --locked --env-file .env pytest -m integration
 curl --fail http://127.0.0.1:8000/health  # API must be running
 ```
 
 ```powershell
 # Windows PowerShell
 $env:NYC311_TEST_DB = '1'
-try { uv run --locked pytest -m integration } finally { Remove-Item Env:NYC311_TEST_DB }
+try { uv run --locked --env-file .env pytest -m integration } finally { Remove-Item Env:NYC311_TEST_DB }
 Invoke-RestMethod http://127.0.0.1:8000/health  # API must be running
 ```
 
@@ -77,7 +89,7 @@ CI runs locked Python tests, Ruff lint/format, the opt-in PostgreSQL/PostGIS che
 
 | Area | Owner and boundary |
 | --- | --- |
-| `docs/`, `migrations/`, `backend/app/db/` | Member 1: review [schema design brief](docs/schema-design.md) with the team before initializing Alembic or defining production tables. |
+| `docs/`, `migrations/`, `backend/app/db/` | Member 1: maintain the reviewed [schema, constraints and query contracts](docs/schema-design.md); use Alembic for changes. |
 | `etl/`, `data/sample/` | Member 2: profile a small permitted, sanitized sample; document fields, IDs, nulls, timestamps and coordinate quality. Never commit bulk data. |
 | `benchmarks/` | Member 3: define query semantics and baselines before adding indexes. |
 | `backend/app/{api,schemas,services}`, `frontend/`, `tests/` | Member 4: extend the vertical slice after agreeing on a read-only API contract. |
