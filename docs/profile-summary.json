@@ -1,0 +1,597 @@
+{
+  "columns": {
+    ":@computed_region_92fq_4b7q": {
+      "distinct_present": 51,
+      "missing": 137,
+      "missing_pct": 2.74
+    },
+    ":@computed_region_f5dn_yrer": {
+      "distinct_present": 69,
+      "missing": 137,
+      "missing_pct": 2.74
+    },
+    ":@computed_region_sbqj_enih": {
+      "distinct_present": 77,
+      "missing": 137,
+      "missing_pct": 2.74
+    },
+    ":@computed_region_yeji_bk3q": {
+      "distinct_present": 5,
+      "missing": 137,
+      "missing_pct": 2.74
+    },
+    "address_type": {
+      "distinct_present": 5,
+      "missing": 943,
+      "missing_pct": 18.86
+    },
+    "agency": {
+      "distinct_present": 15,
+      "missing": 0,
+      "missing_pct": 0.0
+    },
+    "agency_name": {
+      "distinct_present": 15,
+      "missing": 0,
+      "missing_pct": 0.0
+    },
+    "bbl": {
+      "distinct_present": 3474,
+      "missing": 619,
+      "missing_pct": 12.38
+    },
+    "borough": {
+      "distinct_present": 6,
+      "missing": 10,
+      "missing_pct": 0.2
+    },
+    "bridge_highway_direction": {
+      "distinct_present": 13,
+      "missing": 4979,
+      "missing_pct": 99.58
+    },
+    "bridge_highway_name": {
+      "distinct_present": 19,
+      "missing": 4969,
+      "missing_pct": 99.38
+    },
+    "bridge_highway_segment": {
+      "distinct_present": 16,
+      "missing": 4969,
+      "missing_pct": 99.38
+    },
+    "city": {
+      "distinct_present": 75,
+      "missing": 323,
+      "missing_pct": 6.46
+    },
+    "closed_date": {
+      "distinct_present": 4312,
+      "missing": 111,
+      "missing_pct": 2.22
+    },
+    "community_board": {
+      "distinct_present": 73,
+      "missing": 10,
+      "missing_pct": 0.2
+    },
+    "complaint_type": {
+      "distinct_present": 125,
+      "missing": 0,
+      "missing_pct": 0.0
+    },
+    "council_district": {
+      "distinct_present": 51,
+      "missing": 156,
+      "missing_pct": 3.12
+    },
+    "created_date": {
+      "distinct_present": 4221,
+      "missing": 0,
+      "missing_pct": 0.0
+    },
+    "cross_street_1": {
+      "distinct_present": 1708,
+      "missing": 1208,
+      "missing_pct": 24.16
+    },
+    "cross_street_2": {
+      "distinct_present": 1696,
+      "missing": 1211,
+      "missing_pct": 24.22
+    },
+    "descriptor": {
+      "distinct_present": 373,
+      "missing": 18,
+      "missing_pct": 0.36
+    },
+    "descriptor_2": {
+      "distinct_present": 270,
+      "missing": 3232,
+      "missing_pct": 64.64
+    },
+    "due_date": {
+      "distinct_present": 8,
+      "missing": 4978,
+      "missing_pct": 99.56
+    },
+    "facility_type": {
+      "distinct_present": 2,
+      "missing": 4648,
+      "missing_pct": 92.96
+    },
+    "incident_address": {
+      "distinct_present": 3896,
+      "missing": 234,
+      "missing_pct": 4.68
+    },
+    "incident_zip": {
+      "distinct_present": 181,
+      "missing": 110,
+      "missing_pct": 2.2
+    },
+    "intersection_street_1": {
+      "distinct_present": 1547,
+      "missing": 1446,
+      "missing_pct": 28.92
+    },
+    "intersection_street_2": {
+      "distinct_present": 1580,
+      "missing": 1449,
+      "missing_pct": 28.98
+    },
+    "landmark": {
+      "distinct_present": 1441,
+      "missing": 1870,
+      "missing_pct": 37.4
+    },
+    "latitude": {
+      "distinct_present": 4013,
+      "missing": 136,
+      "missing_pct": 2.72
+    },
+    "location": {
+      "distinct_present": 4013,
+      "missing": 136,
+      "missing_pct": 2.72
+    },
+    "location_type": {
+      "distinct_present": 45,
+      "missing": 659,
+      "missing_pct": 13.18
+    },
+    "longitude": {
+      "distinct_present": 4013,
+      "missing": 136,
+      "missing_pct": 2.72
+    },
+    "open_data_channel_type": {
+      "distinct_present": 4,
+      "missing": 0,
+      "missing_pct": 0.0
+    },
+    "park_borough": {
+      "distinct_present": 6,
+      "missing": 10,
+      "missing_pct": 0.2
+    },
+    "park_facility_name": {
+      "distinct_present": 18,
+      "missing": 0,
+      "missing_pct": 0.0
+    },
+    "police_precinct": {
+      "distinct_present": 78,
+      "missing": 0,
+      "missing_pct": 0.0
+    },
+    "resolution_action_updated_date": {
+      "distinct_present": 4030,
+      "missing": 41,
+      "missing_pct": 0.82
+    },
+    "resolution_description": {
+      "distinct_present": 262,
+      "missing": 135,
+      "missing_pct": 2.7
+    },
+    "road_ramp": {
+      "distinct_present": 3,
+      "missing": 4987,
+      "missing_pct": 99.74
+    },
+    "status": {
+      "distinct_present": 6,
+      "missing": 0,
+      "missing_pct": 0.0
+    },
+    "street_name": {
+      "distinct_present": 1860,
+      "missing": 235,
+      "missing_pct": 4.7
+    },
+    "taxi_company_borough": {
+      "distinct_present": 2,
+      "missing": 4998,
+      "missing_pct": 99.96
+    },
+    "taxi_pick_up_location": {
+      "distinct_present": 47,
+      "missing": 4946,
+      "missing_pct": 98.92
+    },
+    "unique_key": {
+      "distinct_present": 5000,
+      "missing": 0,
+      "missing_pct": 0.0
+    },
+    "vehicle_type": {
+      "distinct_present": 5,
+      "missing": 4942,
+      "missing_pct": 98.84
+    },
+    "x_coordinate_state_plane": {
+      "distinct_present": 3901,
+      "missing": 136,
+      "missing_pct": 2.72
+    },
+    "y_coordinate_state_plane": {
+      "distinct_present": 3949,
+      "missing": 136,
+      "missing_pct": 2.72
+    }
+  },
+  "dataset": "erm2-nwe9",
+  "dependencies": {
+    "agency -> agency_name": {
+      "determinants": 15,
+      "distinct_pairs": 15,
+      "examples_truncated": {},
+      "multi_valued": 0
+    },
+    "agency_name -> agency": {
+      "determinants": 15,
+      "distinct_pairs": 15,
+      "examples_truncated": {},
+      "multi_valued": 0
+    },
+    "borough -> incident_zip": {
+      "determinants": 5,
+      "distinct_pairs": 182,
+      "examples_truncated": {
+        "BRONX": [
+          "10451",
+          "10452",
+          "10453",
+          "10454"
+        ],
+        "BROOKLYN": [
+          "11201",
+          "11203",
+          "11204",
+          "11205"
+        ],
+        "MANHATTAN": [
+          "10001",
+          "10002",
+          "10003",
+          "10004"
+        ],
+        "QUEENS": [
+          "11001",
+          "11004",
+          "11101",
+          "11102"
+        ]
+      },
+      "multi_valued": 5
+    },
+    "complaint_type -> agency": {
+      "determinants": 125,
+      "distinct_pairs": 128,
+      "examples_truncated": {
+        "Consumer Complaint": [
+          "DCA",
+          "DCWP"
+        ],
+        "Encampment": [
+          "DHS",
+          "NYPD"
+        ],
+        "Graffiti": [
+          "DSNY",
+          "NYPD"
+        ]
+      },
+      "multi_valued": 3
+    },
+    "complaint_type -> descriptor": {
+      "determinants": 125,
+      "distinct_pairs": 399,
+      "examples_truncated": {
+        "APPLIANCE": [
+          "ELECTRIC/GAS RANGE",
+          "REFRIGERATOR"
+        ],
+        "Air Quality": [
+          "Air: Dust, Construction/Demolition (AE4)",
+          "Air: Dust, Other (Use Comments) (AE5)",
+          "Air: Odor/Fumes, Vehicle Idling (AD3)",
+          "Air: Other Air Problem (Use Comments) (AZZ)"
+        ],
+        "Animal in a Park": [
+          "Dog Off Leash",
+          "Wildlife Sighting"
+        ],
+        "Animal-Abuse": [
+          "Chained",
+          "Neglected",
+          "No Shelter",
+          "Tortured"
+        ]
+      },
+      "multi_valued": 80
+    },
+    "descriptor -> complaint_type": {
+      "determinants": 373,
+      "distinct_pairs": 399,
+      "examples_truncated": {
+        "Banging/Pounding": [
+          "Noise - Commercial",
+          "Noise - Residential"
+        ],
+        "Blocked - Construction": [
+          "Sidewalk Condition",
+          "Street Condition"
+        ],
+        "Bus Stop": [
+          "Street Sign - Damaged",
+          "Street Sign - Dangling"
+        ],
+        "Car/Truck Music": [
+          "Noise - Commercial",
+          "Noise - Vehicle"
+        ]
+      },
+      "multi_valued": 15
+    },
+    "incident_zip -> borough": {
+      "determinants": 181,
+      "distinct_pairs": 182,
+      "examples_truncated": {
+        "10463": [
+          "BRONX",
+          "MANHATTAN"
+        ]
+      },
+      "multi_valued": 1
+    }
+  },
+  "duplicate_excess_full_rows": 0,
+  "duplicate_excess_nonblank_keys": 0,
+  "frequencies": {
+    "agency": {
+      "DCA": 2,
+      "DCWP": 31,
+      "DEP": 192,
+      "DHS": 43,
+      "DOB": 135,
+      "DOE": 3,
+      "DOHMH": 105,
+      "DOT": 356,
+      "DPR": 164,
+      "DSNY": 368,
+      "EDC": 17,
+      "HPD": 809,
+      "NYPD": 2695,
+      "OSE": 25,
+      "TLC": 55
+    },
+    "borough": {
+      "BRONX": 1067,
+      "BROOKLYN": 1383,
+      "MANHATTAN": 1036,
+      "QUEENS": 1221,
+      "STATEN ISLAND": 278,
+      "Unspecified": 5
+    },
+    "open_data_channel_type": {
+      "MOBILE": 989,
+      "ONLINE": 2173,
+      "PHONE": 1388,
+      "UNKNOWN": 450
+    },
+    "status": {
+      "Assigned": 2,
+      "Closed": 4892,
+      "In Progress": 55,
+      "Open": 45,
+      "Pending": 5,
+      "Started": 1
+    }
+  },
+  "metadata_url": "https://data.cityofnewyork.us/api/views/erm2-nwe9.json",
+  "non_decimal_ids": 0,
+  "present_zip_not_five_digits": 0,
+  "retrieval_started_utc": "2026-11-21T09:36:24+00:00",
+  "rows": 5000,
+  "rows_updated_utc": "2026-11-21T03:11:07+00:00",
+  "spatial": {
+    "borough_by_computed_region_valid_pairs": {
+      "1": {
+        "STATEN ISLAND": 264
+      },
+      "2": {
+        "BROOKLYN": 1371
+      },
+      "3": {
+        "QUEENS": 1195
+      },
+      "4": {
+        "BRONX": 2,
+        "MANHATTAN": 1007
+      },
+      "5": {
+        "BRONX": 1024
+      }
+    },
+    "counts": {
+      "both_missing": 136,
+      "comparable_points": 4864,
+      "outside_rough_nyc_box": 0,
+      "point_disagrees_gt_1e-6_degrees": 0,
+      "valid_pairs": 4864
+    },
+    "latitude_range": [
+      40.50120250034442,
+      40.909606907599944
+    ],
+    "longitude_range": [
+      -74.2526338161475,
+      -73.70773438412964
+    ]
+  },
+  "temporal": {
+    "close_presence_by_status": {
+      "Assigned": {
+        "dated": 2
+      },
+      "Closed": {
+        "dated": 4882,
+        "missing_close": 10
+      },
+      "In Progress": {
+        "missing_close": 55
+      },
+      "Open": {
+        "dated": 3,
+        "missing_close": 42
+      },
+      "Pending": {
+        "dated": 2,
+        "missing_close": 3
+      },
+      "Started": {
+        "missing_close": 1
+      }
+    },
+    "formats": {
+      "closed_date": {
+        "iso_milliseconds_no_offset": 4889,
+        "naive": 4889,
+        "possible_fold": 232,
+        "possible_gap": 1
+      },
+      "created_date": {
+        "iso_milliseconds_no_offset": 5000,
+        "naive": 5000,
+        "possible_fold": 49
+      },
+      "due_date": {
+        "iso_milliseconds_no_offset": 22,
+        "naive": 22
+      },
+      "resolution_action_updated_date": {
+        "iso_milliseconds_no_offset": 4959,
+        "naive": 4959,
+        "possible_fold": 232,
+        "possible_gap": 1
+      }
+    },
+    "min_median_max_hours_all_pairs": [
+      -32.017,
+      2.283,
+      45511.896
+    ],
+    "naive_pairs": 4889,
+    "negative": 3,
+    "over_365_days": 85,
+    "zero": 130
+  },
+  "top_categories": [
+    [
+      "Noise - Residential",
+      907
+    ],
+    [
+      "Illegal Parking",
+      606
+    ],
+    [
+      "HEAT/HOT WATER",
+      390
+    ],
+    [
+      "Noise - Street/Sidewalk",
+      278
+    ],
+    [
+      "Blocked Driveway",
+      247
+    ],
+    [
+      "Noise - Commercial",
+      189
+    ],
+    [
+      "Illegal Fireworks",
+      167
+    ],
+    [
+      "Street Condition",
+      131
+    ],
+    [
+      "UNSANITARY CONDITION",
+      128
+    ],
+    [
+      "Street Light Condition",
+      100
+    ]
+  ],
+  "unexpected_fields": [],
+  "view_modified_utc": "2025-12-29T15:25:00+00:00",
+  "windows": [
+    {
+      "returned": 500,
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?%24select=%2A%2C+%60%3A%40computed_region_f5dn_yrer%60%2C+%60%3A%40computed_region_yeji_bk3q%60%2C+%60%3A%40computed_region_sbqj_enih%60%2C+%60%3A%40computed_region_92fq_4b7q%60&%24where=created_date+%3E%3D+%272020-02-12T08%3A00%3A00%27+AND+created_date+%3C+%272020-02-13T08%3A00%3A00%27&%24order=created_date+ASC%2C+unique_key+ASC&%24limit=500"
+    },
+    {
+      "returned": 500,
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?%24select=%2A%2C+%60%3A%40computed_region_f5dn_yrer%60%2C+%60%3A%40computed_region_yeji_bk3q%60%2C+%60%3A%40computed_region_sbqj_enih%60%2C+%60%3A%40computed_region_92fq_4b7q%60&%24where=created_date+%3E%3D+%272020-08-22T18%3A00%3A00%27+AND+created_date+%3C+%272020-08-23T18%3A00%3A00%27&%24order=created_date+ASC%2C+unique_key+ASC&%24limit=500"
+    },
+    {
+      "returned": 500,
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?%24select=%2A%2C+%60%3A%40computed_region_f5dn_yrer%60%2C+%60%3A%40computed_region_yeji_bk3q%60%2C+%60%3A%40computed_region_sbqj_enih%60%2C+%60%3A%40computed_region_92fq_4b7q%60&%24where=created_date+%3E%3D+%272021-03-14T01%3A00%3A00%27+AND+created_date+%3C+%272021-03-15T01%3A00%3A00%27&%24order=created_date+ASC%2C+unique_key+ASC&%24limit=500"
+    },
+    {
+      "returned": 500,
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?%24select=%2A%2C+%60%3A%40computed_region_f5dn_yrer%60%2C+%60%3A%40computed_region_yeji_bk3q%60%2C+%60%3A%40computed_region_sbqj_enih%60%2C+%60%3A%40computed_region_92fq_4b7q%60&%24where=created_date+%3E%3D+%272021-11-07T00%3A00%3A00%27+AND+created_date+%3C+%272021-11-08T00%3A00%3A00%27&%24order=created_date+ASC%2C+unique_key+ASC&%24limit=500"
+    },
+    {
+      "returned": 500,
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?%24select=%2A%2C+%60%3A%40computed_region_f5dn_yrer%60%2C+%60%3A%40computed_region_yeji_bk3q%60%2C+%60%3A%40computed_region_sbqj_enih%60%2C+%60%3A%40computed_region_92fq_4b7q%60&%24where=created_date+%3E%3D+%272022-05-18T12%3A00%3A00%27+AND+created_date+%3C+%272022-05-19T12%3A00%3A00%27&%24order=created_date+ASC%2C+unique_key+ASC&%24limit=500"
+    },
+    {
+      "returned": 500,
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?%24select=%2A%2C+%60%3A%40computed_region_f5dn_yrer%60%2C+%60%3A%40computed_region_yeji_bk3q%60%2C+%60%3A%40computed_region_sbqj_enih%60%2C+%60%3A%40computed_region_92fq_4b7q%60&%24where=created_date+%3E%3D+%272023-01-09T04%3A00%3A00%27+AND+created_date+%3C+%272023-01-10T04%3A00%3A00%27&%24order=created_date+ASC%2C+unique_key+ASC&%24limit=500"
+    },
+    {
+      "returned": 500,
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?%24select=%2A%2C+%60%3A%40computed_region_f5dn_yrer%60%2C+%60%3A%40computed_region_yeji_bk3q%60%2C+%60%3A%40computed_region_sbqj_enih%60%2C+%60%3A%40computed_region_92fq_4b7q%60&%24where=created_date+%3E%3D+%272023-09-23T16%3A00%3A00%27+AND+created_date+%3C+%272023-09-24T16%3A00%3A00%27&%24order=created_date+ASC%2C+unique_key+ASC&%24limit=500"
+    },
+    {
+      "returned": 500,
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?%24select=%2A%2C+%60%3A%40computed_region_f5dn_yrer%60%2C+%60%3A%40computed_region_yeji_bk3q%60%2C+%60%3A%40computed_region_sbqj_enih%60%2C+%60%3A%40computed_region_92fq_4b7q%60&%24where=created_date+%3E%3D+%272024-07-04T20%3A00%3A00%27+AND+created_date+%3C+%272024-07-05T20%3A00%3A00%27&%24order=created_date+ASC%2C+unique_key+ASC&%24limit=500"
+    },
+    {
+      "returned": 500,
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?%24select=%2A%2C+%60%3A%40computed_region_f5dn_yrer%60%2C+%60%3A%40computed_region_yeji_bk3q%60%2C+%60%3A%40computed_region_sbqj_enih%60%2C+%60%3A%40computed_region_92fq_4b7q%60&%24where=created_date+%3E%3D+%272025-10-17T10%3A00%3A00%27+AND+created_date+%3C+%272025-10-18T10%3A00%3A00%27&%24order=created_date+ASC%2C+unique_key+ASC&%24limit=500"
+    },
+    {
+      "returned": 500,
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?%24select=%2A%2C+%60%3A%40computed_region_f5dn_yrer%60%2C+%60%3A%40computed_region_yeji_bk3q%60%2C+%60%3A%40computed_region_sbqj_enih%60%2C+%60%3A%40computed_region_92fq_4b7q%60&%24where=created_date+%3E%3D+%272026-11-15T00%3A00%3A00%27+AND+created_date+%3C+%272026-11-16T00%3A00%3A00%27&%24order=created_date+ASC%2C+unique_key+ASC&%24limit=500"
+    }
+  ]
+}

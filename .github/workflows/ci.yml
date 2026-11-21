@@ -19,7 +19,7 @@ jobs:
       - run: uv run --locked python scripts/init_env.py
       - run: docker compose config --quiet
       - run: docker compose up -d --wait --wait-timeout 120 db
-      - run: uv run --locked pytest -m integration
+      - run: uv run --locked --env-file .env pytest -m integration
         env:
           NYC311_TEST_DB: '1'
       - if: always()
