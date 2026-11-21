@@ -1,3 +1,5 @@
+import re
+
 from benchmarks.query_contracts import QUERY_CONTRACTS, contracts_by_name
 
 
@@ -18,7 +20,6 @@ def test_member3_defines_six_stable_query_contracts() -> None:
 def test_query_contracts_are_read_only_and_parameterized() -> None:
     for contract in QUERY_CONTRACTS:
         normalized = contract.sql.lstrip().upper()
-        assert normalized.startswith("SELECT")
+        assert normalized.startswith(("SELECT", "WITH NEARBY AS ("))
         assert ";" not in contract.sql
-        assert "%(" in contract.sql
-        assert contract.parameters
+        assert set(re.findall(r"%\((\w+)\)s", contract.sql)) == contract.parameters.keys()

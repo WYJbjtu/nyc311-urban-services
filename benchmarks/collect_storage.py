@@ -2,41 +2,49 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
 from typing import Any
 
-import psycopg
-from psycopg.conninfo import make_conninfo
+from sqlalchemy import Connection
+
+from backend.app.db.migration_target import project_connection
 
 
-def project_conninfo() -> str:
-    return make_conninfo(
-        host="127.0.0.1",
-        port=int(os.getenv("NYC311_DB_PORT", "15439")),
-        dbname="nyc311",
-        user="nyc311_local",
-        password=os.environ["NYC311_DB_PASSWORD"],
-    )
-
-
-def collect(table_names: list[str]) -> dict[str, Any]:
-    placeholders = ", ".join(["%s"] * len(table_names))
-    sql = f"""
+def relation_sizes(
+    conn: Connection, table_names: list[str], *, temporary: bool = False
+) -> dict[str, Any]:
+    sql = """
         SELECT c.relname AS relation_name,
                pg_table_size(c.oid) AS table_bytes,
                pg_indexes_size(c.oid) AS index_bytes,
                pg_total_relation_size(c.oid) AS total_bytes
         FROM pg_class AS c
         JOIN pg_namespace AS n ON n.oid = c.relnamespace
-        WHERE n.nspname = 'public'
+        WHERE CASE WHEN %(temporary)s THEN n.oid = pg_my_temp_schema()
+                   ELSE n.nspname = 'public' END
           AND c.relkind IN ('r', 'p')
-          AND c.relname IN ({placeholders})
+          AND c.relname::text = ANY(%(names)s::text[])
         ORDER BY c.relname
     """
-    with psycopg.connect(project_conninfo()) as conn, conn.cursor() as cursor:
-        cursor.execute(sql, table_names)
-        rows = cursor.fetchall()
+    rows = conn.exec_driver_sql(sql, {"names": table_names, "temporary": temporary}).all()
+    missing = set(table_names) - {row[0] for row in rows}
+    if missing:
+        raise ValueError(f"Relations not found: {', '.join(sorted(missing))}")
+    sequence_bytes = conn.exec_driver_sql(
+        """
+        SELECT COALESCE(sum(pg_relation_size(seq.oid)), 0)::bigint
+        FROM pg_class AS seq
+        JOIN pg_depend AS d ON d.objid = seq.oid AND d.deptype IN ('a', 'i')
+                            AND d.classid = 'pg_class'::regclass
+                            AND d.refclassid = 'pg_class'::regclass
+        JOIN pg_class AS owner ON owner.oid = d.refobjid
+        JOIN pg_namespace AS n ON n.oid = owner.relnamespace
+        WHERE seq.relkind = 'S' AND owner.relname::text = ANY(%(names)s::text[])
+          AND CASE WHEN %(temporary)s THEN n.oid = pg_my_temp_schema()
+                   ELSE n.nspname = 'public' END
+        """,
+        {"names": table_names, "temporary": temporary},
+    ).scalar_one()
     return {
         "relations": [
             {
@@ -48,6 +56,10 @@ def collect(table_names: list[str]) -> dict[str, Any]:
             for row in rows
         ],
         "requested_relations": table_names,
+        "table_bytes": sum(row[1] for row in rows),
+        "index_bytes": sum(row[2] for row in rows),
+        "total_bytes": sum(row[3] for row in rows),
+        "owned_sequence_bytes": sequence_bytes,
     }
 
 
@@ -62,7 +74,9 @@ def main() -> None:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     tables = args.tables or ["data_sources", "agencies", "categories", "service_requests"]
-    rendered = json.dumps(collect(tables), indent=2) + "\n"
+    with project_connection() as conn:
+        conn.exec_driver_sql("SET TRANSACTION READ ONLY")
+        rendered = json.dumps(relation_sizes(conn, tables), indent=2) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")

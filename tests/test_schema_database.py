@@ -2,6 +2,7 @@
 
 import os
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -14,6 +15,8 @@ from sqlalchemy.orm import Session
 
 from backend.app.db.migration_target import ROOT, project_connection
 from backend.app.db.models import ServiceRequest
+from benchmarks.compare_layouts import compare
+from benchmarks.query_contracts import contracts_by_name
 
 pytestmark = [
     pytest.mark.integration,
@@ -183,3 +186,70 @@ def test_migration_cycle(scratch_db: str) -> None:
             == "nyc-open-data:erm2-nwe9"
         )
         assert conn.exec_driver_sql("SELECT count(*) FROM service_requests").scalar_one() == 0
+
+
+def test_member3_query_and_layout_comparison(scratch_db: str) -> None:
+    cfg = Config(ROOT / "alembic.ini")
+    cfg.attributes["test_database"] = scratch_db
+    command.upgrade(cfg, "head")
+    with project_connection(scratch_db) as conn, conn.begin():
+        conn.exec_driver_sql("""
+            INSERT INTO agencies (source_id, agency_code)
+            SELECT source_id, 'A' FROM data_sources
+            """)
+        conn.exec_driver_sql("INSERT INTO categories(category_label) VALUES ('Noise')")
+        conn.exec_driver_sql("""
+            INSERT INTO service_requests (
+                source_id, external_request_id, agency_code, category_id, created_at, closed_at,
+                status, administrative_area, community_board, position,
+                source_observed_at, mapping_version
+            )
+            SELECT s.source_id, sample.id, sample.agency, c.category_id,
+                   '2025-01-01 12:00', sample.closed_at::timestamp, sample.status,
+                   'QUEENS', '01 QUEENS', 'SRID=4326;POINT(-74 40.75)', now(), 'fixture'
+            FROM data_sources s CROSS JOIN categories c CROSS JOIN (VALUES
+                ('001', 'A', '2025-01-01 12:00', 'Closed'),
+                ('002', NULL, NULL, 'Closed'),
+                ('003', 'A', '2025-01-01 11:00', 'Closed'),
+                ('004', 'A', '2025-01-02 12:00', 'Open')
+            ) AS sample(id, agency, closed_at, status)
+            """)
+        contracts = contracts_by_name()
+        q1 = contracts["q1_request_search"]
+        q1 = replace(q1, parameters={**q1.parameters, "limit": 2})
+        first = conn.exec_driver_sql(q1.sql, q1.parameters).mappings().all()
+        second = (
+            conn.exec_driver_sql(
+                q1.sql,
+                {
+                    **q1.parameters,
+                    "last_time": first[-1]["created_at"],
+                    "last_id": first[-1]["request_id"],
+                },
+            )
+            .mappings()
+            .all()
+        )
+        assert len(first) == len(second) == 2
+        assert {r["request_id"] for r in first}.isdisjoint(r["request_id"] for r in second)
+        q3 = contracts["q3_median_close_time"]
+        close = conn.exec_driver_sql(q3.sql, q3.parameters).mappings().one()
+        assert close["median_close_hours"] == 0
+        assert close["eligible_requests"] == close["closed_missing_date"] == 1
+        assert close["closed_negative_duration"] == close["other_or_missing_status"] == 1
+        report = compare(conn, [2, 4], "2025-01-01", "2025-02-01", "A", 1, (-74, 40.75, 100))
+        for size in (2, 4):
+            tier = report["tiers"][size]
+            assert tier["cohort"]["rows"] == size
+            assert tier["radius_status"] == "measured"
+            assert tier["baseline"]["queries"]["q5_radius_search"]["matching_result_rows"] == size
+            assert (
+                tier["candidate"]["storage"]["normalized"]["index_bytes"]
+                > (tier["baseline"]["storage"]["normalized"]["index_bytes"])
+            )
+        assert (
+            conn.exec_driver_sql("SELECT count(*) FROM public.service_requests").scalar_one() == 4
+        )
+        assert (
+            conn.exec_driver_sql("SELECT to_regclass('pg_temp.service_requests')").scalar() is None
+        )
