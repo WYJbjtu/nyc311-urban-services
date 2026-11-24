@@ -1,12 +1,15 @@
 """Pure parsing helpers shared by the loader and its unit tests.
 
-The SQL staging layer mirrors these rules; keeping a small Python implementation
-lets the repository test the contract without a live database.
+Numeric helpers trim for parsing only. The observation mapper deliberately does
+not use normalise_text to rewrite identifiers or nonblank source labels.
 """
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
+
+WALL = r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d{1,6})?"
 
 WORLD_LON = (-180.0, 180.0)
 WORLD_LAT = (-90.0, 90.0)
@@ -24,11 +27,10 @@ def normalise_text(value: str | None) -> str | None:
 
 def parse_timestamp(value: str | None) -> datetime | None:
     """Parse an ISO-like source timestamp; malformed input becomes ``None``."""
-    cleaned = normalise_text(value)
-    if cleaned is None:
+    if value is None or not re.fullmatch(WALL, value):
         return None
     try:
-        return datetime.fromisoformat(cleaned.replace("T", " "))
+        return datetime.fromisoformat(value)
     except ValueError:
         return None
 

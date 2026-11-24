@@ -1,6 +1,6 @@
 # NYC 311 Urban Service Request Database Platform
 
-Track 1 database application project. This project provides a PostgreSQL/PostGIS development database, an explicit NYC 311 schema migration, a database-independent FastAPI liveness endpoint and a React status client. Startup does **not** run migrations or ingest requests.
+Track 1 database application project. This project provides a PostgreSQL/PostGIS development database, an explicit NYC 311 schema migration, a read-only [NYC snapshot API](docs/api-contract.md), a database-independent FastAPI liveness endpoint and the CityQuery React application shell. Startup does **not** run migrations or ingest requests.
 
 ## Prerequisites and isolation
 
@@ -33,19 +33,21 @@ Compose project `nyc311-platform` runs only `db`: [postgis/postgis:16-3.7](https
 | Local Python | `127.0.0.1:15439/nyc311` (or the configured host port) |
 | Future services on this Compose network | `db:5432/nyc311` (never the published port) |
 
-`backend.app.db.config.database_url()` constructs the SQLAlchemy/psycopg URL without opening a connection. Use `in_compose=True` only inside this project's network and explicitly inject `NYC311_DB_PASSWORD` into the calling service. No fallback to other databases. The API currently needs no DB connection.
+`backend.app.db.config.database_url()` constructs the SQLAlchemy/psycopg URL without opening a connection. Use `in_compose=True` only inside this project's network and explicitly inject `NYC311_DB_PASSWORD` into the calling service. No fallback to other databases. The local API's DB-backed reads require the verified project publication on **15439**. `/health` never needs DB credentials or a connection.
 
 In **two terminals**, from the root:
 
 ```sh
-uv run --locked --env-file .env uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+uv run --locked --env-file .env uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload --no-access-log
 ```
 
 ```sh
 npm --prefix frontend run dev
 ```
 
-Open <http://127.0.0.1:5173>. Vite proxies `/health` to FastAPI at <http://127.0.0.1:8000/health>; expect `{"status":"ok"}`. This is process liveness, not database readiness. Stop the dev servers with Ctrl+C; `docker compose stop db` stops **only the project database**, retaining the volume. Restart with the same `up` command. If Docker is unavailable, the API, UI and non-integration checks still work.
+Open <http://127.0.0.1:5173>. Vite proxies `/health` to FastAPI at <http://127.0.0.1:8000/health>; expect `{"status":"ok"}`. This is process liveness, not database readiness. Stop the dev servers with Ctrl+C; `docker compose stop db` stops **only the project database**, retaining the volume. Restart with the same `up` command. If Docker is unavailable, liveness and the non-integration checks still work; DB-backed endpoints return 503.
+
+For database readiness call `GET http://127.0.0.1:8000/api/v1/ready`. Use `/api/v1/dataset` for the **actual local** accepted count and freshness. The [API contract](docs/api-contract.md) covers bounded search, detail, lookups, analytics, empty results and the unavailable spatial capability. The CityQuery shell uses same-origin `/health` and `/api/v1` through Vite. See the [design system](docs/design-system.md) and [frontend architecture and filter coverage](docs/frontend-architecture.md).
 
 ## Install the NYC 311 schema (explicit)
 
@@ -65,6 +67,7 @@ Revision `0001_nyc311_snapshot` creates four application tables and seeds the on
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pytest
+npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
@@ -94,4 +97,4 @@ CI runs locked Python tests, Ruff lint/format, the opt-in PostgreSQL/PostGIS che
 | `benchmarks/` | Member 3: define query semantics and baselines before adding indexes. |
 | `backend/app/{api,schemas,services}`, `frontend/`, `tests/` | Member 4: extend the vertical slice after agreeing on a read-only API contract. |
 
-See [AGENTS.md](AGENTS.md) for engineering conventions and guardrails.
+See the [integration review](docs/integration-review.md) before considering any real load: the merged ETL is not yet cleared for application ingestion, and the reported reference data is not installed here. [Member 4 backend handoff](docs/member4-backend-handoff.md) covers shared SQL, validation and next steps; [AGENTS.md](AGENTS.md) covers engineering guardrails.

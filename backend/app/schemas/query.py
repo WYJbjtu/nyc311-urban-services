@@ -1,0 +1,67 @@
+"""Public query parameters; never infer a timezone or normalize source labels."""
+
+import re
+from datetime import datetime, timedelta
+from typing import Annotated, Self
+
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+
+MAX_ID = 2**63 - 1
+
+
+def wall_time(value: object) -> datetime:
+    if not isinstance(value, str) or not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:[T ][0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,6})?)?)?",
+        value,
+    ):
+        raise ValueError("Use an ISO date or floating timestamp without an offset")
+    return datetime.fromisoformat(value)
+
+
+def label(value: str) -> str:
+    if not value.strip() or "\x00" in value:
+        raise ValueError("Expected a nonblank source label without NUL")
+    return value
+
+
+Label = Annotated[str, Field(max_length=512), AfterValidator(label)]
+WallTime = Annotated[datetime, BeforeValidator(wall_time)]
+PageSize = Annotated[int, Field(ge=1, le=100)]
+
+
+class Parameters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Window(Parameters):
+    start: WallTime
+    end: WallTime
+
+    @model_validator(mode="after")
+    def bounded(self) -> Self:
+        if not timedelta(0) < self.end - self.start <= timedelta(days=366):
+            raise ValueError("Require start < end and a window of at most 366 days")
+        return self
+
+
+class Search(Window):
+    agency_code: Label | None = None
+    category_label: Label | None = None
+    status: Label | None = None
+    borough: Label | None = None
+    channel: Label | None = None
+    limit: PageSize = 50
+    cursor: Annotated[str, Field(min_length=1, max_length=512)] | None = None
+
+
+class CategoryWindow(Window):
+    category_label: Label | None = None
+
+
+class BoroughWindow(CategoryWindow):
+    borough: Label | None = None
+
+
+class Lookup(Parameters):
+    after: Label | None = None
+    limit: PageSize = 100

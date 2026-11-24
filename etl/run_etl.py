@@ -1,88 +1,157 @@
-"""Run the staging and core load against the project database.
-
-Usage:
-    NYC311_DB_PASSWORD=... python -m etl.run_etl --mapping-version 0001_nyc311_snapshot+etl-1.0.0
-"""
-
-from __future__ import annotations
+"""Accept a verified capture one bounded page transaction at a time."""
 
 import argparse
+from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
-import psycopg
-from psycopg import pq
+from sqlalchemy import Connection
 
-from etl.config import load_settings
+from etl.config import batch, target
+from etl.fetch_nyc311 import MAX_ROWS, SOURCE, VERSION, canonical, digest, records
+from etl.load_raw import land
+from etl.mapping import DATES, TEXT, Invalid, mapped
 
-SQL_DIR = Path(__file__).resolve().parent / "sql"
-SOURCE_KEY = "nyc-open-data:erm2-nwe9"
-DATASET_URL = "https://data.cityofnewyork.us/d/erm2-nwe9"
+SQL = Path(__file__).with_name("sql")
+PAYLOAD = (*TEXT.values(), *DATES.values(), "lon", "lat")
+STAGED = ("external_request_id", *PAYLOAD, "source_row_updated_at", "source_observed_at")
+STORED = """SELECT r.*, c.category_label,
+ ST_X(position::geometry) AS lon, ST_Y(position::geometry) AS lat
+ FROM service_requests r JOIN data_sources s USING(source_id)
+ LEFT JOIN categories c USING(category_id)
+ WHERE s.source_key=%(source_key)s AND external_request_id=ANY(%(keys)s::text[])"""
 
 
-def execute_script(connection: psycopg.Connection, name: str) -> None:
-    """Execute a parameter-free SQL file, allowing multiple statements."""
-    script = (SQL_DIR / name).read_text(encoding="utf-8")
-    result = connection.pgconn.exec_(script.encode("utf-8"))
-    if result.status != pq.ExecStatus.COMMAND_OK:
-        raise RuntimeError(f"{name} failed: {result.error_message.decode(errors='replace')}")
+def classify(row: dict, observed: datetime, old: dict | None) -> tuple[str, str]:
+    if old is None:
+        return "insert", "new_key"
+    prior = old["source_observed_at"]
+    before = old["source_row_updated_at"]
+    now = row["source_row_updated_at"]
+    same = all(row[k] == old[k] for k in PAYLOAD)
+    if observed < prior:
+        return "stale", "contradictory_clock" if now and before and now > before else "older_fetch"
+    if old["mapping_version"] != VERSION:
+        return "hold", "mapping_change"
+    if observed == prior:
+        return ("replay", "identical") if same and before == now else ("conflict", "equal_time")
+    if before is not None and (now is None or now < before or (now == before and not same)):
+        return "hold", "portal_clock"
+    return "update", "newer_fetch"
 
 
-def record_run(connection: psycopg.Connection, mapping_version: str) -> int:
-    """Create the manifest table when missing and open a run row."""
-    connection.execute("CREATE SCHEMA IF NOT EXISTS etl")
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS etl.load_runs (
-            run_id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            started_at      timestamptz NOT NULL,
-            finished_at     timestamptz,
-            mapping_version text NOT NULL,
-            rows_raw        bigint,
-            rows_stg        bigint,
-            rows_loaded     bigint,
-            stats           jsonb,
-            status          text NOT NULL DEFAULT 'running'
+def accept_page(c: Connection, m: dict, i: int, root: Path) -> None:
+    p = m["pages"][i]
+    args = {"capture": m["capture"], "page": i, "source_key": SOURCE, "mapping_version": VERSION}
+    # Match the immutable raw landing to the verified manifest before any acceptance.
+    part = (
+        c.exec_driver_sql(
+            "SELECT * FROM etl_v2.parts WHERE capture=%(capture)s AND page=%(page)s FOR UPDATE",
+            args,
         )
-        """
+        .mappings()
+        .one()
     )
-    row = connection.execute(
-        "INSERT INTO etl.load_runs (started_at, mapping_version) "
-        "VALUES (now(), %s) RETURNING run_id",
-        (mapping_version,),
-    ).fetchone()
-    return int(row[0])
+    if part["manifest_hash"] != digest(canonical(m)):
+        raise ValueError("wrong raw landing")
+    if part["accepted"]:
+        return
+    rows = (
+        c.exec_driver_sql(
+            "SELECT payload FROM etl_v2.raw_rows WHERE capture=%(capture)s "
+            "AND page=%(page)s ORDER BY line",
+            args,
+        )
+        .scalars()
+        .all()
+    )
+    data = (root / p["file"]).read_bytes()
+    if digest(data) != p["sha256"] or rows != records(data):
+        raise ValueError("raw contents differ")
+    # Also excludes non-cooperating ordinary INSERT/UPDATE writers until commit.
+    c.exec_driver_sql("SET LOCAL lock_timeout='5s'")
+    c.exec_driver_sql("SET LOCAL statement_timeout='30s'")
+    c.exec_driver_sql("LOCK TABLE service_requests IN SHARE ROW EXCLUSIVE MODE")
+    if c.exec_driver_sql("SELECT source_key FROM data_sources").scalars().all() != [SOURCE]:
+        raise ValueError("unexpected source registry")
+    grouped = defaultdict(list)
+    audit = []
+    accepted = []
+
+    def record(line: int, key: str | None, action: str, reason: str) -> None:
+        audit.append({**args, "line": line, "key": key, "action": action, "reason": reason})
+
+    bad = set()
+    for line, raw in enumerate(rows):
+        try:
+            row = mapped(raw)
+        except Invalid as e:
+            key = raw.get("unique_key") or None
+            if key:
+                bad.add(key)
+            record(line, key, "reject", str(e))
+            continue
+        grouped[row["external_request_id"]].append((line, row))
+    old = {
+        r["external_request_id"]: r
+        for r in c.exec_driver_sql(STORED, {**args, "keys": list(grouped)}).mappings()
+    }
+    for key, items in grouped.items():
+        _, row = items[0]
+        if key in bad or any(other != row for _, other in items):
+            for line, _ in items:
+                record(line, key, "conflict", "ambiguous_batch")
+            continue
+        action, reason = classify(row, part["observed"], old.get(key))
+        record(items[0][0], key, action, reason)
+        for line, _ in items[1:]:
+            record(line, key, "duplicate", "identical_in_batch")
+        if action in ("insert", "update"):
+            accepted.append({**row, "source_observed_at": part["observed"]})
+    if accepted:
+        inserts = sum(entry["action"] == "insert" for entry in audit)
+        if (
+            c.exec_driver_sql("SELECT count(*) FROM service_requests").scalar_one() + inserts
+            > MAX_ROWS
+        ):
+            raise ValueError("review required before expanding bounded data storage")
+        c.exec_driver_sql((SQL / "02_stg.sql").read_text())
+        c.exec_driver_sql(
+            "INSERT INTO pg_temp.incoming ("
+            + ",".join(STAGED)
+            + ") VALUES ("
+            + ",".join(f"%({k})s" for k in STAGED)
+            + ")",
+            accepted,
+        )
+        for name in ("03b_agencies.sql", "03c_categories.sql", "03d_requests.sql"):
+            result = c.exec_driver_sql((SQL / name).read_text(), args)
+        if result.rowcount != len(accepted):
+            raise ValueError("fact write reconciliation failed")
+    c.exec_driver_sql(
+        "INSERT INTO etl_v2.decisions VALUES "
+        "(%(capture)s,%(page)s,%(line)s,%(key)s,%(action)s,%(reason)s)",
+        audit,
+    )
+    c.exec_driver_sql(
+        "UPDATE etl_v2.parts SET accepted=true WHERE capture=%(capture)s AND page=%(page)s", args
+    )
+
+
+def ingest(c: Connection, root: Path) -> dict:
+    m = land(c, root)
+    for i in range(len(m["pages"])):
+        with batch(c, m["capture"], i, "accept"):
+            accept_page(c, m, i, root)
+    return m
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--mapping-version", default="0001_nyc311_snapshot+etl-1.0.0", help="reviewed mapping id"
-    )
-    args = parser.parse_args()
-
-    settings = load_settings()
-    with psycopg.connect(settings.dsn, autocommit=True) as connection:
-        run_id = record_run(connection, args.mapping_version)
-        execute_script(connection, "02_stg.sql")
-        connection.execute(
-            SQL_DIR.joinpath("03a_source.sql").read_text(encoding="utf-8"),
-            {"source_key": SOURCE_KEY, "dataset_url": DATASET_URL},
-        )
-        connection.execute(
-            SQL_DIR.joinpath("03b_agencies.sql").read_text(encoding="utf-8"),
-            {"source_key": SOURCE_KEY},
-        )
-        connection.execute(SQL_DIR.joinpath("03c_categories.sql").read_text(encoding="utf-8"))
-        connection.execute(
-            SQL_DIR.joinpath("03d_requests.sql").read_text(encoding="utf-8"),
-            {"source_key": SOURCE_KEY, "mapping_version": args.mapping_version},
-        )
-        execute_script(connection, "04_analyze.sql")
-        connection.execute(
-            "UPDATE etl.load_runs SET finished_at = now(), status = 'ok' WHERE run_id = %s",
-            (run_id,),
-        )
-    print(f"etl run {run_id} finished with mapping {args.mapping_version}")
+    a = argparse.ArgumentParser(description=__doc__)
+    a.add_argument("--dir", required=True, type=Path)
+    root = a.parse_args().dir
+    with target() as c:
+        print("Accepted capture:", ingest(c, root)["capture"])
 
 
 if __name__ == "__main__":

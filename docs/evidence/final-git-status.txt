@@ -1,0 +1,80 @@
+ M .github/workflows/ci.yml
+ M README.md
+ M backend/app/db/migration_target.py
+ M backend/app/main.py
+ M benchmarks/README.md
+ M benchmarks/collect_storage.py
+ M benchmarks/compare_layouts.py
+ M benchmarks/report.md
+ M benchmarks/run_benchmark.py
+ M docs/etl-design.md
+ M docs/etl-handoff.md
+ M etl/README.md
+ M etl/config.py
+ M etl/export_bench.py
+ M etl/fetch_nyc311.py
+ M etl/finalize_stats.py
+ M etl/load_raw.py
+ M etl/run_dq.py
+ M etl/run_etl.py
+ M etl/sql/02_stg.sql
+ M etl/sql/03b_agencies.sql
+ M etl/sql/03c_categories.sql
+ M etl/sql/03d_requests.sql
+ M etl/transforms.py
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/main.tsx
+ M frontend/tsconfig.json
+ M frontend/vite.config.ts
+ M tests/test_schema_database.py
+?? backend/app/api/v1.py
+?? backend/app/db/reader.py
+?? backend/app/schemas/query.py
+?? backend/app/schemas/responses.py
+?? backend/app/services/cursors.py
+?? backend/app/services/queries.py
+?? benchmarks/api_check.py
+?? benchmarks/freeze.py
+?? benchmarks/parity.py
+?? benchmarks/summary.py
+?? compose.override.yaml
+?? docs/api-contract.md
+?? docs/design-system.md
+?? docs/evidence/api.json
+?? docs/evidence/final-git-status.txt
+?? docs/evidence/ingestion.json
+?? docs/evidence/initial-git-status.txt
+?? docs/evidence/performance.json
+?? docs/final-data-handoff.md
+?? docs/frontend-architecture.md
+?? docs/integration-review.md
+?? docs/member2-final-validation.md
+?? docs/member3-performance-evaluation.md
+?? docs/member4-backend-handoff.md
+?? docs/spatial-data-validation.md
+?? etl/mapping.py
+?? etl/sql/05_population.sql
+?? etl/validate_capture.py
+?? frontend/public/licenses/lucide.txt
+?? frontend/public/licenses/source-fonts-OFL.txt
+?? frontend/src/App.tsx
+?? frontend/src/analysis/dates.ts
+?? frontend/src/analysis/problemFacet.ts
+?? frontend/src/api/client.ts
+?? frontend/src/api/snapshot.ts
+?? frontend/src/api/useQuery.ts
+?? frontend/src/components/ProblemFilter.tsx
+?? frontend/src/components/QueryResult.tsx
+?? frontend/src/pages/QuickAnalysis.tsx
+?? frontend/src/pages/Workspaces.tsx
+?? frontend/src/styles.css
+?? frontend/tests/foundation.test.ts
+?? frontend/tests/shell.test.tsx
+?? tests/conftest.py
+?? tests/test_acceptance.py
+?? tests/test_api.py
+?? tests/test_api_database.py
+?? tests/test_capture.py
+?? tests/test_evidence.py

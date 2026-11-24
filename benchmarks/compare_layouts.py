@@ -16,8 +16,11 @@ from sqlalchemy import Connection
 
 from backend.app.db.migration_target import project_connection
 from benchmarks.collect_storage import relation_sizes
+from benchmarks.parity import reference, verify
 from benchmarks.query_contracts import QueryContract, contracts_by_name
 from benchmarks.run_benchmark import database_fingerprint, run_once
+from benchmarks.summary import spread
+from etl.fetch_nyc311 import MAX_ROWS
 
 NORMALIZED = ["data_sources", "agencies", "categories", "service_requests"]
 FLAT = "service_requests_flat"
@@ -116,6 +119,8 @@ def cohort(conn: Connection, start: str, end: str, rows: int) -> dict[str, Any]:
                count(*) FILTER (WHERE agency_code IS NULL) AS missing_agency,
                count(*) FILTER (WHERE category_id IS NULL) AS missing_category,
                count(*) FILTER (WHERE administrative_area IS NULL) AS missing_area,
+               count(DISTINCT administrative_area) AS area_labels,
+               min(created_at) AS first_created, max(created_at) AS last_created,
                array_agg(DISTINCT mapping_version) AS mapping_versions
         FROM pg_temp.cohort
         """
@@ -215,13 +220,20 @@ def create_layouts(conn: Connection) -> dict[str, float]:
     return {"normalized": normalized, "flat": flat}
 
 
-def replay_write_cost(conn: Connection, rows: int) -> dict[str, Any]:
+def install_candidate(conn: Connection) -> dict[str, float]:
+    flat = CANDIDATE.replace("agency_created_candidate", "agency_created_flat").replace(
+        "ON pg_temp.service_requests", f"ON pg_temp.{FLAT}"
+    )
+    return {"normalized": time_sql(conn, [CANDIDATE]), "flat": time_sql(conn, [flat])}
+
+
+def replay_write_cost(conn: Connection, rows: int, reverse: bool = False) -> dict[str, Any]:
     batch = min(rows, 1000)
     timings = {}
     for name, relation, key in (
         ("normalized", "service_requests", "source_id"),
         ("flat", FLAT, "source_key"),
-    ):
+    )[:: -1 if reverse else 1]:
         savepoint = conn.begin_nested()
         try:
             timings[name] = time_sql(
@@ -236,6 +248,32 @@ def replay_write_cost(conn: Connection, rows: int) -> dict[str, Any]:
         finally:
             savepoint.rollback()
     return {"batch_rows": batch, "elapsed_ms": timings}
+
+
+def write_trials(conn: Connection, rows: int, reps: int) -> dict:
+    timings = {v: {k: [] for k in ("normalized", "flat")} for v in ("baseline", "candidate")}
+    for i in range(reps):
+        for variant in tuple(timings)[:: -1 if i % 2 else 1]:
+            sp = conn.begin_nested()
+            try:
+                create_layouts(conn)
+                if variant == "candidate":
+                    install_candidate(conn)
+                for table in [*NORMALIZED, FLAT]:
+                    conn.exec_driver_sql(f"ANALYZE pg_temp.{table}")
+                result = replay_write_cost(conn, rows, reverse=bool(i % 2))
+                for k, v in result["elapsed_ms"].items():
+                    timings[variant][k].append(v)
+            finally:
+                sp.rollback()
+    return {
+        v: dict(
+            batch_rows=min(1000, rows),
+            repetitions=reps,
+            client_ms={k: spread(x) for k, x in layouts.items()},
+        )
+        for v, layouts in timings.items()
+    }
 
 
 def measure(
@@ -257,6 +295,20 @@ def measure(
         ]
         if expected != actual:
             raise RuntimeError(f"Normalized and flat results differ for {query.name}")
+        independent, matched = reference(conn, query)
+        verify(expected, independent)
+        if query.name.startswith(("q1", "q5")) and len(expected) == query.parameters["limit"]:
+            anchor = expected[-1]
+            extra = (
+                {"last_time": anchor.created_at}
+                if query.name.startswith("q1")
+                else {"last_distance": anchor.distance_metres}
+            )
+            page = replace(
+                query, parameters={**query.parameters, **extra, "last_id": anchor.request_id}
+            )
+            next_expected, _ = reference(conn, page)
+            verify(conn.exec_driver_sql(page.sql, page.parameters).all(), next_expected)
         runs: dict[str, list[dict[str, Any]]] = {"normalized": [], "flat": []}
         for i in range(repetitions):
             for name in tuple(layouts)[:: -1 if i % 2 else 1]:
@@ -264,6 +316,7 @@ def measure(
         results[query.name] = {
             "parameters": query.parameters,
             "matching_result_rows": len(expected),
+            "matched_facts": matched,
             "layouts": {
                 name: {
                     "runs": values,
@@ -285,19 +338,26 @@ def compare(
     agency: str,
     repetitions: int,
     radius: tuple[float, float, float] | None = None,
+    broad_agency: str | None = None,
 ) -> dict[str, Any]:
-    if repetitions < 1 or not tiers or not all(1 <= n <= 300_000 for n in tiers):
-        raise ValueError("Pass positive repetitions and at least one tier of 1–300,000 rows")
+    if repetitions < 1 or not tiers or not all(1 <= n <= MAX_ROWS for n in tiers):
+        raise ValueError("Pass positive repetitions and at least one bounded tier of 1–5,000 rows")
     cases = workload(start, end, agency, radius)
+    if broad_agency is not None:
+        cases += (
+            replace(
+                cases[0],
+                name="q1_broad_agency",
+                parameters={**cases[0].parameters, "agency_code": broad_agency},
+            ),
+        )
     env = database_fingerprint(conn)
     settings = dict(
         conn.exec_driver_sql("""
         SELECT name, setting FROM pg_settings
         WHERE name IN ('work_mem', 'shared_buffers', 'random_page_cost',
                        'max_parallel_workers_per_gather', 'effective_cache_size', 'jit')
-        """)
-        .tuples()
-        .all()
+        """).all()
     )
     results = {}
     for rows in sorted(set(tiers)):
@@ -312,26 +372,19 @@ def compare(
             if agency_count in (0, rows):
                 raise ValueError(f"Agency must match a proper subset at tier {rows}")
             enabled = tuple(q for q in cases if q.name != "q5_radius_search" or manifest["points"])
-            load_ms = create_layouts(conn)
-            baseline = measure(conn, enabled, repetitions, rows)
-            build_ms = {
-                "normalized": time_sql(conn, [CANDIDATE]),
-                "flat": time_sql(
-                    conn,
-                    [
-                        CANDIDATE.replace(
-                            "agency_created_candidate", "agency_created_flat"
-                        ).replace("ON pg_temp.service_requests", f"ON pg_temp.{FLAT}")
-                    ],
-                ),
-            }
-            candidate = measure(conn, enabled, repetitions, rows)
-            # Rolled-back writes can still change relation pages. Measure reads and
-            # relation sizes before either write probe.
-            candidate["upsert_probe"] = replay_write_cost(conn, rows)
-            conn.exec_driver_sql("DROP INDEX pg_temp.ix_requests_agency_created_candidate")
-            conn.exec_driver_sql("DROP INDEX pg_temp.ix_requests_agency_created_flat")
-            baseline["upsert_probe"] = replay_write_cost(conn, rows)
+            read_layouts = conn.begin_nested()
+            try:
+                load_ms = create_layouts(conn)
+                baseline = measure(conn, enabled, repetitions, rows)
+                build_ms = install_candidate(conn)
+                candidate = measure(conn, enabled, repetitions, rows)
+            finally:
+                read_layouts.rollback()
+            # Fresh equivalent temp relations for each trial: savepoint rollback alone
+            # cannot undo physical bloat from a prior variant's upsert.
+            writes = write_trials(conn, rows, repetitions)
+            candidate["upsert_probe"] = writes["candidate"]
+            baseline["upsert_probe"] = writes["baseline"]
             results[rows] = {
                 "cohort": {**manifest, "agency_matches": agency_count},
                 "layout_load_ms": load_ms,
@@ -375,7 +428,12 @@ def main() -> None:
             conn, args.tier, args.start, args.end, args.agency, args.repetitions, args.radius
         )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, default=str) + "\n", encoding="utf-8")
+    # CLI artifacts must never include exact spatial parameters or plan predicates.
+    from benchmarks.summary import compact
+
+    args.output.write_text(
+        json.dumps(compact(result), indent=2, default=str) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
