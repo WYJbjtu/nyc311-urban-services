@@ -1,4 +1,10 @@
-# Member 4A handoff — read-only backend
+# Member 4 backend handoff — accepted edition
+
+The application reads the verified **3,022,059-fact** single-feed edition. The [current API contract](api-contract.md) documents the shared cohort, facets, reports, regional profiles, extended search/allowlisted detail and evidence projection. `backend/app/services/cohorts.py` emits only reviewed active predicates; `atlas.py` performs aggregation and coverage reconciliation. The reader keeps repeatable-read, read-only, a four-connection pool and the five-second statement timeout. Planning is transaction-locally parameter-aware; see [performance diagnosis](application-query-performance.md). No schema change, point endpoint, ETL on startup, or live benchmarking endpoint. Run checks from [final integration validation](final-integration-validation.md).
+
+## Historical Member 4A record (before ingestion)
+
+The status, row counts, interface gaps and release checklist **below** describe the original foundation only.
 
 **Status:** ready for local nonspatial client integration, not a public deployment. [API contract, types and examples](api-contract.md) · [audit, ETL reproductions and owner actions](integration-review.md). At handoff `nyc311` has exactly **0** requests. Do not confuse it with Member 2's reported reference run, or label synthetic tests as production rows/benchmark results.
 
