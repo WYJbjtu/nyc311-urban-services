@@ -14,19 +14,52 @@ coverage/
 .coverage
 *.tsbuildinfo
 *.log
+logs/
+/compose.override.yaml
+/compose.override.yml
+/docker-compose.override.y*ml
+# Keep real tunnel policies, agent credentials and local TLS material private.
+ngrok*.yml
+ngrok*.yaml
+*-ngrok*.yml
+*-ngrok*.yaml
+.ngrok*/
+traffic-policy*.yml
+traffic-policy*.yaml
+*.key
+*.pem
+*.p12
+*.pfx
+screens/
+screenshots/
+playwright-report/
+test-results/
+*.har
+pgdata/
+PGDATA/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+/benchmarks/results/
+*.backup
+*.sql.bak
+*.wal
 .DS_Store
 Thumbs.db
 
-# Raw data stays local. Only reviewed small fixtures belong in data/sample.
+# Raw data stays local. Allowlist future synthetic fixtures individually, after review.
 data/*
 !data/sample/
+data/sample/*
+!data/sample/.gitkeep
 *.csv
 *.jsonl
 *.geojson
+# Reviewed NYC DCP administrative boundaries only; never incident geography.
+!/frontend/public/geography/nyc-districts.geojson
 *.parquet
 *.zip
 *.gz
 *.sql.gz
 *.dump
-!data/sample/*.csv
-!data/sample/*.jsonl

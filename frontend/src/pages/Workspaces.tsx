@@ -1,0 +1,60 @@
+import { Database, Layers, LibraryBig } from 'lucide-react';
+import type { Snapshot } from '../api/snapshot';
+import type { Query } from '../api/useQuery';
+import { EmptyState, QueryResult } from '../components/QueryResult';
+
+type Props = { snapshot: Query<Snapshot> };
+const levels = [
+  ['New York City', 'Citywide snapshot'],
+  ['Borough', 'Reported borough totals'],
+  ['Neighborhood', 'Reviewed boundaries required'],
+  ['Street and local area', 'Approved local aggregates only'],
+];
+
+export function Explore({ snapshot }: Props) {
+  return <div className="atlas-layout">
+    <aside className="sheet regional" aria-labelledby="regional-heading">
+      <div className="section-marker"><Layers aria-hidden="true" size={18} />Regional statistics</div>
+      <h2 id="regional-heading" className="place">New York City</h2>
+      <QueryResult query={snapshot}>{data => <>
+        <dl className="metrics">
+          <div><dt>Accepted requests</dt><dd className="metric">{data.accepted.toLocaleString('en-US')}</dd></div>
+          <div><dt>Creation range · source wall time</dt><dd>{data.coverage
+            ? <>{data.coverage.first.replace('T', ' ')} <span className="range-to">to</span> {data.coverage.last.replace('T', ' ')}</>
+            : 'No dated records'}</dd></div>
+        </dl>
+        {data.accepted === 0 && <EmptyState title="Local snapshot is empty" />}
+      </>}</QueryResult>
+    </aside>
+    <section className="index-section" aria-labelledby="levels-heading">
+      <h2 id="levels-heading">Geographic index</h2>
+      <ol className="index-list">{levels.map(([unit, meaning], index) => <li key={unit}>
+        <span aria-hidden="true" className="folio">0{index + 1}</span>
+        <span className="unit">{unit}</span><span className="muted">{meaning}</span>
+      </li>)}</ol>
+      <p className="footnote">Boundary navigation is not yet available. Individual request locations are not shown.</p>
+    </section>
+  </div>;
+}
+
+export function DetailedSearch({ snapshot }: Props) {
+  return <section className="sheet text-sheet">
+    <h2>Service requests</h2>
+    <QueryResult query={snapshot}>{data => data.accepted === 0
+      ? <EmptyState title="No accepted requests">The local snapshot contains no records to search.</EmptyState>
+      : <p className="message">Request filters, results and detail are not yet available in this workspace.</p>
+    }</QueryResult>
+  </section>;
+}
+
+export function DatabaseLab() {
+  return <section className="sheet text-sheet" aria-labelledby="evidence-title">
+    <h2 id="evidence-title">Evidence register</h2>
+    <dl className="register">
+      <div><dt><Database size={18} aria-hidden="true" />Schema</dt><dd>NYC snapshot · <code>0001_nyc311_snapshot</code></dd></div>
+      <div><dt><LibraryBig size={18} aria-hidden="true" />Query definitions</dt><dd>Six SQL contracts in the repository</dd></div>
+      <div><dt>Plans and storage</dt><dd>Real-data benchmark results pending</dd></div>
+    </dl>
+    <p className="footnote">Repository evidence, not a live database inspection.</p>
+  </section>;
+}

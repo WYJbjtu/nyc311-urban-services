@@ -1,0 +1,133 @@
+{
+  "status": "passed",
+  "errors": [],
+  "capture": "f7833432-3328-4be9-b310-ff44dbdca871",
+  "manifest_sha256": "dcfa45912da355b0420a7eaaaa6affa51b0bad7e1a6ba55c883e045b60848840",
+  "spec": {
+    "cap": 5000,
+    "clock": "created_date",
+    "end": "2025-01-01T06:00:00",
+    "endpoint": "https://data.cityofnewyork.us/resource/erm2-nwe9.csv",
+    "page_size": 500,
+    "source": "nyc-open-data:erm2-nwe9",
+    "start": "2024-12-31T18:00:00",
+    "version": "nyc311-v2-point-wgs84"
+  },
+  "source_count": 6356,
+  "truncated": true,
+  "downloaded": 5000,
+  "bytes": 1646458,
+  "actions": {
+    "insert": 5000
+  },
+  "reason_counts": {
+    "new_key": 5000
+  },
+  "action_rates": {
+    "insert": 1.0
+  },
+  "outside_bbox_observations": 0,
+  "population": {
+    "requests": 5000,
+    "keys": 5000,
+    "invalid_key": 0,
+    "orphans": 0,
+    "missing_point": 28,
+    "missing_category": 0,
+    "missing_agency": 0,
+    "missing_borough": 0,
+    "unspecified_borough": 1,
+    "closed_no_date": 4,
+    "not_closed_dated": 1,
+    "negative_duration": 0,
+    "undated": 0,
+    "agencies": 12,
+    "categories": 91,
+    "first_created": "2024-12-31 18:00:00",
+    "last_created": "2025-01-01 02:28:51",
+    "last_observed": "2026-11-24 04:42:01.993286+00:00",
+    "last_accepted": "2026-11-24 04:42:34.785346+00:00"
+  },
+  "borough_counts": [
+    {
+      "label": "STATEN ISLAND",
+      "requests": 132
+    },
+    {
+      "label": "Unspecified",
+      "requests": 1
+    },
+    {
+      "label": "BRONX",
+      "requests": 2324
+    },
+    {
+      "label": "MANHATTAN",
+      "requests": 628
+    },
+    {
+      "label": "BROOKLYN",
+      "requests": 975
+    },
+    {
+      "label": "QUEENS",
+      "requests": 940
+    }
+  ],
+  "population_rates": {
+    "missing_point": 0.0056,
+    "missing_category": 0.0,
+    "missing_agency": 0.0,
+    "missing_borough": 0.0,
+    "unspecified_borough": 0.0002,
+    "closed_no_date": 0.0008,
+    "not_closed_dated": 0.0002,
+    "negative_duration": 0.0,
+    "undated": 0.0
+  },
+  "acquisition_wall_seconds": 55.442,
+  "ingest_seconds": 1.0923093470000822,
+  "population_digest": "09bca38795677a74be84572b8f1c4a7b",
+  "replay_unchanged": true,
+  "database_bytes_before": 16604183,
+  "database_bytes_after": 23763991,
+  "etl_relation_bytes": 4628480,
+  "normalized": {
+    "relations": [
+      {
+        "relation_name": "agencies",
+        "table_bytes": 16384,
+        "index_bytes": 16384,
+        "total_bytes": 32768
+      },
+      {
+        "relation_name": "categories",
+        "table_bytes": 16384,
+        "index_bytes": 32768,
+        "total_bytes": 49152
+      },
+      {
+        "relation_name": "data_sources",
+        "table_bytes": 16384,
+        "index_bytes": 32768,
+        "total_bytes": 49152
+      },
+      {
+        "relation_name": "service_requests",
+        "table_bytes": 1335296,
+        "index_bytes": 1040384,
+        "total_bytes": 2375680
+      }
+    ],
+    "requested_relations": [
+      "service_requests",
+      "agencies",
+      "categories",
+      "data_sources"
+    ],
+    "table_bytes": 1384448,
+    "index_bytes": 1122304,
+    "total_bytes": 2506752,
+    "owned_sequence_bytes": 24576
+  }
+}

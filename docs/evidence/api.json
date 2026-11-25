@@ -1,0 +1,102 @@
+{
+  "status": "passed",
+  "population_digest": "09bca38795677a74be84572b8f1c4a7b",
+  "transport": "local ASGI in-process; real pool and DB, one warmup; excludes network",
+  "routes": {
+    "ready": {
+      "http": 200,
+      "client_ms": {
+        "min": 1.6104240003187442,
+        "median": 1.789750999705575,
+        "max": 2.0205959999657352
+      },
+      "repetitions": 5
+    },
+    "dataset": {
+      "http": 200,
+      "client_ms": {
+        "min": 2.0527310007310007,
+        "median": 2.203897999606852,
+        "max": 2.374229000452033
+      },
+      "repetitions": 5
+    },
+    "agencies": {
+      "http": 200,
+      "client_ms": {
+        "min": 1.5915209996819613,
+        "median": 1.835557000049448,
+        "max": 1.8768949994409923
+      },
+      "repetitions": 5
+    },
+    "categories": {
+      "http": 200,
+      "client_ms": {
+        "min": 1.5896090008027386,
+        "median": 1.8138630002795253,
+        "max": 2.0727840001200093
+      },
+      "repetitions": 5
+    },
+    "requests": {
+      "http": 200,
+      "client_ms": {
+        "min": 2.6082909998876858,
+        "median": 2.942320000329346,
+        "max": 3.5014109998883214
+      },
+      "repetitions": 5,
+      "returned": 100
+    },
+    "requests/{id}": {
+      "http": 200,
+      "client_ms": {
+        "min": 1.7382410005666316,
+        "median": 1.914593000037712,
+        "max": 2.2465049996753805
+      },
+      "repetitions": 5
+    },
+    "analytics/agency-category": {
+      "http": 200,
+      "client_ms": {
+        "min": 2.8201509994687513,
+        "median": 3.14504699963436,
+        "max": 3.8005360001989175
+      },
+      "repetitions": 5,
+      "returned": 92
+    },
+    "analytics/closure-duration": {
+      "http": 200,
+      "client_ms": {
+        "min": 6.4169019997279975,
+        "median": 6.77979600004619,
+        "max": 7.278527999915241
+      },
+      "repetitions": 5,
+      "returned": 91
+    },
+    "analytics/boroughs": {
+      "http": 200,
+      "client_ms": {
+        "min": 2.266645000418066,
+        "median": 2.4354629995286814,
+        "max": 2.702099999623897
+      },
+      "repetitions": 5,
+      "returned": 6
+    },
+    "analytics/monthly-volume": {
+      "http": 200,
+      "client_ms": {
+        "min": 2.352884999709204,
+        "median": 2.492974999768194,
+        "max": 2.5807629999690107
+      },
+      "repetitions": 5,
+      "returned": 2
+    }
+  }
+}

@@ -21,12 +21,8 @@ def docker(*args: str) -> str:
     ).stdout.strip()
 
 
-@contextmanager
-def project_connection(database: str = "nyc311") -> Iterator[sa.Connection]:
-    if database != "nyc311" and not (
-        os.getenv("NYC311_TEST_DB") == "1" and TEST_DATABASE.fullmatch(database)
-    ):
-        raise ValueError("Not a project migration database")
+def project_cluster(port: int) -> str:
+    """Verify local Compose ownership before connecting to a published endpoint."""
     if any(
         k.startswith(("COMPOSE_", "PG")) or k in ("DOCKER_CONTEXT", "DOCKER_HOST")
         for k in os.environ
@@ -35,7 +31,6 @@ def project_connection(database: str = "nyc311") -> Iterator[sa.Connection]:
     endpoint = docker("context", "inspect", "--format", "{{.Endpoints.docker.Host}}")
     if not endpoint.startswith(("unix:///", "npipe:////./pipe/")):
         raise RuntimeError("Migration requires a local Docker engine")
-    url = database_url().set(database=database)
     container = docker("compose", "ps", "-q", "db")
     ownership = docker(
         "inspect",
@@ -46,9 +41,9 @@ def project_connection(database: str = "nyc311") -> Iterator[sa.Connection]:
         '{{range (index .NetworkSettings.Ports "5432/tcp")}}{{.HostIp}}:{{.HostPort}} {{end}}',
         container,
     )
-    if ownership != f"nyc311-platform db nyc311-platform_pgdata 127.0.0.1:{url.port}":
+    if ownership != f"nyc311-platform db nyc311-platform_pgdata 127.0.0.1:{port}":
         raise RuntimeError("Wrong Compose owner, volume or port; refusing migration")
-    cluster = docker(
+    return docker(
         "compose",
         "exec",
         "-T",
@@ -62,6 +57,16 @@ def project_connection(database: str = "nyc311") -> Iterator[sa.Connection]:
         "-c",
         "SELECT system_identifier FROM pg_control_system()",
     )
+
+
+@contextmanager
+def project_connection(database: str = "nyc311") -> Iterator[sa.Connection]:
+    if database != "nyc311" and not (
+        os.getenv("NYC311_TEST_DB") == "1" and TEST_DATABASE.fullmatch(database)
+    ):
+        raise ValueError("Not a project migration database")
+    url = database_url().set(database=database)
+    cluster = project_cluster(url.port)
     engine = sa.create_engine(
         url,
         poolclass=sa.pool.NullPool,

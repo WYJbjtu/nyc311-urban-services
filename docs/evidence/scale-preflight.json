@@ -1,0 +1,537 @@
+{
+  "kind": "pre-acquisition inspection",
+  "measured_at_utc": "2026-11-24T05:19:17.206791+00:00",
+  "pilot_digest": "09bca38795677a74be84572b8f1c4a7b",
+  "database": {
+    "database": "nyc311",
+    "postgres": "16.16",
+    "postgis": "3.7.0",
+    "database_bytes": 24787991,
+    "work_mem": "4MB",
+    "default_temp_file_limit": "-1",
+    "temp_tablespaces": "",
+    "max_wal_size": "1GB",
+    "wal_directory_bytes": 50331648,
+    "cumulative_temp_bytes": 0
+  },
+  "capacity": {
+    "wsl_bytes": {
+      "disk_free": 993249304576,
+      "disk_total": 1081101176832,
+      "memory_total": 16771039232,
+      "memory_available": 14505971712,
+      "swap_free": 8589934592
+    },
+    "engine": {
+      "cpus": 8,
+      "memory_bytes": 16771039232
+    },
+    "container_limits": {
+      "nano_cpus": 0,
+      "memory_bytes": 0
+    },
+    "volume_free_bytes": 1021028249600,
+    "windows_drive_free_bytes": {
+      "C": 301002043392,
+      "D": 71328440320,
+      "E": 393023778816,
+      "F": 66256109568
+    },
+    "planning_allowances_gib": {
+      "source_files": 2,
+      "raw_ledger_and_staging": 6,
+      "normalized_and_indexes": 3,
+      "wal": 6,
+      "index_build_workspace": 2,
+      "one_benchmark_tier": 8,
+      "temp_workfiles": 4
+    },
+    "extra_free_headroom_gib": 12,
+    "required_initial_disk_bytes": 46170898432,
+    "initial_capacity_check": true
+  },
+  "durable_pilot_parts": {
+    "parts": 10,
+    "landed": 5000,
+    "all_accepted": true
+  },
+  "accepted_before": 5000,
+  "existing_facts_inside_planned_dates": 1594,
+  "existing_facts_outside_planned_dates": 3406,
+  "pilot_aggregate_coverage": {
+    "day": [
+      {
+        "label": "2024-12-31",
+        "n": 3406
+      },
+      {
+        "label": "2025-01-01",
+        "n": 1594
+      }
+    ],
+    "month": [
+      {
+        "label": "2024-12-01",
+        "n": 3406
+      },
+      {
+        "label": "2025-01-01",
+        "n": 1594
+      }
+    ],
+    "reported_area": [
+      {
+        "label": "BRONX",
+        "n": 2324
+      },
+      {
+        "label": "BROOKLYN",
+        "n": 975
+      },
+      {
+        "label": "MANHATTAN",
+        "n": 628
+      },
+      {
+        "label": "QUEENS",
+        "n": 940
+      },
+      {
+        "label": "STATEN ISLAND",
+        "n": 132
+      },
+      {
+        "label": "Unspecified",
+        "n": 1
+      }
+    ],
+    "agency": [
+      {
+        "label": "DCWP",
+        "n": 9
+      },
+      {
+        "label": "DEP",
+        "n": 80
+      },
+      {
+        "label": "DHS",
+        "n": 13
+      },
+      {
+        "label": "DOB",
+        "n": 39
+      },
+      {
+        "label": "DOHMH",
+        "n": 29
+      },
+      {
+        "label": "DOT",
+        "n": 119
+      },
+      {
+        "label": "DPR",
+        "n": 10
+      },
+      {
+        "label": "DSNY",
+        "n": 74
+      },
+      {
+        "label": "EDC",
+        "n": 56
+      },
+      {
+        "label": "HPD",
+        "n": 379
+      },
+      {
+        "label": "NYPD",
+        "n": 4174
+      },
+      {
+        "label": "TLC",
+        "n": 18
+      }
+    ],
+    "category": [
+      {
+        "label": "APPLIANCE",
+        "n": 8
+      },
+      {
+        "label": "Abandoned Bike",
+        "n": 1
+      },
+      {
+        "label": "Abandoned Vehicle",
+        "n": 19
+      },
+      {
+        "label": "Air Quality",
+        "n": 4
+      },
+      {
+        "label": "Animal in a Park",
+        "n": 2
+      },
+      {
+        "label": "Animal-Abuse",
+        "n": 6
+      },
+      {
+        "label": "Bike/Roller/Skate Chronic",
+        "n": 2
+      },
+      {
+        "label": "Blocked Driveway",
+        "n": 261
+      },
+      {
+        "label": "Boilers",
+        "n": 1
+      },
+      {
+        "label": "Bridge Condition",
+        "n": 3
+      },
+      {
+        "label": "Building/Use",
+        "n": 9
+      },
+      {
+        "label": "Bus Stop Shelter Complaint",
+        "n": 3
+      },
+      {
+        "label": "Commercial Disposal Complaint",
+        "n": 1
+      },
+      {
+        "label": "Construction Lead Dust",
+        "n": 1
+      },
+      {
+        "label": "Consumer Complaint",
+        "n": 9
+      },
+      {
+        "label": "Curb Condition",
+        "n": 4
+      },
+      {
+        "label": "DOOR/WINDOW",
+        "n": 10
+      },
+      {
+        "label": "Damaged Tree",
+        "n": 1
+      },
+      {
+        "label": "Day Care",
+        "n": 1
+      },
+      {
+        "label": "Dead Animal",
+        "n": 6
+      },
+      {
+        "label": "Derelict Vehicles",
+        "n": 15
+      },
+      {
+        "label": "Dirty Condition",
+        "n": 12
+      },
+      {
+        "label": "Disorderly Youth",
+        "n": 1
+      },
+      {
+        "label": "Drinking",
+        "n": 1
+      },
+      {
+        "label": "Drug Activity",
+        "n": 6
+      },
+      {
+        "label": "ELECTRIC",
+        "n": 8
+      },
+      {
+        "label": "ELEVATOR",
+        "n": 1
+      },
+      {
+        "label": "Electrical",
+        "n": 3
+      },
+      {
+        "label": "Elevator",
+        "n": 7
+      },
+      {
+        "label": "Emergency Response Team (ERT)",
+        "n": 1
+      },
+      {
+        "label": "Encampment",
+        "n": 10
+      },
+      {
+        "label": "FLOORING/STAIRS",
+        "n": 5
+      },
+      {
+        "label": "Ferry Inquiry",
+        "n": 1
+      },
+      {
+        "label": "Food Establishment",
+        "n": 4
+      },
+      {
+        "label": "For Hire Vehicle Complaint",
+        "n": 1
+      },
+      {
+        "label": "For Hire Vehicle Report",
+        "n": 1
+      },
+      {
+        "label": "GENERAL",
+        "n": 14
+      },
+      {
+        "label": "General Construction/Plumbing",
+        "n": 12
+      },
+      {
+        "label": "Graffiti",
+        "n": 1
+      },
+      {
+        "label": "HEAT/HOT WATER",
+        "n": 238
+      },
+      {
+        "label": "Highway Condition",
+        "n": 2
+      },
+      {
+        "label": "Homeless Person Assistance",
+        "n": 11
+      },
+      {
+        "label": "Illegal Dumping",
+        "n": 17
+      },
+      {
+        "label": "Illegal Fireworks",
+        "n": 270
+      },
+      {
+        "label": "Illegal Parking",
+        "n": 489
+      },
+      {
+        "label": "Illegal Tree Damage",
+        "n": 1
+      },
+      {
+        "label": "Indoor Sewage",
+        "n": 2
+      },
+      {
+        "label": "Lead",
+        "n": 10
+      },
+      {
+        "label": "Litter Basket Request",
+        "n": 2
+      },
+      {
+        "label": "Lost Property",
+        "n": 5
+      },
+      {
+        "label": "Maintenance or Facility",
+        "n": 3
+      },
+      {
+        "label": "Missed Collection",
+        "n": 7
+      },
+      {
+        "label": "New Tree Request",
+        "n": 1
+      },
+      {
+        "label": "Noise",
+        "n": 21
+      },
+      {
+        "label": "Noise - Commercial",
+        "n": 160
+      },
+      {
+        "label": "Noise - Helicopter",
+        "n": 56
+      },
+      {
+        "label": "Noise - House of Worship",
+        "n": 11
+      },
+      {
+        "label": "Noise - Park",
+        "n": 11
+      },
+      {
+        "label": "Noise - Residential",
+        "n": 2601
+      },
+      {
+        "label": "Noise - Street/Sidewalk",
+        "n": 272
+      },
+      {
+        "label": "Noise - Vehicle",
+        "n": 33
+      },
+      {
+        "label": "Non-Emergency Police Matter",
+        "n": 18
+      },
+      {
+        "label": "OUTSIDE BUILDING",
+        "n": 1
+      },
+      {
+        "label": "Obstruction",
+        "n": 3
+      },
+      {
+        "label": "PAINT/PLASTER",
+        "n": 14
+      },
+      {
+        "label": "PLUMBING",
+        "n": 18
+      },
+      {
+        "label": "Panhandling",
+        "n": 1
+      },
+      {
+        "label": "Plumbing",
+        "n": 4
+      },
+      {
+        "label": "Real Time Enforcement",
+        "n": 1
+      },
+      {
+        "label": "Residential Disposal Complaint",
+        "n": 3
+      },
+      {
+        "label": "Rodent",
+        "n": 13
+      },
+      {
+        "label": "Root/Sewer/Sidewalk Condition",
+        "n": 2
+      },
+      {
+        "label": "SAFETY",
+        "n": 4
+      },
+      {
+        "label": "Sanitation Worker or Vehicle Complaint",
+        "n": 3
+      },
+      {
+        "label": "Sewer",
+        "n": 20
+      },
+      {
+        "label": "Sewer Maintenance",
+        "n": 1
+      },
+      {
+        "label": "Sidewalk Condition",
+        "n": 1
+      },
+      {
+        "label": "Smoking or Vaping",
+        "n": 7
+      },
+      {
+        "label": "Special Projects Inspection Team (SPIT)",
+        "n": 1
+      },
+      {
+        "label": "Street Condition",
+        "n": 26
+      },
+      {
+        "label": "Street Light Condition",
+        "n": 18
+      },
+      {
+        "label": "Taxi Complaint",
+        "n": 11
+      },
+      {
+        "label": "Traffic",
+        "n": 3
+      },
+      {
+        "label": "Traffic Signal Condition",
+        "n": 61
+      },
+      {
+        "label": "UNSANITARY CONDITION",
+        "n": 45
+      },
+      {
+        "label": "Unsanitary Animal Pvt Property",
+        "n": 1
+      },
+      {
+        "label": "Urinating in Public",
+        "n": 1
+      },
+      {
+        "label": "Vendor Enforcement",
+        "n": 3
+      },
+      {
+        "label": "WATER LEAK",
+        "n": 13
+      },
+      {
+        "label": "Water Maintenance",
+        "n": 2
+      },
+      {
+        "label": "Water System",
+        "n": 22
+      }
+    ]
+  },
+  "observed_complete_months": [],
+  "record_budget_reserved": 0,
+  "record_page_attempts": 0,
+  "new_request_records_acquired": 0,
+  "new_facts_accepted": 0,
+  "large_benchmark_tiers": {
+    "100000": "not run",
+    "1000000": "not run",
+    "3000000": "not run"
+  },
+  "large_api_validation": "not run",
+  "readiness": "not cleared for acquisition"
+}

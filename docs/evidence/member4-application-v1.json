@@ -1,0 +1,864 @@
+{
+  "edition": "9767c5876521e37918c8ccc4ec73224f",
+  "accepted": 3022059,
+  "statement_timeout_ms": 5000,
+  "source_window": {
+    "start": "2025-01-01",
+    "end": "2025-11-01"
+  },
+  "asgi": {
+    "at": "2026-11-24T08:51:46.638222+00:00",
+    "transport": "local ASGI in-process; real pool and DB, one warmup; excludes network",
+    "routes": {
+      "ready": {
+        "http": 200,
+        "client_ms": {
+          "min": 1.7059919991879724,
+          "median": 1.9044979999307543,
+          "max": 2.185942001233343
+        },
+        "repetitions": 5
+      },
+      "dataset": {
+        "http": 200,
+        "client_ms": {
+          "min": 491.569346999313,
+          "median": 493.93127400253434,
+          "max": 499.5918269996764
+        },
+        "repetitions": 5
+      },
+      "agencies": {
+        "http": 200,
+        "client_ms": {
+          "min": 1.5906730004644487,
+          "median": 1.6464319996885024,
+          "max": 2.59583300066879
+        },
+        "repetitions": 5
+      },
+      "categories": {
+        "http": 200,
+        "client_ms": {
+          "min": 1.8755740020424128,
+          "median": 2.2445270005846396,
+          "max": 2.8499209984147456
+        },
+        "repetitions": 5
+      },
+      "categories/page-2": {
+        "http": 200,
+        "client_ms": {
+          "min": 1.8701359986152966,
+          "median": 2.027399998041801,
+          "max": 2.2804410000389908
+        },
+        "repetitions": 5
+      },
+      "requests": {
+        "http": 200,
+        "client_ms": {
+          "min": 2.95613199705258,
+          "median": 3.330339000967797,
+          "max": 3.543630999047309
+        },
+        "repetitions": 5,
+        "returned": 100,
+        "matched": 181175
+      },
+      "requests/page-2": {
+        "http": 200,
+        "client_ms": {
+          "min": 3.1841320014791563,
+          "median": 3.715602000738727,
+          "max": 5.538127999898279
+        },
+        "repetitions": 5,
+        "returned": 100,
+        "matched": 181175
+      },
+      "requests/{id}": {
+        "http": 200,
+        "client_ms": {
+          "min": 1.9934770025429316,
+          "median": 2.403979997325223,
+          "max": 3.0233729994506575
+        },
+        "repetitions": 5
+      },
+      "analytics/agency-category": {
+        "http": 200,
+        "client_ms": {
+          "min": 203.03757900182973,
+          "median": 205.908443997032,
+          "max": 212.5750720006181
+        },
+        "repetitions": 5,
+        "returned": 198,
+        "matched": 3018653
+      },
+      "analytics/closure-duration": {
+        "http": 200,
+        "client_ms": {
+          "min": 2841.811818001588,
+          "median": 2887.8717940024217,
+          "max": 2940.1921549979306
+        },
+        "repetitions": 5,
+        "returned": 193,
+        "matched": 3018653
+      },
+      "analytics/boroughs": {
+        "http": 200,
+        "client_ms": {
+          "min": 146.34822399966652,
+          "median": 147.94613900085096,
+          "max": 152.58530999926734
+        },
+        "repetitions": 5,
+        "returned": 6,
+        "matched": 3018653
+      },
+      "analytics/monthly-volume": {
+        "http": 200,
+        "client_ms": {
+          "min": 204.66534000297543,
+          "median": 206.47607399951085,
+          "max": 207.32741600295412
+        },
+        "repetitions": 5,
+        "returned": 10,
+        "matched": 3018653
+      },
+      "borough/boards": {
+        "http": 200,
+        "client_ms": {
+          "min": 120.799000000261,
+          "median": 124.46233200171264,
+          "max": 125.00947700027609
+        },
+        "repetitions": 5,
+        "returned": 17,
+        "matched": 665832
+      },
+      "borough/queens": {
+        "http": 200,
+        "client_ms": {
+          "min": 122.22224099969026,
+          "median": 123.12361500153202,
+          "max": 127.20859999899403
+        },
+        "repetitions": 5,
+        "returned": 20,
+        "matched": 739122
+      },
+      "trends/popular": {
+        "http": 200,
+        "client_ms": {
+          "min": 127.87272200148436,
+          "median": 130.02498800051399,
+          "max": 143.72965800066595
+        },
+        "repetitions": 5,
+        "returned": 10,
+        "matched": 485723
+      },
+      "trends/uncommon": {
+        "http": 200,
+        "client_ms": {
+          "min": 110.77217199999723,
+          "median": 111.60221400132286,
+          "max": 113.31330000029993
+        },
+        "repetitions": 5,
+        "returned": 1,
+        "matched": 1
+      },
+      "closure/short-window": {
+        "http": 200,
+        "client_ms": {
+          "min": 3.054512999369763,
+          "median": 3.469900999334641,
+          "max": 3.7989200027368497
+        },
+        "repetitions": 5,
+        "returned": 27,
+        "matched": 759
+      }
+    },
+    "status": "passed"
+  },
+  "http": {
+    "at": "2026-11-24T08:53:28.232266+00:00",
+    "transport": "loopback HTTP; one warmup then three reads; serial",
+    "full_city_note": "full-city wide aggregates are latency-only probes",
+    "cases": {
+      "dataset": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 505.4652949984302,
+          "median": 506.04712799759,
+          "max": 506.69016699976055
+        }
+      },
+      "options": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 278.9784850028809,
+          "median": 280.35453999837046,
+          "max": 281.7934500017145
+        }
+      },
+      "october/atlas/facets": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 97.43608800272341,
+          "median": 97.90954399795737,
+          "max": 98.51664500092738
+        }
+      },
+      "october/atlas/summary": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 378.89750500107766,
+          "median": 379.8217740004475,
+          "max": 379.93158099925495
+        }
+      },
+      "october/atlas/groups/problems": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 97.97372200046084,
+          "median": 101.03236799841397,
+          "max": 105.52127699702396
+        }
+      },
+      "october/atlas/groups/agencies": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 106.61131600136287,
+          "median": 110.27559799913433,
+          "max": 111.95449299702886
+        }
+      },
+      "october/atlas/groups/areas": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 99.1272850005771,
+          "median": 100.1352390012471,
+          "max": 100.82871899794554
+        }
+      },
+      "october/atlas/groups/trends": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 38.354771000740584,
+          "median": 38.60807199816918,
+          "max": 40.06625700276345
+        }
+      },
+      "october/atlas/groups/cross-tabulation": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 99.66375800286187,
+          "median": 100.26846300024772,
+          "max": 101.83686500022304
+        }
+      },
+      "october/atlas/closure": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 306.7396730002656,
+          "median": 307.2918190009659,
+          "max": 312.29565700050443
+        }
+      },
+      "october/atlas/regions": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 370.61374699987937,
+          "median": 372.3525569985213,
+          "max": 372.66637300126604
+        }
+      },
+      "october/atlas/profile": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 246.35468999986188,
+          "median": 252.50774499727413,
+          "max": 262.56116700096754
+        }
+      },
+      "bronx-ten-months/atlas/facets": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 124.19850200240035,
+          "median": 124.80722100008279,
+          "max": 126.96488599976874
+        }
+      },
+      "bronx-ten-months/atlas/summary": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 658.6361219997343,
+          "median": 661.8497870003921,
+          "max": 673.1478549991152
+        }
+      },
+      "bronx-ten-months/atlas/groups/problems": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 120.65049499869929,
+          "median": 121.27637800222146,
+          "max": 122.80506999741192
+        }
+      },
+      "bronx-ten-months/atlas/groups/agencies": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 143.41782799965586,
+          "median": 145.03124100156128,
+          "max": 146.54628399875946
+        }
+      },
+      "bronx-ten-months/atlas/groups/areas": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 124.58856699959142,
+          "median": 125.04561999958241,
+          "max": 157.6179920011782
+        }
+      },
+      "bronx-ten-months/atlas/groups/trends": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 290.6407040027261,
+          "median": 300.71635299827904,
+          "max": 300.78996799784363
+        }
+      },
+      "bronx-ten-months/atlas/groups/cross-tabulation": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 127.38073799846461,
+          "median": 128.71816900224076,
+          "max": 128.87791599860066
+        }
+      },
+      "bronx-ten-months/atlas/closure": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 529.4128740024462,
+          "median": 538.5961360007059,
+          "max": 552.1863260000828
+        }
+      },
+      "bronx-ten-months/atlas/regions": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 662.4545980012044,
+          "median": 665.8651719990303,
+          "max": 672.7376479975646
+        }
+      },
+      "bronx-ten-months/atlas/profile": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 555.0887799981865,
+          "median": 557.1129320014734,
+          "max": 568.5970840022492
+        }
+      },
+      "district-popular/atlas/facets": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 113.83905499678804,
+          "median": 116.00158900182578,
+          "max": 116.51500200241571
+        }
+      },
+      "district-popular/atlas/summary": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 116.3705229992047,
+          "median": 116.52792699896963,
+          "max": 117.71548799879383
+        }
+      },
+      "district-popular/atlas/groups/problems": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 113.14391799896839,
+          "median": 114.5690149969596,
+          "max": 133.92797500273446
+        }
+      },
+      "district-popular/atlas/groups/agencies": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 120.58578600044711,
+          "median": 121.55356299990672,
+          "max": 127.73994099916308
+        }
+      },
+      "district-popular/atlas/groups/areas": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 113.98767300124746,
+          "median": 115.9590900024341,
+          "max": 117.09101499945973
+        }
+      },
+      "district-popular/atlas/groups/trends": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 116.29565799739794,
+          "median": 117.64311400111183,
+          "max": 120.43744499897002
+        }
+      },
+      "district-popular/atlas/groups/cross-tabulation": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 117.96286200114992,
+          "median": 119.6489690009912,
+          "max": 120.89020999701461
+        }
+      },
+      "district-popular/atlas/closure": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 118.0408290019841,
+          "median": 118.79647800014936,
+          "max": 119.54129900186672
+        }
+      },
+      "district-popular/atlas/regions": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 117.8232059974107,
+          "median": 118.52003899912233,
+          "max": 118.67167199670803
+        }
+      },
+      "district-popular/atlas/profile": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 353.28408100031083,
+          "median": 356.1796729991329,
+          "max": 357.65833200275665
+        }
+      },
+      "queens-rare/atlas/facets": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 123.02966399875004,
+          "median": 124.24897100208909,
+          "max": 125.11968399849138
+        }
+      },
+      "queens-rare/atlas/summary": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 113.71563400098239,
+          "median": 114.1697250022844,
+          "max": 117.11514100170461
+        }
+      },
+      "queens-rare/atlas/groups/problems": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 110.05254300107481,
+          "median": 110.8089490007842,
+          "max": 112.99207099727937
+        }
+      },
+      "queens-rare/atlas/groups/agencies": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 116.12132400114206,
+          "median": 117.09365899878321,
+          "max": 117.47680099870195
+        }
+      },
+      "queens-rare/atlas/groups/areas": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 112.55345799872885,
+          "median": 114.1790059991763,
+          "max": 117.68514800132834
+        }
+      },
+      "queens-rare/atlas/groups/trends": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 111.3306580009521,
+          "median": 111.718648000533,
+          "max": 112.32416200073203
+        }
+      },
+      "queens-rare/atlas/groups/cross-tabulation": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 113.20219700064627,
+          "median": 116.17998400106444,
+          "max": 118.62013200152433
+        }
+      },
+      "queens-rare/atlas/closure": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 113.83671600196976,
+          "median": 113.96722800054704,
+          "max": 114.6881980021135
+        }
+      },
+      "queens-rare/atlas/regions": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 113.90682199998992,
+          "median": 114.0037149998534,
+          "max": 115.16006099918741
+        }
+      },
+      "queens-rare/atlas/profile": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 338.6390310006391,
+          "median": 340.67695799967623,
+          "max": 342.2222059998603
+        }
+      },
+      "full-city/atlas/regions": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 3799.5825020007032,
+          "median": 3923.4826780011645,
+          "max": 4298.1970840010035
+        }
+      },
+      "full-city/atlas/summary": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 2595.024096000998,
+          "median": 2632.3120660017594,
+          "max": 2832.1143360008136
+        }
+      },
+      "full-city/atlas/closure": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 2627.730940002948,
+          "median": 3083.789161999448,
+          "max": 3084.541585001716
+        }
+      },
+      "combined facet": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 119.66582699824357,
+          "median": 120.07634999827133,
+          "max": 121.89905000195722
+        }
+      },
+      "combined search": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 123.58772999868961,
+          "median": 123.5998699994525,
+          "max": 124.36068800161593
+        }
+      },
+      "continuation": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 125.08044799687923,
+          "median": 126.26227399960044,
+          "max": 126.97731899970677
+        }
+      },
+      "detail": {
+        "repetitions": 3,
+        "failures": [],
+        "client_ms": {
+          "min": 2.261256999190664,
+          "median": 2.2740959975635633,
+          "max": 2.3915560013847426
+        }
+      }
+    }
+  },
+  "warm_plans": {
+    "BRONX/2025-01-01/all": {
+      "matches": 665832,
+      "groups": 17,
+      "parity": true,
+      "old_server_ms": {
+        "min": 125.321,
+        "median": 128.332,
+        "max": 128.687
+      },
+      "new_server_ms": {
+        "min": 126.432,
+        "median": 127.015,
+        "max": 131.133
+      }
+    },
+    "BRONX/2025-10-01/all": {
+      "matches": 79489,
+      "groups": 16,
+      "parity": true,
+      "old_server_ms": {
+        "min": 95.309,
+        "median": 97.951,
+        "max": 100.29
+      },
+      "new_server_ms": {
+        "min": 97.205,
+        "median": 99.05,
+        "max": 99.385
+      }
+    },
+    "QUEENS/2025-01-01/all": {
+      "matches": 739122,
+      "groups": 20,
+      "parity": true,
+      "old_server_ms": {
+        "min": 126.218,
+        "median": 128.012,
+        "max": 130.251
+      },
+      "new_server_ms": {
+        "min": 127.884,
+        "median": 127.973,
+        "max": 131.224
+      }
+    },
+    "BRONX/2025-10-01/Noise - Residential": {
+      "matches": 25986,
+      "groups": 13,
+      "parity": true,
+      "old_server_ms": {
+        "min": 106.268,
+        "median": 107.766,
+        "max": 109.837
+      },
+      "new_server_ms": {
+        "min": 104.822,
+        "median": 106.218,
+        "max": 106.543
+      }
+    }
+  },
+  "prepared": {
+    "original/force_generic_plan/all": {
+      "server_ms": 1037.439,
+      "scans": [
+        {
+          "Node Type": "Index Scan",
+          "Index Name": "ix_requests_created_page",
+          "Relation Name": "service_requests",
+          "Plan Rows": 2581,
+          "Actual Rows": 665832,
+          "Actual Loops": 1,
+          "Shared Read Blocks": 115000,
+          "Shared Hit Blocks": 11659
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "categories",
+          "Plan Rows": 170,
+          "Actual Rows": 193,
+          "Actual Loops": 1,
+          "Shared Read Blocks": 0,
+          "Shared Hit Blocks": 2
+        }
+      ]
+    },
+    "original/force_custom_plan/all": {
+      "server_ms": 126.654,
+      "scans": [
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "service_requests",
+          "Plan Rows": 274090,
+          "Actual Rows": 221944,
+          "Actual Loops": 3,
+          "Shared Read Blocks": 83793,
+          "Shared Hit Blocks": 13453
+        }
+      ]
+    },
+    "scoped/force_generic_plan/all": {
+      "server_ms": 684.709,
+      "scans": [
+        {
+          "Node Type": "Index Scan",
+          "Index Name": "ix_requests_created_page",
+          "Relation Name": "service_requests",
+          "Plan Rows": 2518,
+          "Actual Rows": 665832,
+          "Actual Loops": 1,
+          "Shared Read Blocks": 117722,
+          "Shared Hit Blocks": 8937
+        }
+      ]
+    },
+    "scoped/force_custom_plan/all": {
+      "server_ms": 171.7,
+      "scans": [
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "service_requests",
+          "Plan Rows": 274090,
+          "Actual Rows": 221944,
+          "Actual Loops": 3,
+          "Shared Read Blocks": 83796,
+          "Shared Hit Blocks": 13450
+        }
+      ]
+    },
+    "original/force_generic_plan/Noise - Residential": {
+      "server_ms": 625.794,
+      "scans": [
+        {
+          "Node Type": "Index Scan",
+          "Index Name": "ix_requests_created_page",
+          "Relation Name": "service_requests",
+          "Plan Rows": 2581,
+          "Actual Rows": 665832,
+          "Actual Loops": 1,
+          "Shared Read Blocks": 117722,
+          "Shared Hit Blocks": 8937
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "categories",
+          "Plan Rows": 170,
+          "Actual Rows": 193,
+          "Actual Loops": 1,
+          "Shared Read Blocks": 0,
+          "Shared Hit Blocks": 2
+        }
+      ]
+    },
+    "original/force_custom_plan/Noise - Residential": {
+      "server_ms": 152.173,
+      "scans": [
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "service_requests",
+          "Plan Rows": 274090,
+          "Actual Rows": 221944,
+          "Actual Loops": 3,
+          "Shared Read Blocks": 83800,
+          "Shared Hit Blocks": 13446
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "categories",
+          "Plan Rows": 1,
+          "Actual Rows": 1,
+          "Actual Loops": 3,
+          "Shared Read Blocks": 0,
+          "Shared Hit Blocks": 6
+        }
+      ]
+    },
+    "scoped/force_generic_plan/Noise - Residential": {
+      "server_ms": 427.81,
+      "scans": [
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "categories",
+          "Plan Rows": 1,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Shared Read Blocks": 0,
+          "Shared Hit Blocks": 2
+        },
+        {
+          "Node Type": "Index Scan",
+          "Index Name": "ix_requests_created_page",
+          "Relation Name": "service_requests",
+          "Plan Rows": 17,
+          "Actual Rows": 149693,
+          "Actual Loops": 1,
+          "Shared Read Blocks": 117722,
+          "Shared Hit Blocks": 8939
+        }
+      ]
+    },
+    "scoped/force_custom_plan/Noise - Residential": {
+      "server_ms": 124.615,
+      "scans": [
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "categories",
+          "Plan Rows": 1,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Shared Read Blocks": 2,
+          "Shared Hit Blocks": 0
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "service_requests",
+          "Plan Rows": 1840,
+          "Actual Rows": 49898,
+          "Actual Loops": 3,
+          "Shared Read Blocks": 83792,
+          "Shared Hit Blocks": 13454
+        }
+      ]
+    }
+  }
+}

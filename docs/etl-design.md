@@ -1,73 +1,17 @@
-# ETL design — NYC 311 ingestion and cleaning
+# NYC 311 ETL — bounded verified observations (v2)
 
-Member 2 owns `etl/`. The pipeline turns official NYC Open Data records
-(`erm2-nwe9`) into the schema defined by migration `0001_nyc311_snapshot`.
+The [schema handoff](schema-handoff.md) remains the acceptance contract. No change to revision `0001_nyc311_snapshot`. `nyc311-v2-point-wgs84` replaces the unsafe monthly/backfill implementation reviewed in [integration-review.md](integration-review.md). The earlier 7,828,661 count was a different machine/run, not a local result.
 
-## Layers
+**Acquire** (`fetch_nyc311.py`): explicit half-open creation-wall-time or offset-bearing portal-update interval. Confirm `:updated_at` is available; request only the 17 mapped CSV columns in `FIELDS` including its alias. Count the interval first; plan exactly `min(count,cap)` rows. Keyset by `(chosen clock, unique_key)` with escaped text literals and deterministic order; verify interval, monotonicity and continuation keys. No offset paging or month expansion. Defaults/ceilings: 500 rows/page, max 1,000; max 5,000 rows, 128 pages, 4 MiB/response and 64 MiB/capture. One worker; three attempts, 25-second socket timeout. The count and pages are separate live source reads. A short read stops; even a matching count is **not** a frozen source snapshot or proof all updates were discovered.
 
-```
-NYC Open Data API
-    │  monthly pages, 50k rows per request, retries, resumable
-    ▼
-data/raw/nyc311/*.csv              (local only, gitignored)
-    │  COPY, per-part manifest, fetch instant recorded
-    ▼
-raw.nyc311_raw                     (44 source columns as text + provenance)
-    │  typed projection and quality flags
-    ▼
-stg.nyc311_clean
-    │  dictionary resolution and upsert on (source_id, external_request_id)
-    ▼
-service_requests / agencies / categories / data_sources
-```
+**Commit files**: private capture directory, exclusive writer lock (Linux/WSL), strict UTF-8/CSV parser, exact projection and record arity. Temp file → flush/fsync → atomic rename → directory fsync; only then atomically advance `manifest.json`. The manifest includes dataset ID, endpoint, original count query, projection/mapping, original per-page UTC response instant, exact queries, first/last keys, rows, bytes and SHA-256. Actual fetched clock range = first page first clock through last page last clock. `complete` means the **budgeted capture** completed; `truncated` distinguishes it from exhausting the original count. Headers/newline counts/file size alone never establish completion. A crash before page checkpoint leaves an unconfirmed part to fetch again. Changed/corrupt committed data is refused; preserve it for review and reacquire in a **new directory with new observation instants**, not a rewritten old manifest. Legacy manifests are not evidence. Hashes detect accidental changes; these are not publisher signatures. Treat directory and manifest as trusted local artifacts with restricted access.
 
-## Mapping (retained fields)
+**Land** (`load_raw.py`): verify all manifest evidence and recheck file digest at use. In ETL-owned `etl_v2`, `(capture UUID,page)` binds immutable manifest digest, file digest, count and original instant; each parsed CSV record has unique `(capture,page,line)` and only projected fields as text in JSONB. One transaction inserts raw rows and part record, not separate checkpoints. Same verified capture is idempotent; a newly observed identical extract is a different observation. Do not adopt/delete legacy raw/stg schemas. No retained street address, narrative, raw full-feed JSON, or raw export.
 
-| Source | Target | Rule |
-| --- | --- | --- |
-| `unique_key` | `external_request_id` | trimmed text, missing rejected |
-| `created_date` / `closed_date` / `resolution_action_updated_date` | `created_at` / `closed_at` / `resolution_action_updated_at` | ISO text to floating wall time, no timezone conversion |
-| `agency` | `agency_code` | trimmed, resolved via `(source_id, agency_code)` |
-| `agency_name` | `reported_agency_name` | kept as reported, never replaces a reviewed display name |
-| `complaint_type` | `categories.category_label` | exact label, no case folding or synonym merge |
-| `descriptor` | `category_detail` | optional, kept as text |
-| `status` | `status` | source vocabulary preserved |
-| `borough` | `administrative_area` | `Unspecified` kept distinct from null |
-| `community_board` | `community_board` | text, no code normalisation |
-| `incident_zip` | `postal_code` | text, no integer cast |
-| `open_data_channel_type` | `submission_channel` | `UNKNOWN` kept |
-| `latitude` + `longitude` | `position geography(Point,4326)` | world bounds checked before construction; invalid → null |
+**Accept** (`mapping.py`, `run_etl.py`, `etl/sql/`): one page = one fetch instant and one acceptance transaction. Memory staging validates exact keys/types, nonblank unpadded text ID, nullable exact labels, strict offset-free source dates, separate offset-bearing portal clock and [point contract](spatial-data-validation.md). Blanks become missing, not `UNKNOWN`/`Unspecified`. Negative durations, non-Closed dates, and reported borough/board/ZIP remain independent source observations. Invalid fields get durable `reject` dispositions; no partial update. Within a page, identical mapped observations collapse, divergent equal-time candidates conflict (also hold a valid candidate sharing a key with a malformed observation). No creation-time/load-order winner. Across pages/runs compare **original observation time** against current locked facts. An older observation is stale; equal time requires null-safe equality of all retained payload, mapping and portal clock for a replay. Mapping changes or newer contradictory portal clocks require review; a newer verified complete observation with legitimate nulls can correct a fact. Never update identity, infer deletes, or overwrite a point with a parse failure.
 
-Not retained by design: `descriptor_2`, addresses and cross streets, `city`,
-`landmark`, `facility_type`, `due_date`, `resolution_description`,
-`council_district`, `police_precinct`, `bbl`, state-plane coordinates, park,
-vehicle, taxi and bridge fields, and the four computed region ids.
+**Atomicity:** page row lock + bounded `SHARE ROW EXCLUSIVE` fact-table lock before reading previous values (simple serial writer, not a high-concurrency design). Only accepted candidates enter transaction-local typed SQL staging; dictionary resolution, guarded source-key upsert, per-line dispositions and part acceptance flag commit together. Checked write count; strict `>` in conflict update. Failure rolls back the page and records just phase/capture/page in a separate failure transaction; already durable prior pages remain. No `max(run_id)` checkpoint. A failed DB connection can itself prevent writing failure telemetry; an absent acceptance flag remains authoritative. No unsupported auto-advance past ambiguous source windows.
 
-## Quality flags
+**Reconcile:** periodically re-read an authorized bounded creation cohort into a *fresh* capture. For discovery use `--clock :updated_at` with explicit UTC bounds, overlap and keyset ties: a correction can target a request created before that interval. If count budget is exceeded, clocks regress/disappear, or the publisher replaces data, do not advance a global watermark from this capture. Subdivide/reconcile only the approved population/windows. There is no scheduler, global CDC offset, guaranteed portal event history, or automatic delete. Synthetic regression exercises a later update to an earlier-created request and delayed stale delivery. A production refresh strategy also needs cohort authorization before bringing in previously unseen keys; do not use an unrestricted portal sweep to extend this dataset.
 
-`flag_missing_key`, `flag_dup_key`, `flag_bad_created`, `flag_bad_closed`,
-`flag_bad_resolution`, `flag_bad_zip`, `flag_geo_invalid`, `flag_geo_outside_nyc`,
-`flag_geo_mismatch`.
-
-`flag_*` values never delete a request: they document what the loader saw.
-Only rows without a source key are excluded from the fact table.
-
-## Update precedence
-
-Facts upsert on `(source_id, external_request_id)`. The update applies only when
-the incoming `source_observed_at` is not older than the stored one, so replaying a
-stale extract cannot overwrite a newer observation. `request_id` is preserved.
-
-## Reference run
-
-| Metric | Value |
-| --- | ---: |
-| Window | 2024-11-01 → 2026-11-21 |
-| CSV parts | 168 (5.37 GB) |
-| Raw rows | 7,828,661 |
-| Loaded requests | 7,828,661 |
-| Agencies / categories | 16 / 204 |
-| Invalid coordinates (nulled) | 136,638 |
-
-Reports: `etl/reports/etl_stats.json`, `etl/reports/dq_results.json`,
-`etl/reports/data_quality_report.md`.
+**Gate:** `run_dq.py` compares disk manifest → landed payloads → parsing/disposition per line → current accepted fact for the key where applicable. Check valid equal-time payload/current observation order, duplicates, acceptance flag, fact grain/joins/FKs/required keys. Separate capture dispositions from current population anomalies and rates. Nonzero exit on any error, including unreadable manifest/DB. Reports have aggregates only. Regression tests verify behavior that cannot be established from one snapshot (rollback, stale/equal-time rules, restart). No assumed equality of raw records and current facts.

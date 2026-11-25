@@ -1,0 +1,2609 @@
+{
+  "evidence_version": 1,
+  "measured_at": "2026-11-24T07:27:13.717849+00:00",
+  "execution": {
+    "started": "2026-11-24T06:52:24.677599+00:00",
+    "status": "accepted",
+    "prior_runs": [
+      {
+        "started": "2026-11-24T05:35:51.145087+00:00",
+        "status": "stopped",
+        "error": "RuntimeError",
+        "ended": "2026-11-24T05:55:45.239859+00:00",
+        "balance": [
+          759661,
+          128
+        ]
+      },
+      {
+        "started": "2026-11-24T05:57:18.433187+00:00",
+        "status": "stopped",
+        "error": "RuntimeError",
+        "source_error": "official source unavailable (URLError)",
+        "ended": "2026-11-24T06:02:31.025640+00:00",
+        "balance": [
+          1023661,
+          172
+        ]
+      },
+      {
+        "started": "2026-11-24T06:04:22.738562+00:00",
+        "status": "stopped",
+        "error": "RuntimeError",
+        "source_error": "official source unavailable (HTTP 503)",
+        "budget_stop": false,
+        "ended": "2026-11-24T06:05:34.677162+00:00",
+        "balance": [
+          1034945,
+          174
+        ]
+      },
+      {
+        "started": "2026-11-24T06:09:11.331020+00:00",
+        "status": "stopped",
+        "error": "RuntimeError",
+        "source_error": "official source unavailable (HTTP 503)",
+        "budget_stop": false,
+        "ended": "2026-11-24T06:48:42.940168+00:00",
+        "balance": [
+          2329632,
+          393
+        ]
+      },
+      {
+        "started": "2026-11-24T06:49:47.583872+00:00",
+        "status": "stopped",
+        "error": "RuntimeError",
+        "source_error": "official source unavailable (TimeoutError)",
+        "budget_stop": false,
+        "ended": "2026-11-24T06:51:11.581214+00:00",
+        "balance": [
+          2389632,
+          403
+        ]
+      }
+    ],
+    "ended": "2026-11-24T07:26:31.051852+00:00",
+    "balance": [
+      3427142,
+      578
+    ]
+  },
+  "plan_sha256": "84cb902d872752be01f881d287948a3776946838c2dae5a598038481cae45f4c",
+  "source_window": [
+    "2025-01-01",
+    "2025-11-01"
+  ],
+  "upstream_snapshot_isolation": false,
+  "months": [
+    {
+      "month": "2025-01-01",
+      "started": "2026-11-24T05:35:53.917042+00:00",
+      "accepted_at": "2026-11-24T05:45:16.721966+00:00",
+      "before_count": {
+        "at": "2026-11-24T05:35:58.520318+00:00",
+        "rows": 348241,
+        "keys": 348241,
+        "after_last": null
+      },
+      "latest_before_count": {
+        "at": "2026-11-24T05:35:58.520318+00:00",
+        "rows": 348241,
+        "keys": 348241,
+        "after_last": null
+      },
+      "after_count": {
+        "at": "2026-11-24T05:44:08.114528+00:00",
+        "rows": 348241,
+        "keys": 348241,
+        "after_last": 0
+      },
+      "population_digest": "6b1748f3ca5e2664b2f31d30874e28ce",
+      "before": {
+        "at": "2026-11-24T05:35:53.916826+00:00",
+        "sizes": {
+          "database_bytes": 24796183,
+          "wal": 50331648,
+          "raw_ledger_and_staging": 4644864,
+          "normalized_and_indexes": 2514944,
+          "source_files": 1663608
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 993245618176,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 15010545664,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1021028147200,
+          "windows_drive_free_bytes": {
+            "C": 300964540416,
+            "D": 71294537728,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        }
+      },
+      "last_resource_sample": {
+        "at": "2026-11-24T05:44:48.439546+00:00",
+        "sizes": {
+          "database_bytes": 463698967,
+          "wal": 603979776,
+          "raw_ledger_and_staging": 325976064,
+          "normalized_and_indexes": 119701504,
+          "source_files": 117217530
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 993129418752,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14903177216,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1020035555328,
+          "windows_drive_free_bytes": {
+            "C": 300059049984,
+            "D": 71260921856,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        }
+      },
+      "after": {
+        "at": "2026-11-24T05:45:16.721819+00:00",
+        "sizes": {
+          "database_bytes": 518364183,
+          "wal": 771751936,
+          "raw_ledger_and_staging": 339451904,
+          "normalized_and_indexes": 160792576,
+          "source_files": 117220430
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 993129402368,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14908121088,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1019813113856,
+          "windows_drive_free_bytes": {
+            "C": 299723530240,
+            "D": 71260921856,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        }
+      },
+      "accepted_checkpoint": true,
+      "captured": 348241,
+      "pages": 59,
+      "landed": 348241,
+      "terminal": 348241,
+      "dispositions": {
+        "insert": 346647,
+        "update": 1594
+      },
+      "manifest_sha256": "33ce7f9a1aaff9df9d1bd583ace9e987e378e6fcf07f59acf5b7fbff7dbeb564",
+      "source_bytes": 115490617,
+      "capture_complete": true,
+      "first_observed": "2026-11-24T05:36:05.365831+00:00",
+      "last_observed": "2026-11-24T05:44:02.704796+00:00",
+      "dq": {
+        "status": "passed",
+        "errors": [],
+        "reason_counts": {
+          "newer_fetch": 1594,
+          "new_key": 346647
+        },
+        "outside_bbox_observations": 0,
+        "population": {
+          "requests": 351647,
+          "keys": 351647,
+          "invalid_key": 0,
+          "orphans": 0,
+          "missing_point": 3126,
+          "missing_category": 0,
+          "missing_agency": 0,
+          "missing_borough": 0,
+          "unspecified_borough": 178,
+          "closed_no_date": 1051,
+          "not_closed_dated": 272,
+          "negative_duration": 99,
+          "undated": 0,
+          "agencies": 14,
+          "categories": 170,
+          "first_created": "2024-12-31 18:00:00",
+          "last_created": "2025-01-31 23:59:48",
+          "last_observed": "2026-11-24 05:44:02.704796+00:00",
+          "last_accepted": "2026-11-24 05:44:56.583658+00:00"
+        },
+        "population_rates": {
+          "missing_point": 0.008889596669387198,
+          "missing_category": 0.0,
+          "missing_agency": 0.0,
+          "missing_borough": 0.0,
+          "unspecified_borough": 0.0005061894456656818,
+          "closed_no_date": 0.0029887927381720874,
+          "not_closed_dated": 0.0007735029731520531,
+          "negative_duration": 0.00028153233213990166,
+          "undated": 0.0
+        },
+        "borough_counts": [
+          {
+            "label": "BRONX",
+            "requests": 116994
+          },
+          {
+            "label": "BROOKLYN",
+            "requests": 93481
+          },
+          {
+            "label": "MANHATTAN",
+            "requests": 61704
+          },
+          {
+            "label": "QUEENS",
+            "requests": 69086
+          },
+          {
+            "label": "STATEN ISLAND",
+            "requests": 10204
+          },
+          {
+            "label": "Unspecified",
+            "requests": 178
+          }
+        ]
+      },
+      "reserved": 390241,
+      "page_attempts": 66
+    },
+    {
+      "month": "2025-02-01",
+      "started": "2026-11-24T05:45:18.611722+00:00",
+      "accepted_at": "2026-11-24T05:52:58.409962+00:00",
+      "before_count": {
+        "at": "2026-11-24T05:45:25.917986+00:00",
+        "rows": 255420,
+        "keys": 255420,
+        "after_last": null
+      },
+      "latest_before_count": {
+        "at": "2026-11-24T05:45:25.917986+00:00",
+        "rows": 255420,
+        "keys": 255420,
+        "after_last": null
+      },
+      "after_count": {
+        "at": "2026-11-24T05:51:33.793755+00:00",
+        "rows": 255420,
+        "keys": 255420,
+        "after_last": 0
+      },
+      "population_digest": "25a9171965ae90f5bb00c7bc1f6a41b2",
+      "before": {
+        "at": "2026-11-24T05:45:18.611490+00:00",
+        "sizes": {
+          "database_bytes": 518364183,
+          "wal": 771751936,
+          "raw_ledger_and_staging": 339451904,
+          "normalized_and_indexes": 160792576,
+          "source_files": 117222077
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 993129361408,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14912573440,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1019813113856,
+          "windows_drive_free_bytes": {
+            "C": 299723206656,
+            "D": 71260921856,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        }
+      },
+      "last_resource_sample": {
+        "at": "2026-11-24T05:52:05.097823+00:00",
+        "sizes": {
+          "database_bytes": 851401751,
+          "wal": 771751936,
+          "raw_ledger_and_staging": 577339392,
+          "normalized_and_indexes": 255877120,
+          "source_files": 201808147
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 993044508672,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14885752832,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1019480076288,
+          "windows_drive_free_bytes": {
+            "C": 299455205376,
+            "D": 71160172544,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        }
+      },
+      "after": {
+        "at": "2026-11-24T05:52:58.409688+00:00",
+        "sizes": {
+          "database_bytes": 878599191,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 584138752,
+          "normalized_and_indexes": 276447232,
+          "source_files": 201810929
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 993044492288,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14860898304,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1019419316224,
+          "windows_drive_free_bytes": {
+            "C": 299287142400,
+            "D": 71160172544,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        }
+      },
+      "accepted_checkpoint": true,
+      "captured": 255420,
+      "pages": 43,
+      "landed": 255420,
+      "terminal": 255420,
+      "dispositions": {
+        "insert": 255420
+      },
+      "manifest_sha256": "d23cfaacb0417b442ab1ee219aede08677e8578416aad757cc1dc9bd9f6e6752",
+      "source_bytes": 84543655,
+      "capture_complete": true,
+      "first_observed": "2026-11-24T05:45:35.902206+00:00",
+      "last_observed": "2026-11-24T05:51:11.506776+00:00",
+      "dq": {
+        "status": "passed",
+        "errors": [],
+        "reason_counts": {
+          "new_key": 255420
+        },
+        "outside_bbox_observations": 0,
+        "population": {
+          "requests": 607067,
+          "keys": 607067,
+          "invalid_key": 0,
+          "orphans": 0,
+          "missing_point": 6846,
+          "missing_category": 0,
+          "missing_agency": 0,
+          "missing_borough": 0,
+          "unspecified_borough": 353,
+          "closed_no_date": 1879,
+          "not_closed_dated": 522,
+          "negative_duration": 228,
+          "undated": 0,
+          "agencies": 14,
+          "categories": 174,
+          "first_created": "2024-12-31 18:00:00",
+          "last_created": "2025-02-28 23:59:48",
+          "last_observed": "2026-11-24 05:51:11.506776+00:00",
+          "last_accepted": "2026-11-24 05:52:09.304414+00:00"
+        },
+        "population_rates": {
+          "missing_point": 0.011277173689230348,
+          "missing_category": 0.0,
+          "missing_agency": 0.0,
+          "missing_borough": 0.0,
+          "unspecified_borough": 0.0005814844160529233,
+          "closed_no_date": 0.003095210248621651,
+          "not_closed_dated": 0.0008598721393190537,
+          "negative_duration": 0.00037557633671406947,
+          "undated": 0.0
+        },
+        "borough_counts": [
+          {
+            "label": "BRONX",
+            "requests": 175149
+          },
+          {
+            "label": "BROOKLYN",
+            "requests": 171229
+          },
+          {
+            "label": "MANHATTAN",
+            "requests": 112529
+          },
+          {
+            "label": "QUEENS",
+            "requests": 128445
+          },
+          {
+            "label": "STATEN ISLAND",
+            "requests": 19362
+          },
+          {
+            "label": "Unspecified",
+            "requests": 353
+          }
+        ]
+      },
+      "reserved": 267420,
+      "page_attempts": 45
+    },
+    {
+      "month": "2025-03-01",
+      "started": "2026-11-24T05:53:00.294100+00:00",
+      "accepted_at": "2026-11-24T06:11:16.598599+00:00",
+      "before_count": {
+        "at": "2026-11-24T05:53:50.483735+00:00",
+        "rows": 281284,
+        "keys": 281284,
+        "after_last": null
+      },
+      "latest_before_count": {
+        "at": "2026-11-24T06:09:35.158875+00:00",
+        "rows": 281284,
+        "keys": 281284,
+        "after_last": null
+      },
+      "after_count": {
+        "at": "2026-11-24T06:09:41.854150+00:00",
+        "rows": 281284,
+        "keys": 281284,
+        "after_last": 0
+      },
+      "population_digest": "7e5412ab5a2bf43a398ef7924cb8bcc8",
+      "before": {
+        "at": "2026-11-24T05:53:00.293856+00:00",
+        "sizes": {
+          "database_bytes": 878599191,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 584138752,
+          "normalized_and_indexes": 276447232,
+          "source_files": 201812577
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 993044459520,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14877126656,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1019419316224,
+          "windows_drive_free_bytes": {
+            "C": 299287994368,
+            "D": 71160172544,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        }
+      },
+      "last_resource_sample": {
+        "at": "2026-11-24T06:01:56.580577+00:00",
+        "sizes": {
+          "database_bytes": 878607383,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 584138752,
+          "normalized_and_indexes": 276447232,
+          "source_files": 289125437
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992956682240,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14812069888,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1019419312128,
+          "windows_drive_free_bytes": {
+            "C": 299286392832,
+            "D": 71059304448,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "after": {
+        "at": "2026-11-24T06:11:16.598237+00:00",
+        "sizes": {
+          "database_bytes": 1275452439,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 853712896,
+          "normalized_and_indexes": 403562496,
+          "source_files": 294833028
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992950669312,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14723559424,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1019022430208,
+          "windows_drive_free_bytes": {
+            "C": 298875502592,
+            "D": 71058591744,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "accepted_checkpoint": true,
+      "captured": 281284,
+      "pages": 47,
+      "landed": 281284,
+      "terminal": 281284,
+      "dispositions": {
+        "insert": 281284
+      },
+      "manifest_sha256": "5c624596dff7ef28faf312ae70351ee0598c5569c7dcf2e6b24954077124ea03",
+      "source_bytes": 92950122,
+      "capture_complete": true,
+      "first_observed": "2026-11-24T05:54:08.160410+00:00",
+      "last_observed": "2026-11-24T06:05:01.945170+00:00",
+      "dq": {
+        "status": "passed",
+        "errors": [],
+        "reason_counts": {
+          "new_key": 281284
+        },
+        "outside_bbox_observations": 0,
+        "population": {
+          "requests": 888351,
+          "keys": 888351,
+          "invalid_key": 0,
+          "orphans": 0,
+          "missing_point": 11253,
+          "missing_category": 0,
+          "missing_agency": 0,
+          "missing_borough": 0,
+          "unspecified_borough": 558,
+          "closed_no_date": 3511,
+          "not_closed_dated": 815,
+          "negative_duration": 364,
+          "undated": 0,
+          "agencies": 14,
+          "categories": 180,
+          "first_created": "2024-12-31 18:00:00",
+          "last_created": "2025-03-31 23:59:57",
+          "last_observed": "2026-11-24 06:05:01.945170+00:00",
+          "last_accepted": "2026-11-24 06:10:17.658615+00:00"
+        },
+        "population_rates": {
+          "missing_point": 0.01266729029403918,
+          "missing_category": 0.0,
+          "missing_agency": 0.0,
+          "missing_borough": 0.0,
+          "unspecified_borough": 0.0006281300972250833,
+          "closed_no_date": 0.003952266615335605,
+          "not_closed_dated": 0.000917430159925525,
+          "negative_duration": 0.0004097479487274737,
+          "undated": 0.0
+        },
+        "borough_counts": [
+          {
+            "label": "BRONX",
+            "requests": 232295
+          },
+          {
+            "label": "BROOKLYN",
+            "requests": 260619
+          },
+          {
+            "label": "MANHATTAN",
+            "requests": 167776
+          },
+          {
+            "label": "QUEENS",
+            "requests": 197176
+          },
+          {
+            "label": "STATEN ISLAND",
+            "requests": 29927
+          },
+          {
+            "label": "Unspecified",
+            "requests": 558
+          }
+        ]
+      },
+      "reserved": 377284,
+      "page_attempts": 63
+    },
+    {
+      "month": "2025-04-01",
+      "started": "2026-11-24T06:11:18.750120+00:00",
+      "accepted_at": "2026-11-24T06:20:14.367013+00:00",
+      "before_count": {
+        "at": "2026-11-24T06:12:13.098684+00:00",
+        "rows": 272600,
+        "keys": 272600,
+        "after_last": null
+      },
+      "latest_before_count": {
+        "at": "2026-11-24T06:12:13.098684+00:00",
+        "rows": 272600,
+        "keys": 272600,
+        "after_last": null
+      },
+      "after_count": {
+        "at": "2026-11-24T06:19:09.326189+00:00",
+        "rows": 272600,
+        "keys": 272600,
+        "after_last": 0
+      },
+      "population_digest": "79f854fa319dcac671aa4aaf125aa602",
+      "before": {
+        "at": "2026-11-24T06:11:18.749835+00:00",
+        "sizes": {
+          "database_bytes": 1275452439,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 853712896,
+          "normalized_and_indexes": 403562496,
+          "source_files": 294834702
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992950628352,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14730436608,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1019022430208,
+          "windows_drive_free_bytes": {
+            "C": 298876416000,
+            "D": 71058591744,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "last_resource_sample": {
+        "at": "2026-11-24T06:19:13.717187+00:00",
+        "sizes": {
+          "database_bytes": 1275485207,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 853712896,
+          "normalized_and_indexes": 403562496,
+          "source_files": 384814818
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992861458432,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14725390336,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1019022397440,
+          "windows_drive_free_bytes": {
+            "C": 298873262080,
+            "D": 70957920256,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "after": {
+        "at": "2026-11-24T06:20:14.366599+00:00",
+        "sizes": {
+          "database_bytes": 1659886615,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 1114546176,
+          "normalized_and_indexes": 526835712,
+          "source_files": 384817604
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992861437952,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14705029120,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1018637975552,
+          "windows_drive_free_bytes": {
+            "C": 298503831552,
+            "D": 70957920256,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "accepted_checkpoint": true,
+      "captured": 272600,
+      "pages": 46,
+      "landed": 272600,
+      "terminal": 272600,
+      "dispositions": {
+        "insert": 272600
+      },
+      "manifest_sha256": "bb7a9f2d6b348b3d2b905a68ae2a609a7a660e6e2aad35d070dd5623d95c2c60",
+      "source_bytes": 89935265,
+      "capture_complete": true,
+      "first_observed": "2026-11-24T06:12:29.055323+00:00",
+      "last_observed": "2026-11-24T06:18:45.832325+00:00",
+      "dq": {
+        "status": "passed",
+        "errors": [],
+        "reason_counts": {
+          "new_key": 272600
+        },
+        "outside_bbox_observations": 0,
+        "population": {
+          "requests": 1160951,
+          "keys": 1160951,
+          "invalid_key": 0,
+          "orphans": 0,
+          "missing_point": 15987,
+          "missing_category": 0,
+          "missing_agency": 0,
+          "missing_borough": 0,
+          "unspecified_borough": 776,
+          "closed_no_date": 5581,
+          "not_closed_dated": 1090,
+          "negative_duration": 455,
+          "undated": 0,
+          "agencies": 14,
+          "categories": 182,
+          "first_created": "2024-12-31 18:00:00",
+          "last_created": "2025-04-30 23:59:55",
+          "last_observed": "2026-11-24 06:18:45.832325+00:00",
+          "last_accepted": "2026-11-24 06:19:48.042194+00:00"
+        },
+        "population_rates": {
+          "missing_point": 0.013770607028203602,
+          "missing_category": 0.0,
+          "missing_agency": 0.0,
+          "missing_borough": 0.0,
+          "unspecified_borough": 0.0006684175301110899,
+          "closed_no_date": 0.004807265767461331,
+          "not_closed_dated": 0.0009388854482230516,
+          "negative_duration": 0.00039192007242338394,
+          "undated": 0.0
+        },
+        "borough_counts": [
+          {
+            "label": "BRONX",
+            "requests": 284646
+          },
+          {
+            "label": "BROOKLYN",
+            "requests": 345472
+          },
+          {
+            "label": "MANHATTAN",
+            "requests": 225703
+          },
+          {
+            "label": "QUEENS",
+            "requests": 263717
+          },
+          {
+            "label": "STATEN ISLAND",
+            "requests": 40637
+          },
+          {
+            "label": "Unspecified",
+            "requests": 776
+          }
+        ]
+      },
+      "reserved": 302600,
+      "page_attempts": 51
+    },
+    {
+      "month": "2025-05-01",
+      "started": "2026-11-24T06:20:16.509618+00:00",
+      "accepted_at": "2026-11-24T06:31:01.593078+00:00",
+      "before_count": {
+        "at": "2026-11-24T06:20:25.728895+00:00",
+        "rows": 295109,
+        "keys": 295109,
+        "after_last": null
+      },
+      "latest_before_count": {
+        "at": "2026-11-24T06:20:25.728895+00:00",
+        "rows": 295109,
+        "keys": 295109,
+        "after_last": null
+      },
+      "after_count": {
+        "at": "2026-11-24T06:29:51.862039+00:00",
+        "rows": 295109,
+        "keys": 295109,
+        "after_last": 0
+      },
+      "population_digest": "8d416280e689af78644ac029e40c38e7",
+      "before": {
+        "at": "2026-11-24T06:20:16.509320+00:00",
+        "sizes": {
+          "database_bytes": 1659886615,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 1114546176,
+          "normalized_and_indexes": 526835712,
+          "source_files": 384819279
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992861401088,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14708498432,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1018637975552,
+          "windows_drive_free_bytes": {
+            "C": 298503630848,
+            "D": 70957920256,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "last_resource_sample": {
+        "at": "2026-11-24T06:29:56.569816+00:00",
+        "sizes": {
+          "database_bytes": 1659657239,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 1114546176,
+          "normalized_and_indexes": 526843904,
+          "source_files": 482159986
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992763797504,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14708330496,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1018638204928,
+          "windows_drive_free_bytes": {
+            "C": 298459852800,
+            "D": 70857224192,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "after": {
+        "at": "2026-11-24T06:31:01.592581+00:00",
+        "sizes": {
+          "database_bytes": 2074909719,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 1396916224,
+          "normalized_and_indexes": 659521536,
+          "source_files": 482162773
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992763777024,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14698291200,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1018222927872,
+          "windows_drive_free_bytes": {
+            "C": 298058866688,
+            "D": 70857199616,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "accepted_checkpoint": true,
+      "captured": 295109,
+      "pages": 50,
+      "landed": 295109,
+      "terminal": 295109,
+      "dispositions": {
+        "insert": 295109
+      },
+      "manifest_sha256": "97f7e80c50e8ad7a87112616c0aa0e3011f32291f4bd7b29ff3d0378843aa244",
+      "source_bytes": 97292674,
+      "capture_complete": true,
+      "first_observed": "2026-11-24T06:20:29.623753+00:00",
+      "last_observed": "2026-11-24T06:29:26.162757+00:00",
+      "dq": {
+        "status": "passed",
+        "errors": [],
+        "reason_counts": {
+          "new_key": 295109
+        },
+        "outside_bbox_observations": 0,
+        "population": {
+          "requests": 1456060,
+          "keys": 1456060,
+          "invalid_key": 0,
+          "orphans": 0,
+          "missing_point": 21196,
+          "missing_category": 0,
+          "missing_agency": 0,
+          "missing_borough": 0,
+          "unspecified_borough": 1010,
+          "closed_no_date": 6013,
+          "not_closed_dated": 1338,
+          "negative_duration": 510,
+          "undated": 0,
+          "agencies": 14,
+          "categories": 186,
+          "first_created": "2024-12-31 18:00:00",
+          "last_created": "2025-05-31 23:59:54",
+          "last_observed": "2026-11-24 06:29:26.162757+00:00",
+          "last_accepted": "2026-11-24 06:30:34.585129+00:00"
+        },
+        "population_rates": {
+          "missing_point": 0.014557092427509855,
+          "missing_category": 0.0,
+          "missing_agency": 0.0,
+          "missing_borough": 0.0,
+          "unspecified_borough": 0.0006936527340906281,
+          "closed_no_date": 0.004129637514937571,
+          "not_closed_dated": 0.0009189181764487727,
+          "negative_duration": 0.0003502602914715053,
+          "undated": 0.0
+        },
+        "borough_counts": [
+          {
+            "label": "BRONX",
+            "requests": 339187
+          },
+          {
+            "label": "BROOKLYN",
+            "requests": 437582
+          },
+          {
+            "label": "MANHATTAN",
+            "requests": 287030
+          },
+          {
+            "label": "QUEENS",
+            "requests": 338372
+          },
+          {
+            "label": "STATEN ISLAND",
+            "requests": 52879
+          },
+          {
+            "label": "Unspecified",
+            "requests": 1010
+          }
+        ]
+      },
+      "reserved": 325109,
+      "page_attempts": 55
+    },
+    {
+      "month": "2025-06-01",
+      "started": "2026-11-24T06:31:03.704415+00:00",
+      "accepted_at": "2026-11-24T06:41:22.916428+00:00",
+      "before_count": {
+        "at": "2026-11-24T06:31:09.612586+00:00",
+        "rows": 306489,
+        "keys": 306489,
+        "after_last": null
+      },
+      "latest_before_count": {
+        "at": "2026-11-24T06:31:09.612586+00:00",
+        "rows": 306489,
+        "keys": 306489,
+        "after_last": null
+      },
+      "after_count": {
+        "at": "2026-11-24T06:40:06.484841+00:00",
+        "rows": 306489,
+        "keys": 306489,
+        "after_last": 0
+      },
+      "population_digest": "4adb9392be5edb26f59a626a84322477",
+      "before": {
+        "at": "2026-11-24T06:31:03.703938+00:00",
+        "sizes": {
+          "database_bytes": 2074909719,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 1396916224,
+          "normalized_and_indexes": 659521536,
+          "source_files": 482164448
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992763740160,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14705692672,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1018222927872,
+          "windows_drive_free_bytes": {
+            "C": 298058604544,
+            "D": 70857199616,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "last_resource_sample": {
+        "at": "2026-11-24T06:40:10.809970+00:00",
+        "sizes": {
+          "database_bytes": 2074852375,
+          "wal": 805306368,
+          "raw_ledger_and_staging": 1396916224,
+          "normalized_and_indexes": 659521536,
+          "source_files": 583289422
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992662351872,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14717616128,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1018222985216,
+          "windows_drive_free_bytes": {
+            "C": 296413593600,
+            "D": 70756331520,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "after": {
+        "at": "2026-11-24T06:41:22.916077+00:00",
+        "sizes": {
+          "database_bytes": 2506760719,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 1690066944,
+          "normalized_and_indexes": 798302208,
+          "source_files": 583292211
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992662331392,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14679154688,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1017522638848,
+          "windows_drive_free_bytes": {
+            "C": 295481409536,
+            "D": 70756323328,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "accepted_checkpoint": true,
+      "captured": 306489,
+      "pages": 52,
+      "landed": 306489,
+      "terminal": 306489,
+      "dispositions": {
+        "insert": 306489
+      },
+      "manifest_sha256": "742159a7af02b48e692ef0dc4e8af8627ebb4a8ec2b771c644c3b3056e45dfd8",
+      "source_bytes": 101075353,
+      "capture_complete": true,
+      "first_observed": "2026-11-24T06:31:19.360939+00:00",
+      "last_observed": "2026-11-24T06:39:34.301657+00:00",
+      "dq": {
+        "status": "passed",
+        "errors": [],
+        "reason_counts": {
+          "new_key": 306489
+        },
+        "outside_bbox_observations": 0,
+        "population": {
+          "requests": 1762549,
+          "keys": 1762549,
+          "invalid_key": 0,
+          "orphans": 0,
+          "missing_point": 26577,
+          "missing_category": 0,
+          "missing_agency": 0,
+          "missing_borough": 0,
+          "unspecified_borough": 1284,
+          "closed_no_date": 6014,
+          "not_closed_dated": 1582,
+          "negative_duration": 567,
+          "undated": 0,
+          "agencies": 14,
+          "categories": 189,
+          "first_created": "2024-12-31 18:00:00",
+          "last_created": "2025-06-30 23:59:46",
+          "last_observed": "2026-11-24 06:39:34.301657+00:00",
+          "last_accepted": "2026-11-24 06:40:50.820876+00:00"
+        },
+        "population_rates": {
+          "missing_point": 0.015078729726095558,
+          "missing_category": 0.0,
+          "missing_agency": 0.0,
+          "missing_borough": 0.0,
+          "unspecified_borough": 0.0007284903852318432,
+          "closed_no_date": 0.0034121037202369977,
+          "not_closed_dated": 0.000897563698938299,
+          "negative_duration": 0.00032169318413275316,
+          "undated": 0.0
+        },
+        "borough_counts": [
+          {
+            "label": "BRONX",
+            "requests": 402699
+          },
+          {
+            "label": "BROOKLYN",
+            "requests": 527879
+          },
+          {
+            "label": "MANHATTAN",
+            "requests": 349836
+          },
+          {
+            "label": "QUEENS",
+            "requests": 415855
+          },
+          {
+            "label": "STATEN ISLAND",
+            "requests": 64996
+          },
+          {
+            "label": "Unspecified",
+            "requests": 1284
+          }
+        ]
+      },
+      "reserved": 336978,
+      "page_attempts": 58
+    },
+    {
+      "month": "2025-07-01",
+      "started": "2026-11-24T06:41:24.811590+00:00",
+      "accepted_at": "2026-11-24T06:56:21.683725+00:00",
+      "before_count": {
+        "at": "2026-11-24T06:41:57.463161+00:00",
+        "rows": 315940,
+        "keys": 315940,
+        "after_last": null
+      },
+      "latest_before_count": {
+        "at": "2026-11-24T06:53:18.075547+00:00",
+        "rows": 315940,
+        "keys": 315940,
+        "after_last": null
+      },
+      "after_count": {
+        "at": "2026-11-24T06:54:25.878622+00:00",
+        "rows": 315940,
+        "keys": 315940,
+        "after_last": 0
+      },
+      "population_digest": "68c577ff250a840ff2989b4ecf18aabd",
+      "before": {
+        "at": "2026-11-24T06:41:24.811355+00:00",
+        "sizes": {
+          "database_bytes": 2506923031,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 1690066944,
+          "normalized_and_indexes": 798302208,
+          "source_files": 583293887
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992662294528,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14696325120,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1017522442240,
+          "windows_drive_free_bytes": {
+            "C": 295482359808,
+            "D": 70756323328,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "last_resource_sample": {
+        "at": "2026-11-24T06:54:53.611211+00:00",
+        "sizes": {
+          "database_bytes": 2833300503,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 1962631168,
+          "normalized_and_indexes": 852353024,
+          "source_files": 687451949
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992557748224,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14812295168,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1017196060672,
+          "windows_drive_free_bytes": {
+            "C": 294232510464,
+            "D": 70620987392,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "after": {
+        "at": "2026-11-24T06:56:21.683134+00:00",
+        "sizes": {
+          "database_bytes": 2951478295,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 1991942144,
+          "normalized_and_indexes": 941301760,
+          "source_files": 687454737
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992557727744,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14768783360,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1017077874688,
+          "windows_drive_free_bytes": {
+            "C": 293964165120,
+            "D": 70620983296,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "accepted_checkpoint": true,
+      "captured": 315940,
+      "pages": 53,
+      "landed": 315940,
+      "terminal": 315940,
+      "dispositions": {
+        "insert": 315940
+      },
+      "manifest_sha256": "b47d4b3b24ab98df26b64aa39ba40857da036d530d0a153aa0bfd5ff9a3f87cf",
+      "source_bytes": 104106801,
+      "capture_complete": true,
+      "first_observed": "2026-11-24T06:42:09.438263+00:00",
+      "last_observed": "2026-11-24T06:54:20.076886+00:00",
+      "dq": {
+        "status": "passed",
+        "errors": [],
+        "reason_counts": {
+          "new_key": 315940
+        },
+        "outside_bbox_observations": 0,
+        "population": {
+          "requests": 2078489,
+          "keys": 2078489,
+          "invalid_key": 0,
+          "orphans": 0,
+          "missing_point": 31753,
+          "missing_category": 0,
+          "missing_agency": 0,
+          "missing_borough": 0,
+          "unspecified_borough": 1542,
+          "closed_no_date": 6017,
+          "not_closed_dated": 1926,
+          "negative_duration": 631,
+          "undated": 0,
+          "agencies": 14,
+          "categories": 190,
+          "first_created": "2024-12-31 18:00:00",
+          "last_created": "2025-07-31 23:59:58",
+          "last_observed": "2026-11-24 06:54:20.076886+00:00",
+          "last_accepted": "2026-11-24 06:55:13.532176+00:00"
+        },
+        "population_rates": {
+          "missing_point": 0.015276963217029293,
+          "missing_category": 0.0,
+          "missing_agency": 0.0,
+          "missing_borough": 0.0,
+          "unspecified_borough": 0.0007418850905633852,
+          "closed_no_date": 0.002894891433151679,
+          "not_closed_dated": 0.0009266346851005706,
+          "negative_duration": 0.0003035859222733438,
+          "undated": 0.0
+        },
+        "borough_counts": [
+          {
+            "label": "BRONX",
+            "requests": 468555
+          },
+          {
+            "label": "BROOKLYN",
+            "requests": 619527
+          },
+          {
+            "label": "MANHATTAN",
+            "requests": 411298
+          },
+          {
+            "label": "QUEENS",
+            "requests": 499208
+          },
+          {
+            "label": "STATEN ISLAND",
+            "requests": 78359
+          },
+          {
+            "label": "Unspecified",
+            "requests": 1542
+          }
+        ]
+      },
+      "reserved": 423940,
+      "page_attempts": 71
+    },
+    {
+      "month": "2025-08-01",
+      "started": "2026-11-24T06:56:23.870159+00:00",
+      "accepted_at": "2026-11-24T07:06:21.196429+00:00",
+      "before_count": {
+        "at": "2026-11-24T06:57:24.871781+00:00",
+        "rows": 304091,
+        "keys": 304091,
+        "after_last": null
+      },
+      "latest_before_count": {
+        "at": "2026-11-24T06:57:24.871781+00:00",
+        "rows": 304091,
+        "keys": 304091,
+        "after_last": null
+      },
+      "after_count": {
+        "at": "2026-11-24T07:04:57.769077+00:00",
+        "rows": 304091,
+        "keys": 304091,
+        "after_last": 0
+      },
+      "population_digest": "c63c2c1ae4d0f4e26e472d7e75b6c723",
+      "before": {
+        "at": "2026-11-24T06:56:23.869827+00:00",
+        "sizes": {
+          "database_bytes": 2951478295,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 1991942144,
+          "normalized_and_indexes": 941301760,
+          "source_files": 687456413
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992557690880,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14798430208,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1017077874688,
+          "windows_drive_free_bytes": {
+            "C": 293963829248,
+            "D": 70620983296,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "last_resource_sample": {
+        "at": "2026-11-24T07:05:12.356786+00:00",
+        "sizes": {
+          "database_bytes": 3178880023,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 2219311104,
+          "normalized_and_indexes": 941301760,
+          "source_files": 787727017
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992457154560,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14775025664,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1016850472960,
+          "windows_drive_free_bytes": {
+            "C": 293967257600,
+            "D": 70520266752,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "after": {
+        "at": "2026-11-24T07:06:21.196186+00:00",
+        "sizes": {
+          "database_bytes": 3379601935,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 2282627072,
+          "normalized_and_indexes": 1078591488,
+          "source_files": 787729807
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992457134080,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14735659008,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1016649564160,
+          "windows_drive_free_bytes": {
+            "C": 293605867520,
+            "D": 70520266752,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "accepted_checkpoint": true,
+      "captured": 304091,
+      "pages": 51,
+      "landed": 304091,
+      "terminal": 304091,
+      "dispositions": {
+        "insert": 304091
+      },
+      "manifest_sha256": "63377ef416d581cf93a1a018dd51b04af5f0a2776a84984c37ab9afe72f62f19",
+      "source_bytes": 100221773,
+      "capture_complete": true,
+      "first_observed": "2026-11-24T06:57:37.052788+00:00",
+      "last_observed": "2026-11-24T07:04:30.173533+00:00",
+      "dq": {
+        "status": "passed",
+        "errors": [],
+        "reason_counts": {
+          "new_key": 304091
+        },
+        "outside_bbox_observations": 0,
+        "population": {
+          "requests": 2382580,
+          "keys": 2382580,
+          "invalid_key": 0,
+          "orphans": 0,
+          "missing_point": 36105,
+          "missing_category": 0,
+          "missing_agency": 0,
+          "missing_borough": 0,
+          "unspecified_borough": 1743,
+          "closed_no_date": 6018,
+          "not_closed_dated": 2233,
+          "negative_duration": 681,
+          "undated": 0,
+          "agencies": 14,
+          "categories": 191,
+          "first_created": "2024-12-31 18:00:00",
+          "last_created": "2025-08-31 23:59:56",
+          "last_observed": "2026-11-24 07:04:30.173533+00:00",
+          "last_accepted": "2026-11-24 07:05:43.022478+00:00"
+        },
+        "population_rates": {
+          "missing_point": 0.015153740902718902,
+          "missing_category": 0.0,
+          "missing_agency": 0.0,
+          "missing_borough": 0.0,
+          "unspecified_borough": 0.0007315599056484987,
+          "closed_no_date": 0.0025258333403285513,
+          "not_closed_dated": 0.0009372193168749842,
+          "negative_duration": 0.00028582461029640137,
+          "undated": 0.0
+        },
+        "borough_counts": [
+          {
+            "label": "BRONX",
+            "requests": 527967
+          },
+          {
+            "label": "BROOKLYN",
+            "requests": 707793
+          },
+          {
+            "label": "MANHATTAN",
+            "requests": 471196
+          },
+          {
+            "label": "QUEENS",
+            "requests": 583364
+          },
+          {
+            "label": "STATEN ISLAND",
+            "requests": 90517
+          },
+          {
+            "label": "Unspecified",
+            "requests": 1743
+          }
+        ]
+      },
+      "reserved": 334091,
+      "page_attempts": 56
+    },
+    {
+      "month": "2025-09-01",
+      "started": "2026-11-24T07:06:23.078480+00:00",
+      "accepted_at": "2026-11-24T07:15:06.427637+00:00",
+      "before_count": {
+        "at": "2026-11-24T07:06:26.848302+00:00",
+        "rows": 302782,
+        "keys": 302782,
+        "after_last": null
+      },
+      "latest_before_count": {
+        "at": "2026-11-24T07:06:26.848302+00:00",
+        "rows": 302782,
+        "keys": 302782,
+        "after_last": null
+      },
+      "after_count": {
+        "at": "2026-11-24T07:13:12.053341+00:00",
+        "rows": 302782,
+        "keys": 302782,
+        "after_last": 0
+      },
+      "population_digest": "71554434e700aacb85cc0a76f31e0e68",
+      "before": {
+        "at": "2026-11-24T07:06:23.077951+00:00",
+        "sizes": {
+          "database_bytes": 3379772439,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 2282627072,
+          "normalized_and_indexes": 1078599680,
+          "source_files": 787731484
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992457097216,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14770712576,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1016649564160,
+          "windows_drive_free_bytes": {
+            "C": 293605720064,
+            "D": 70520266752,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "last_resource_sample": {
+        "at": "2026-11-24T07:13:16.803147+00:00",
+        "sizes": {
+          "database_bytes": 3379493911,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 2282627072,
+          "normalized_and_indexes": 1078599680,
+          "source_files": 887500314
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992358162432,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14755409920,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1016649834496,
+          "windows_drive_free_bytes": {
+            "C": 293572153344,
+            "D": 70419578880,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "after": {
+        "at": "2026-11-24T07:15:06.427314+00:00",
+        "sizes": {
+          "database_bytes": 3786046487,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 2552348672,
+          "normalized_and_indexes": 1215463424,
+          "source_files": 887503100
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992358141952,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14717587456,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1016243269632,
+          "windows_drive_free_bytes": {
+            "C": 293169086464,
+            "D": 70419574784,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "accepted_checkpoint": true,
+      "captured": 302782,
+      "pages": 51,
+      "landed": 302782,
+      "terminal": 302782,
+      "dispositions": {
+        "insert": 302782
+      },
+      "manifest_sha256": "99df33e7388e70abf108d70c0c41914b0490ec73cf60ddc825b59eef38536e7f",
+      "source_bytes": 99719998,
+      "capture_complete": true,
+      "first_observed": "2026-11-24T07:06:38.807559+00:00",
+      "last_observed": "2026-11-24T07:12:59.617812+00:00",
+      "dq": {
+        "status": "passed",
+        "errors": [],
+        "reason_counts": {
+          "new_key": 302782
+        },
+        "outside_bbox_observations": 0,
+        "population": {
+          "requests": 2685362,
+          "keys": 2685362,
+          "invalid_key": 0,
+          "orphans": 0,
+          "missing_point": 40276,
+          "missing_category": 0,
+          "missing_agency": 0,
+          "missing_borough": 0,
+          "unspecified_borough": 1960,
+          "closed_no_date": 6018,
+          "not_closed_dated": 2625,
+          "negative_duration": 743,
+          "undated": 0,
+          "agencies": 15,
+          "categories": 193,
+          "first_created": "2024-12-31 18:00:00",
+          "last_created": "2025-09-30 23:59:48",
+          "last_observed": "2026-11-24 07:12:59.617812+00:00",
+          "last_accepted": "2026-11-24 07:13:56.097951+00:00"
+        },
+        "population_rates": {
+          "missing_point": 0.01499835031552543,
+          "missing_category": 0.0,
+          "missing_agency": 0.0,
+          "missing_borough": 0.0,
+          "unspecified_borough": 0.000729882972947409,
+          "closed_no_date": 0.002241038638366075,
+          "not_closed_dated": 0.0009775218387688513,
+          "negative_duration": 0.0002766852290305739,
+          "undated": 0.0
+        },
+        "borough_counts": [
+          {
+            "label": "BRONX",
+            "requests": 588198
+          },
+          {
+            "label": "BROOKLYN",
+            "requests": 799367
+          },
+          {
+            "label": "MANHATTAN",
+            "requests": 532361
+          },
+          {
+            "label": "QUEENS",
+            "requests": 661456
+          },
+          {
+            "label": "STATEN ISLAND",
+            "requests": 102020
+          },
+          {
+            "label": "Unspecified",
+            "requests": 1960
+          }
+        ]
+      },
+      "reserved": 314782,
+      "page_attempts": 53
+    },
+    {
+      "month": "2025-10-01",
+      "started": "2026-11-24T07:15:08.558494+00:00",
+      "accepted_at": "2026-11-24T07:26:31.046324+00:00",
+      "before_count": {
+        "at": "2026-11-24T07:15:40.761058+00:00",
+        "rows": 336697,
+        "keys": 336697,
+        "after_last": null
+      },
+      "latest_before_count": {
+        "at": "2026-11-24T07:15:40.761058+00:00",
+        "rows": 336697,
+        "keys": 336697,
+        "after_last": null
+      },
+      "after_count": {
+        "at": "2026-11-24T07:24:15.715520+00:00",
+        "rows": 336697,
+        "keys": 336697,
+        "after_last": 0
+      },
+      "population_digest": "9767c5876521e37918c8ccc4ec73224f",
+      "before": {
+        "at": "2026-11-24T07:15:08.558253+00:00",
+        "sizes": {
+          "database_bytes": 3786046487,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 2552348672,
+          "normalized_and_indexes": 1215463424,
+          "source_files": 887504777
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992358109184,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14755618816,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1016243269632,
+          "windows_drive_free_bytes": {
+            "C": 293168947200,
+            "D": 70419574784,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "last_resource_sample": {
+        "at": "2026-11-24T07:24:20.668135+00:00",
+        "sizes": {
+          "database_bytes": 3786079255,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 2552348672,
+          "normalized_and_indexes": 1215463424,
+          "source_files": 998960203
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992246378496,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14758555648,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1016243232768,
+          "windows_drive_free_bytes": {
+            "C": 293152686080,
+            "D": 70285352960,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "after": {
+        "at": "2026-11-24T07:26:31.046148+00:00",
+        "sizes": {
+          "database_bytes": 4261493783,
+          "wal": 1073741824,
+          "raw_ledger_and_staging": 2875293696,
+          "normalized_and_indexes": 1367965696,
+          "source_files": 998962991
+        },
+        "capacity": {
+          "wsl_bytes": {
+            "disk_free": 992246358016,
+            "disk_total": 1081101176832,
+            "memory_total": 16771039232,
+            "memory_available": 14721499136,
+            "swap_free": 8589934592
+          },
+          "engine": {
+            "cpus": 8,
+            "memory_bytes": 16771039232
+          },
+          "container_limits": {
+            "nano_cpus": 0,
+            "memory_bytes": 0
+          },
+          "volume_free_bytes": 1015767797760,
+          "windows_drive_free_bytes": {
+            "C": 289461596160,
+            "D": 70285332480,
+            "E": 393023778816,
+            "F": 66256109568
+          },
+          "planning_allowances_gib": {
+            "source_files": 2,
+            "raw_ledger_and_staging": 6,
+            "normalized_and_indexes": 3,
+            "wal": 6,
+            "index_build_workspace": 2,
+            "one_benchmark_tier": 8,
+            "temp_workfiles": 4
+          },
+          "extra_free_headroom_gib": 12,
+          "required_initial_disk_bytes": 46170898432,
+          "initial_capacity_check": true
+        },
+        "passed": true
+      },
+      "accepted_checkpoint": true,
+      "captured": 336697,
+      "pages": 57,
+      "landed": 336697,
+      "terminal": 336697,
+      "dispositions": {
+        "insert": 336697
+      },
+      "manifest_sha256": "b76225f42150025b0128b2d8c2bb4ba9cac29857987b3e6e63f2e4f5c950c53f",
+      "source_bytes": 111397730,
+      "capture_complete": true,
+      "first_observed": "2026-11-24T07:16:34.669427+00:00",
+      "last_observed": "2026-11-24T07:23:54.070251+00:00",
+      "dq": {
+        "status": "passed",
+        "errors": [],
+        "reason_counts": {
+          "new_key": 336697
+        },
+        "outside_bbox_observations": 0,
+        "population": {
+          "requests": 3022059,
+          "keys": 3022059,
+          "invalid_key": 0,
+          "orphans": 0,
+          "missing_point": 44103,
+          "missing_category": 0,
+          "missing_agency": 0,
+          "missing_borough": 0,
+          "unspecified_borough": 2182,
+          "closed_no_date": 6021,
+          "not_closed_dated": 3006,
+          "negative_duration": 779,
+          "undated": 0,
+          "agencies": 15,
+          "categories": 193,
+          "first_created": "2024-12-31 18:00:00",
+          "last_created": "2025-10-31 23:59:58",
+          "last_observed": "2026-11-24 07:23:54.070251+00:00",
+          "last_accepted": "2026-11-24 07:25:07.639241+00:00"
+        },
+        "population_rates": {
+          "missing_point": 0.014593692578470506,
+          "missing_category": 0.0,
+          "missing_agency": 0.0,
+          "missing_borough": 0.0,
+          "unspecified_borough": 0.000722024288738241,
+          "closed_no_date": 0.0019923502486218834,
+          "not_closed_dated": 0.000994686073303003,
+          "negative_duration": 0.0002577712744853757,
+          "undated": 0.0
+        },
+        "borough_counts": [
+          {
+            "label": "BRONX",
+            "requests": 667687
+          },
+          {
+            "label": "BROOKLYN",
+            "requests": 896871
+          },
+          {
+            "label": "MANHATTAN",
+            "requests": 602112
+          },
+          {
+            "label": "QUEENS",
+            "requests": 739672
+          },
+          {
+            "label": "STATEN ISLAND",
+            "requests": 113535
+          },
+          {
+            "label": "Unspecified",
+            "requests": 2182
+          }
+        ]
+      },
+      "reserved": 354697,
+      "page_attempts": 60
+    }
+  ],
+  "remaining_not_started": [],
+  "complete_months": [
+    "2025-01-01",
+    "2025-02-01",
+    "2025-03-01",
+    "2025-04-01",
+    "2025-05-01",
+    "2025-06-01",
+    "2025-07-01",
+    "2025-08-01",
+    "2025-09-01",
+    "2025-10-01"
+  ],
+  "retained_verified_records": 3018653,
+  "dispositions": {
+    "insert": 3017059,
+    "update": 1594
+  },
+  "accepted_facts": 3022059,
+  "accepted_in_target": 3018653,
+  "retained_pilot_keys": 5000,
+  "budget": {
+    "limit": 3500000,
+    "reserved": 3427142,
+    "remaining": 72858,
+    "page_attempts": 578
+  },
+  "final_resources": {
+    "at": "2026-11-24T07:27:01.211967+00:00",
+    "sizes": {
+      "database_bytes": 4261493783,
+      "wal": 1073741824,
+      "raw_ledger_and_staging": 2875293696,
+      "normalized_and_indexes": 1367965696,
+      "source_files": 998964757
+    },
+    "capacity": {
+      "wsl_bytes": {
+        "disk_free": 992246312960,
+        "disk_total": 1081101176832,
+        "memory_total": 16771039232,
+        "memory_available": 14855413760,
+        "swap_free": 8589934592
+      },
+      "engine": {
+        "cpus": 8,
+        "memory_bytes": 16771039232
+      },
+      "container_limits": {
+        "nano_cpus": 0,
+        "memory_bytes": 0
+      },
+      "volume_free_bytes": 1015767797760,
+      "windows_drive_free_bytes": {
+        "C": 289461317632,
+        "D": 70285332480,
+        "E": 393023778816,
+        "F": 66256109568
+      },
+      "planning_allowances_gib": {
+        "source_files": 2,
+        "raw_ledger_and_staging": 6,
+        "normalized_and_indexes": 3,
+        "wal": 6,
+        "index_build_workspace": 2,
+        "one_benchmark_tier": 8,
+        "temp_workfiles": 4
+      },
+      "extra_free_headroom_gib": 12,
+      "required_initial_disk_bytes": 46170898432,
+      "initial_capacity_check": true
+    },
+    "passed": true
+  }
+}

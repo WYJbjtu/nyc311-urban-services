@@ -1,10 +1,8 @@
 """Opt-in migration cycle; all test DDL/data live in a newly created, disposable DB."""
 
 import os
-from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, datetime
-from uuid import uuid4
 
 import pytest
 import sqlalchemy as sa
@@ -22,22 +20,6 @@ pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(os.getenv("NYC311_TEST_DB") != "1", reason="requires project Compose db"),
 ]
-
-
-@pytest.fixture
-def scratch_db() -> Iterator[str]:
-    name = "nyc311_m1_test_" + uuid4().hex
-    with project_connection() as admin:
-        admin.execution_options(isolation_level="AUTOCOMMIT")
-        # No IF NOT EXISTS: never adopt (or later drop) a pre-existing DB.
-        admin.exec_driver_sql(f'CREATE DATABASE "{name}" TEMPLATE template0')
-        try:
-            with project_connection(name) as conn, conn.begin():
-                conn.exec_driver_sql("CREATE EXTENSION postgis")
-            yield name
-        finally:
-            # Not FORCE: never terminate someone else's sessions.
-            admin.exec_driver_sql(f'DROP DATABASE "{name}"')
 
 
 def assert_rejected(conn: sa.Connection, sql: str, error: type[Exception]) -> None:

@@ -71,7 +71,9 @@ def database_fingerprint(conn: Connection) -> dict[str, Any]:
 
 def selected_contracts(names: list[str] | None) -> tuple[QueryContract, ...]:
     if not names:
-        return QUERY_CONTRACTS
+        return tuple(c for c in QUERY_CONTRACTS if c.name != "q5_radius_search")
+    if "q5_radius_search" in names:
+        raise ValueError("Use the explicitly approved, redacted layout comparison for q5")
     by_name = contracts_by_name()
     unknown = sorted(set(names) - set(by_name))
     if unknown:

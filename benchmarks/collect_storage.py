@@ -17,7 +17,10 @@ def relation_sizes(
         SELECT c.relname AS relation_name,
                pg_table_size(c.oid) AS table_bytes,
                pg_indexes_size(c.oid) AS index_bytes,
-               pg_total_relation_size(c.oid) AS total_bytes
+               pg_total_relation_size(c.oid) AS total_bytes,
+               pg_relation_size(c.oid) AS heap_main_bytes,
+               CASE WHEN c.reltoastrelid = 0 THEN 0 ELSE pg_total_relation_size(c.reltoastrelid)
+               END AS toast_total_bytes
         FROM pg_class AS c
         JOIN pg_namespace AS n ON n.oid = c.relnamespace
         WHERE CASE WHEN %(temporary)s THEN n.oid = pg_my_temp_schema()
@@ -52,6 +55,8 @@ def relation_sizes(
                 "table_bytes": row[1],
                 "index_bytes": row[2],
                 "total_bytes": row[3],
+                "heap_main_bytes": row[4],
+                "toast_total_bytes": row[5],
             }
             for row in rows
         ],

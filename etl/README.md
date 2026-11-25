@@ -1,51 +1,19 @@
-# ETL — NYC 311 ingestion and cleaning (Member 2)
+# Run the verified bounded NYC loader
 
-Raw CSV parts → `raw.nyc311_raw` (all text, with provenance) → `stg.nyc311_clean`
-(typed, flagged) → `service_requests` (upserted on the source-scoped key).
+For the approved real 2025 campaign use the [campaign runbook](../docs/scale-execution.md), not repeated pilot commands. The instructions below are the historical pilot path.
 
-## Setup
+**2025 scale preparation:** see the [count survey, capacity checks and stop conditions](../docs/scale-handoff.md). The record-page fetcher now charges its requested limit **before each network attempt** to the fixed private campaign ledger at `.local/scale-2025/acquisition.sqlite3`. This project already has an initialized ledger. A new installation needs the explicit one-time `uv run --locked python -m etl.acquisition_budget --init` before any authorized record acquisition. Never reinitialize a missing ledger mid-campaign. Aggregate queries and verified local replay do not consume record budget. The pilot population guard remains in place.
 
-Use the project's own database and `.env`; do not set `DATABASE_URL`, `PGHOST`
-or `POSTGRES_*`.
+Read [design and trust boundaries](../docs/etl-design.md), [local results](../docs/member2-final-validation.md) and [spatial policy](../docs/spatial-data-validation.md) first. Use the root checkout, private `.env`, the verified `nyc311-platform/db` on `127.0.0.1:15439`, and the existing migration. Do not create/reset a database or start a second service. All examples below use **the existing local capture**; running the fetch again there verifies/reuses its evidence. A fresh capture observes a live source and is not a byte-for-byte recreation.
 
 ```sh
-uv sync --locked
-uv run --locked python scripts/init_env.py
-docker compose up -d --wait --wait-timeout 120 db
-uv run --locked --env-file .env alembic upgrade head
+D=.local/m23/new-year
+uv run --locked python -m etl.fetch_nyc311 --start 2024-12-31T18:00:00 --end 2025-01-01T06:00:00 --max-records 5000 --page-size 500 --out "$D"
+# Land only (optional):
+uv run --locked --env-file .env python -m etl.load_raw --dir "$D"
+# Land + accept + DQ + verify idempotent replay; do not overwrite measured evidence.
+uv run --locked --env-file .env python -m etl.validate_capture --dir "$D" --output .local/m23/check.json
+uv run --locked --env-file .env python -m etl.run_dq --dir "$D" --output .local/m23/dq.json
 ```
 
-## Run
-
-```sh
-uv run --locked --env-file .env python -m etl.fetch_nyc311 --start 2024-11-01
-uv run --locked --env-file .env python -m etl.load_raw
-uv run --locked --env-file .env python -m etl.run_etl --mapping-version 0001_nyc311_snapshot+etl-1.0.0
-uv run --locked --env-file .env python -m etl.finalize_stats
-uv run --locked --env-file .env python -m etl.run_dq
-uv run --locked --env-file .env python -m etl.export_bench
-```
-
-Raw data lands in `data/raw/nyc311` and is ignored by git (`.gitignore` keeps only
-`data/sample`). Reports are written to `etl/reports/`.
-
-## Files
-
-| File | Purpose |
-| --- | --- |
-| `fetch_nyc311.py` | monthly paginated download, retries, resumable |
-| `load_raw.py` | `COPY` into `raw.nyc311_raw`, idempotent per part, fetch instant kept |
-| `run_etl.py` | staging + dimension resolution + fact upsert; writes `etl.load_runs` |
-| `finalize_stats.py` | single-pass statistics for the load manifest |
-| `run_dq.py` | twelve data-quality checks (error vs info) |
-| `export_bench.py` | deterministic 100k/1M/3M tiers for Member 3 |
-| `sql/` | staging, seed, agency/category resolution, fact upsert, analyze |
-| `transforms.py` | pure parsing rules mirrored by unit tests |
-
-## Notes
-
-- Business timestamps stay floating wall times (`timestamp without time zone`).
-- `source_observed_at` is the fetch instant of the part (file mtime), not the load time.
-- Invalid coordinates leave `position` null; they are counted, never replaced by `(0,0)`.
-- Indexes are owned by the migration and Member 3's candidate-index trials; the
-  loader only runs `ANALYZE`.
+`etl.run_etl --dir DIR` is the acceptance step alone; `finalize_stats` now delegates to capture-specific DQ. `etl.export_bench` is retired (no persistent redundant tables/precise CSV export). Never run the old whole-month commands. No concurrent fetchers into one directory. Do not share `.local`, the raw tables, manifest keys, coordinates or error-context dumps. If a required page is corrupt, stop, keep the evidence and explicitly re-fetch the authorized interval into a fresh directory under the same limits. See the handoff before any scale increase.

@@ -1,0 +1,421 @@
+/* Printed atlas plates and interval charts. Only the local sheet uses a street map. */
+.atlas-plate,
+.local-sheet {
+  border: 1px solid #b9c8bf;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #f8faf6;
+}
+.atlas-plate > header,
+.local-sheet > header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid #c4d1c8;
+  color: #345346;
+  background: #f7f9f4;
+  font-size: 0.93rem;
+}
+.plate-number {
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #536b61;
+  padding-right: 0.75rem;
+  border-right: 1px solid #c0cec4;
+  white-space: nowrap;
+}
+.plate-north,
+.local-sheet > header small {
+  margin-left: auto;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.plate-north {
+  letter-spacing: 0.1em;
+}
+.plate-field {
+  height: clamp(23rem, 49vh, 34rem);
+  background: #e5efec;
+}
+.schematic {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.atlas-plate > footer {
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 0.8rem;
+  border-top: 1px solid #c4d1c8;
+  font-size: 0.77rem;
+  color: #496158;
+  background: #f7f9f4;
+}
+.plate-outline {
+  fill: #dfe2cf;
+  stroke: #81968a;
+  stroke-width: 1.8;
+}
+.plate-region {
+  stroke: #708f7d;
+  stroke-width: 1.05;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition:
+    filter 0.14s,
+    transform 0.14s,
+    opacity 0.14s,
+    stroke 0.14s;
+}
+.schematic:has(.plate-region:is(:hover, :focus-visible)) .plate-region:not(:hover, :focus-visible) {
+  opacity: 0.83;
+}
+.plate-region:is(:hover, :focus-visible) {
+  stroke: #345d4d;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 1px 1px #294e3f44) brightness(1.035);
+  outline: 0;
+  transform: translateY(-1px);
+}
+.plate-region:active {
+  stroke: #244b3d;
+  stroke-width: 2;
+  transform: translateY(-2px);
+  filter: drop-shadow(0 2px 1.5px #294e3f55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate-region,
+  .plate-region:is(:hover, :focus-visible, :active) {
+    transition: none;
+    transform: none;
+  }
+}
+.plate-ink,
+.plate-ink * {
+  pointer-events: none;
+  user-select: none;
+}
+.plate-ink text {
+  paint-order: stroke fill;
+  stroke: #f3f7ee;
+  stroke-width: 2.8px;
+  stroke-linejoin: round;
+  fill: #234136;
+}
+.borough-type {
+  font: 600 16px var(--serif);
+}
+.district-type {
+  font: 600 13px var(--sans);
+}
+.landmark path {
+  fill: #f2f1db;
+  stroke: #536b5b;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.landmark text {
+  font: 500 11px var(--sans);
+  fill: #394e40;
+  stroke-width: 2.4px;
+  font-style: italic;
+}
+.local-field {
+  position: relative;
+}
+.local-field .atlas-map {
+  border: 0;
+  border-radius: 0;
+}
+.map-key {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--muted);
+}
+.district-count {
+  background: transparent;
+  border: none;
+  text-align: center;
+}
+.district-count span {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  min-width: 2.5rem;
+  background: #fffdf7;
+  color: #355347;
+  border: 1px solid #637e70;
+  border-radius: 1.1rem;
+  box-shadow: 0 1px 3px #23473638;
+  font: 600 0.9rem var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.district-count.current span,
+.district-count:hover span,
+.district-count:focus-visible span {
+  background: #305e53;
+  color: white;
+  border-color: #294d44;
+}
+.district-card {
+  position: absolute;
+  z-index: 401;
+  bottom: 1.7rem;
+  left: 0.75rem;
+  width: min(21rem, calc(100% - 1.5rem));
+  padding: 0.75rem 1rem;
+  background: #fffef8;
+  border: 1px solid #899e8f;
+  border-top: 3px solid var(--accent);
+  border-radius: 4px;
+  box-shadow: 0 2px 6px #23473622;
+}
+.neighborhood-sheet { position: relative; }
+.neighborhood-sheet .atlas-map { border: 0; border-radius: 0; }
+.neighborhood-sheet .district-card { bottom: auto; top: 3.8rem; right: .75rem; left: auto; }
+.nta-count span { border-radius: 3px; box-shadow: none; }
+.nta-count.current span, .nta-count:hover span, .nta-count:focus-visible span { transform: translateY(-1px); background: #397d75; }
+@media (prefers-reduced-motion: reduce) { .nta-count span { transform: none !important; } }
+@media (max-width: 600px) {
+  .neighborhood-sheet .district-card { position: static; margin: .5rem; width: auto; }
+}
+.area-index { padding: .75rem 1rem; border-top: 1px solid var(--rule); }
+.area-index label { display: grid; gap: .2rem; font-weight: 600; }
+.area-index select { width: 100%; min-width: 0; }
+.area-index p, .area-analysis p { color: var(--muted); }
+.area-index p { font-size: .86rem; margin: .35rem 0 0; }
+.area-analysis dl { display: flex; gap: 1.5rem; }
+.area-analysis dd { margin: 0; font-weight: 600; }
+.district-card .section-head {
+  margin: 0;
+}
+.district-card button {
+  min-height: 1.8rem;
+  padding: 0.1rem 0.4rem;
+}
+.district-card h3 {
+  font: 600 1.18rem var(--serif);
+  margin: 0.2rem 0;
+}
+.card-total {
+  font-size: 1.4rem;
+  color: var(--accent-text);
+}
+.card-total small {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.district-card p {
+  margin: 0.3rem 0;
+  font-size: 0.87rem;
+}
+.district-card dl,
+.card-actions {
+  display: flex;
+  gap: 0.65rem 1rem;
+  flex-wrap: wrap;
+  margin: 0.4rem 0;
+}
+.district-card dt {
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+.district-card dd {
+  margin: 0;
+  font-weight: 600;
+}
+.card-actions a {
+  font-size: 0.86rem;
+  padding: 0.32rem 0.55rem;
+  border: 1px solid #9eb5a9;
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--accent-text);
+}
+.card-actions a:first-child {
+  background: #36685c;
+  color: white;
+  border-color: #36685c;
+}
+.card-total small {
+  display: inline;
+}
+.regional .region-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 0.6rem;
+  align-items: baseline;
+}
+.regional .region-stats dt {
+  margin: 0;
+}
+.regional .region-stats dd {
+  text-align: right;
+}
+.region-stats small {
+  display: block;
+  font-size: 0.76rem;
+}
+.trend-snapshot h3 {
+  font: 600 1rem var(--sans);
+  margin: 0;
+}
+.wide-trend {
+  padding: 0.65rem 1rem 0.25rem;
+  background: #fbfcf8;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.panel-trend {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.time-line {
+  margin: 0.4rem 0;
+  min-width: 0;
+}
+.time-line figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.05rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.time-line figcaption strong {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.time-line svg {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  overflow: visible;
+}
+.time-line svg:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.time-line figcaption {
+  margin-bottom: 0.3rem;
+}
+.time-line text {
+  font: 11px var(--sans);
+  fill: #53665d;
+}
+.line-rule {
+  stroke: #dce4dd;
+  stroke-width: 1;
+}
+.series-path {
+  fill: none;
+  stroke: #417d70;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.partial-dot,
+.line-dot {
+  fill: #417d70;
+  stroke: #417d70;
+  stroke-width: 1.25;
+}
+.partial-dot {
+  fill: #fffdf8;
+  stroke-width: 2;
+}
+.time-line small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.data-table td:has(> .heat) {
+  padding: 0;
+}
+.data-table .heat {
+  display: block;
+  min-width: 3.5rem;
+  padding: 0.48rem 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+.heat-0 {
+  background: #fafbf8;
+  color: #607068;
+}
+.heat-1 {
+  background: #edf2ea;
+}
+.heat-2 {
+  background: #d9e6da;
+}
+.heat-3 {
+  background: #b4d0bd;
+}
+.heat-4 {
+  background: #8eb7a1;
+}
+.data-table td:has(> .heat-0) {
+  background: #fafbf8;
+}
+.data-table td:has(> .heat-1) {
+  background: #edf2ea;
+}
+.data-table td:has(> .heat-2) {
+  background: #d9e6da;
+}
+.data-table td:has(> .heat-3) {
+  background: #b4d0bd;
+}
+.data-table td:has(> .heat-4) {
+  background: #8eb7a1;
+}
+.data-table:has(.heat) tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: #fafbf7;
+  z-index: 1;
+}
+.heat-key {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: 0.45rem 0;
+}
+.heat-key i {
+  width: 1.2rem;
+  height: 0.75rem;
+  border: 1px solid #bac8bd;
+}
+.heat-key span {
+  margin: 0 0.4rem;
+}
+@media (max-width: 40rem) {
+  .plate-field {
+    height: clamp(19rem, 44vh, 26rem);
+  }
+  .district-card {
+    max-height: calc(100% - 2rem);
+    overflow: auto;
+  }
+  .wide-trend {
+    padding: 0.5rem 0.65rem;
+  }
+  .plate-number {
+    padding-right: 0.45rem;
+  }
+  .atlas-plate > header,
+  .local-sheet > header {
+    gap: 0.5rem;
+  }
+  .regional .region-stats {
+    grid-template-columns: 1fr auto;
+  }
+}

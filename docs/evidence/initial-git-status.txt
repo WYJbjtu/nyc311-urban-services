@@ -1,0 +1,41 @@
+ M .github/workflows/ci.yml
+ M README.md
+ M backend/app/db/migration_target.py
+ M backend/app/main.py
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/main.tsx
+ M frontend/tsconfig.json
+ M frontend/vite.config.ts
+ M tests/test_schema_database.py
+?? backend/app/api/v1.py
+?? backend/app/db/reader.py
+?? backend/app/schemas/query.py
+?? backend/app/schemas/responses.py
+?? backend/app/services/cursors.py
+?? backend/app/services/queries.py
+?? compose.override.yaml
+?? docs/api-contract.md
+?? docs/design-system.md
+?? docs/frontend-architecture.md
+?? docs/integration-review.md
+?? docs/member4-backend-handoff.md
+?? frontend/public/licenses/lucide.txt
+?? frontend/public/licenses/source-fonts-OFL.txt
+?? frontend/src/App.tsx
+?? frontend/src/analysis/dates.ts
+?? frontend/src/analysis/problemFacet.ts
+?? frontend/src/api/client.ts
+?? frontend/src/api/snapshot.ts
+?? frontend/src/api/useQuery.ts
+?? frontend/src/components/ProblemFilter.tsx
+?? frontend/src/components/QueryResult.tsx
+?? frontend/src/pages/QuickAnalysis.tsx
+?? frontend/src/pages/Workspaces.tsx
+?? frontend/src/styles.css
+?? frontend/tests/foundation.test.ts
+?? frontend/tests/shell.test.tsx
+?? tests/conftest.py
+?? tests/test_api.py
+?? tests/test_api_database.py
