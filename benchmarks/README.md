@@ -1,5 +1,7 @@
 # CityQuery local experiments
 
+For the accepted 2025 scale cohorts use [`benchmarks.scale` and the campaign runbook](../docs/scale-execution.md). The commands below target the original 5k population and deliberately refuse a changed digest.
+
 See [measured tables](report.md), [method, representative plans and limitations](../docs/member3-performance-evaluation.md), [v1 API](../docs/api-contract.md) and [reproduction handoff](../docs/final-data-handoff.md). `query_contracts.py` remains the unchanged SQL authority for q1 search, q2 agency/category, q3 eligible median, q4 reported area/board, q5 local radius and q6 monthly counts. Benchmarks never justify changing a contract to improve timings.
 
 Use the verified loopback Compose owner and private `.env`. To repeat the frozen evidence from the retained **accepted local** dataset (write output under `.local`, not over the measured report):

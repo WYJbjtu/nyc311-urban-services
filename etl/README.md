@@ -1,5 +1,9 @@
 # Run the verified bounded NYC loader
 
+For the approved real 2025 campaign use the [campaign runbook](../docs/scale-execution.md), not repeated pilot commands. The instructions below are the historical pilot path.
+
+**2025 scale preparation:** see the [count survey, capacity checks and stop conditions](../docs/scale-handoff.md). The record-page fetcher now charges its requested limit **before each network attempt** to the fixed private campaign ledger at `.local/scale-2025/acquisition.sqlite3`. This project already has an initialized ledger. A new installation needs the explicit one-time `uv run --locked python -m etl.acquisition_budget --init` before any authorized record acquisition. Never reinitialize a missing ledger mid-campaign. Aggregate queries and verified local replay do not consume record budget. The pilot population guard remains in place.
+
 Read [design and trust boundaries](../docs/etl-design.md), [local results](../docs/member2-final-validation.md) and [spatial policy](../docs/spatial-data-validation.md) first. Use the root checkout, private `.env`, the verified `nyc311-platform/db` on `127.0.0.1:15439`, and the existing migration. Do not create/reset a database or start a second service. All examples below use **the existing local capture**; running the fetch again there verifies/reuses its evidence. A fresh capture observes a live source and is not a byte-for-byte recreation.
 
 ```sh

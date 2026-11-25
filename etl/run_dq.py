@@ -11,13 +11,14 @@ from sqlalchemy import Connection
 from etl.config import target
 from etl.fetch_nyc311 import SOURCE, VERSION, atomic, canonical, digest, records, verified
 from etl.mapping import Invalid, mapped
+from etl.month_scope import Month
 from etl.run_etl import PAYLOAD, SQL, STORED
 
 ACTIONS = {"insert", "update", "duplicate", "stale", "conflict", "replay", "reject", "hold"}
 
 
-def report(c: Connection, root: Path) -> dict:
-    m = verified(root)
+def report(c: Connection, root: Path, *, month: Month | None = None) -> dict:
+    m = verified(root, month=month)
     mh = digest(canonical(m))
     errors = set()
     reasons = Counter()

@@ -1,0 +1,55 @@
+{
+  "source": "https://data.cityofnewyork.us/resource/erm2-nwe9.csv",
+  "observed_at_utc": "2026-11-24T05:11:59.149896+00:00",
+  "type": "live source estimates only",
+  "month_counts": {
+    "2025-01-01": 348241,
+    "2025-02-01": 255420,
+    "2025-03-01": 281284,
+    "2025-04-01": 272600,
+    "2025-05-01": 295109,
+    "2025-06-01": 306489,
+    "2025-07-01": 315940,
+    "2025-08-01": 304091,
+    "2025-09-01": 302782,
+    "2025-10-01": 336697,
+    "2025-11-01": 304950,
+    "2025-12-01": 332156
+  },
+  "target": 3000000,
+  "acquisition_ceiling_records": 3500000,
+  "planned_start_inclusive": "2025-01-01",
+  "planned_end_exclusive": "2025-11-01",
+  "planned_source_count": 3018653,
+  "interval_recount": 3018653,
+  "same_count": true,
+  "distinct_nonnull_agencies": 15,
+  "distinct_nonnull_categories": 193,
+  "known_borough_counts": {
+    "BRONX": 665832,
+    "BROOKLYN": 896314,
+    "MANHATTAN": 601745,
+    "QUEENS": 739122,
+    "STATEN ISLAND": 113459
+  },
+  "queries": [
+    {
+      "$select": "date_trunc_ym(created_date) as month,count(*) as n",
+      "$group": "date_trunc_ym(created_date)",
+      "$where": "created_date >= '2025-01-01T00:00:00' AND created_date < '2026-01-01T00:00:00'",
+      "$order": "month",
+      "$limit": "13"
+    },
+    {
+      "$select": "borough,count(*) as n",
+      "$where": "created_date >= '2025-01-01T00:00:00' AND created_date < '2025-11-01T00:00:00' AND borough in ('BRONX','BROOKLYN','MANHATTAN','QUEENS','STATEN ISLAND')",
+      "$group": "borough",
+      "$limit": "6"
+    },
+    {
+      "$select": "count(*) as n,count(distinct agency) as agencies,count(distinct complaint_type) as categories",
+      "$where": "created_date >= '2025-01-01T00:00:00' AND created_date < '2025-11-01T00:00:00'"
+    }
+  ],
+  "request_records_downloaded": 0
+}

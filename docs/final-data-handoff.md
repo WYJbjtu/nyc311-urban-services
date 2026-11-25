@@ -1,5 +1,9 @@
 # CityQuery data and evidence handoff
 
+**Current campaign:** [execution and reproducibility](scale-execution.md), [Member 2 results](member2-final-validation.md), [Member 3 results](member3-performance-evaluation.md). This page's 5,000-row counts are historical.
+
+**Later status:** [2025 scale preflight and handoff](scale-handoff.md). Keep this page as the original pilot execution record; the authorized local checkpoint and storage policy postdate it.
+
 **The local application is loaded.** It serves 5,000 actual NYC requests, not 7.8M, from a deliberately bounded, truncated New Year interval. This supersedes the earlier Member 4 empty-database observations without changing the API/React contracts. No synthetic records in `nyc311`. Do not treat partial bucket counts (Dec 3,406 / Jan 1,594) as full-month volumes.
 
 | Evidence | Meaning |

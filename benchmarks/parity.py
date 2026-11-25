@@ -1,144 +1,128 @@
-"""Independent bounded oracle on the frozen cohort; never export its record rows."""
+"""Independent SQL oracle. Transfer only output groups or one search page, never the cohort."""
 
-from collections import Counter, defaultdict
-from datetime import datetime
 from math import isclose
-from statistics import median
 
 from sqlalchemy import Connection
 
 from benchmarks.query_contracts import QueryContract
 
+# A fail-closed reporting budget, not an output truncation rule. A contract returning
+# more groups needs a streaming result comparator, not a silently shortened reference.
+MAX_GROUPS = 10_000
 
-def null_last(x: str | None) -> tuple[bool, str]:
-    return x is None, x or ""
+
+def bounded_rows(c: Connection, sql: str, parameters: dict) -> list[tuple]:
+    with c.exec_driver_sql(sql, parameters, execution_options={"yield_per": 512}) as result:
+        rows = [tuple(r) for r in result.fetchmany(MAX_GROUPS + 1)]
+    if len(rows) > MAX_GROUPS:
+        raise ValueError("group result exceeds comparison budget")
+    return rows
 
 
 def reference(c: Connection, case: QueryContract) -> tuple[list[tuple], int]:
     name = case.name[:2]
     p = case.parameters
-    distance = "NULL::float8"
-    params = {}
-    if name == "q5":
-        # Full distance scan, not the indexed ST_DWithin predicate under test.
-        distance = (
-            "ST_Distance(r.position,ST_SetSRID("
-            "ST_MakePoint(%(longitude)s,%(latitude)s),4326)::geography)"
-        )
-        params = {k: p[k] for k in ("longitude", "latitude")}
-    rows = (
-        c.exec_driver_sql(
-            f"""SELECT r.request_id,r.external_request_id,r.agency_code,r.status,
-        r.created_at,r.closed_at,r.administrative_area,r.community_board,r.submission_channel,
-        (SELECT category_label FROM public.categories WHERE category_id=r.category_id) AS label,
-        (SELECT display_name FROM public.agencies a WHERE (a.source_id,a.agency_code)=
-            (r.source_id,r.agency_code)) AS display_name,{distance} AS metres
-        FROM pg_temp.cohort r""",
-            params,
-        )
-        .mappings()
-        .all()
-    )
-    for bound in ("start", "end"):
-        if p.get(bound):
-            t = datetime.fromisoformat(p[bound])
-            rows = [
-                r
-                for r in rows
-                if r.created_at is not None
-                and (r.created_at >= t if bound == "start" else r.created_at < t)
-            ]
-    for param, col in [
+    predicates = []
+    for key, op in [("start", ">="), ("end", "<")]:
+        if p.get(key) is not None:
+            predicates.append(f"created_at {op} %({key})s::timestamp")
+    for key, col in [
         ("category_label", "label"),
         ("borough", "administrative_area"),
         ("agency_code", "agency_code"),
         ("channel", "submission_channel"),
         ("status", "status"),
     ]:
-        if p.get(param) is not None:
-            rows = [r for r in rows if r[col] == p[param]]
-    n = len(rows)
-    if name == "q1":
-        ordered = sorted(rows, key=lambda r: (r.created_at, r.request_id), reverse=True)
-        if p["last_time"] is not None:
-            ordered = [
-                r for r in ordered if (r.created_at, r.request_id) < (p["last_time"], p["last_id"])
-            ]
-        return [
-            tuple(
-                r[k]
-                for k in (
-                    "request_id",
-                    "external_request_id",
-                    "agency_code",
-                    "label",
-                    "status",
-                    "created_at",
-                    "closed_at",
-                    "administrative_area",
-                    "submission_channel",
-                    "display_name",
-                )
-            )
-            for r in ordered[: p["limit"]]
-        ], n
-    if name in ("q2", "q4"):
-        counts = Counter(
-            (r.agency_code, r.label)
-            if name == "q2"
-            else (r.administrative_area, r.community_board if p["borough"] is not None else None)
-            for r in rows
-        )
-        return sorted(
-            [(*k, v) for k, v in counts.items()],
-            key=lambda r: (-r[2], null_last(r[0]), null_last(r[1])),
-        ), n
-    if name == "q3":
-        grouped = defaultdict(list)
-        for r in rows:
-            grouped[r.label].append(r)
-        out = []
-        for label, group in grouped.items():
-            closed = [r for r in group if r.status == "Closed"]
-            hours = [
-                (r.closed_at - r.created_at).total_seconds() / 3600
-                for r in closed
-                if r.closed_at is not None
-            ]
-            eligible = [x for x in hours if x >= 0]
-            out.append(
-                (
-                    label,
-                    len(group),
-                    len(closed),
-                    len(closed) - len(hours),
-                    len(hours) - len(eligible),
-                    len(group) - len(closed),
-                    sum(x > 365 * 24 for x in eligible),
-                    len(eligible),
-                    median(eligible) if eligible else None,
-                )
-            )
-        return sorted(out, key=lambda r: (r[-1] is None, -(r[-1] or 0), null_last(r[0]))), n
+        if p.get(key) is not None:
+            predicates.append(f"{col} = %({key})s")
+    distance = "NULL::double precision"
     if name == "q5":
-        inside = sorted(
-            (r for r in rows if r.metres is not None and r.metres <= p["radius_metres"]),
-            key=lambda r: (r.metres, r.request_id),
+        # Exact distance for EVERY candidate, not the tested geography prefilter.
+        distance = (
+            "ST_Distance(position,ST_SetSRID("
+            "ST_MakePoint(%(longitude)s,%(latitude)s),4326)::geography)"
         )
-        n = len(inside)
-        if p["last_distance"] is not None:
-            inside = [
-                r for r in inside if (r.metres, r.request_id) > (p["last_distance"], p["last_id"])
-            ]
-        return [
-            (r.request_id, r.external_request_id, r.created_at, r.agency_code, r.status, r.metres)
-            for r in inside[: p["limit"]]
-        ], n
-    if name != "q6":
-        raise ValueError("unknown contract")
-    return sorted(
-        Counter(datetime(r.created_at.year, r.created_at.month, 1) for r in rows).items()
-    ), n
+        predicates.append("metres <= %(radius_metres)s")
+    base = f"""WITH decorated AS (
+        SELECT r.*, (SELECT category_label FROM public.categories
+                      WHERE category_id=r.category_id) AS label,
+            (SELECT display_name FROM public.agencies a WHERE a.source_id=r.source_id
+               AND a.agency_code=r.agency_code) AS agency_name,
+            {distance} AS metres FROM pg_temp.cohort r),
+        members AS (SELECT * FROM decorated WHERE {" AND ".join(predicates) or "TRUE"}) """
+    if name in ("q1", "q5"):
+        if not 1 <= p["limit"] <= MAX_GROUPS:
+            raise ValueError("invalid reference page size")
+        # Count before continuation/limit. Keep the sort in PostgreSQL; no radius rows in evidence.
+        n = c.exec_driver_sql(base + "SELECT count(*) FROM members", p).scalar_one()
+        if name == "q1":
+            cols = (
+                "request_id,external_request_id,agency_code,label,status,created_at,"
+                "closed_at,administrative_area,submission_channel,agency_name"
+            )
+            sort = "created_at DESC,request_id DESC"
+            anchor = (
+                "WHERE (created_at,request_id)<(%(last_time)s,%(last_id)s)"
+                if p["last_time"] is not None
+                else ""
+            )
+        else:
+            cols = "request_id,external_request_id,created_at,agency_code,status,metres"
+            sort = "metres,request_id"
+            anchor = (
+                "WHERE (metres,request_id)>(%(last_distance)s,%(last_id)s)"
+                if p["last_distance"] is not None
+                else ""
+            )
+        return bounded_rows(
+            c, base + f"SELECT {cols} FROM members {anchor} ORDER BY {sort} LIMIT %(limit)s", p
+        ), n
+    if name in ("q2", "q4"):
+        keys = (
+            "agency_code,label"
+            if name == "q2"
+            else (
+                "administrative_area,community_board"
+                if p["borough"] is not None
+                else "administrative_area,NULL::text"
+            )
+        )
+        sql = (
+            f"SELECT {keys},count(*) FROM members GROUP BY 1,2 "
+            "ORDER BY 3 DESC,1 NULLS LAST,2 NULLS LAST"
+        )
+        count_col = 2
+    elif name == "q3":
+        # Derive the median from the middle ranked value(s), independently of percentile_cont.
+        sql = """, durations AS (SELECT label,status,closed_at,
+             extract(epoch FROM (closed_at-created_at))/3600 AS hours FROM members),
+          eligible AS (SELECT label,hours,
+             row_number() OVER(PARTITION BY label ORDER BY hours) AS rn,
+             count(*) OVER(PARTITION BY label) AS n FROM durations
+             WHERE status='Closed' AND hours>=0),
+          medians AS (SELECT label,avg(hours)::float8 AS median FROM eligible
+             WHERE rn BETWEEN (n+1)/2 AND (n+2)/2 GROUP BY label),
+          totals AS (SELECT label,count(*) AS population,
+            count(*) FILTER(WHERE status='Closed') AS closed,
+            count(*) FILTER(WHERE status='Closed' AND closed_at IS NULL) AS undated,
+            count(*) FILTER(WHERE status='Closed' AND hours<0) AS negative,
+            count(*) FILTER(WHERE status IS DISTINCT FROM 'Closed') AS other,
+            count(*) FILTER(WHERE status='Closed' AND hours>8760) AS very_long,
+            count(*) FILTER(WHERE status='Closed' AND hours>=0) AS denominator
+            FROM durations GROUP BY label)
+         SELECT t.*,m.median FROM totals t LEFT JOIN medians m
+           ON t.label IS NOT DISTINCT FROM m.label
+         ORDER BY m.median DESC NULLS LAST,t.label NULLS LAST"""
+        count_col = 1
+    elif name == "q6":
+        sql = """SELECT make_date(extract(year FROM created_at)::int,
+            extract(month FROM created_at)::int,1)::timestamp,
+            count(*) FROM members GROUP BY 1 ORDER BY 1"""
+        count_col = 1
+    else:
+        raise ValueError("unknown reference contract")
+    rows = bounded_rows(c, base + sql, p)
+    return rows, sum(r[count_col] for r in rows)
 
 
 def verify(actual: list, expected: list) -> None:

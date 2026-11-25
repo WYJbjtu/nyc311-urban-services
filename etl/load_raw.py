@@ -1,12 +1,14 @@
 """Land verified minimized pages, with original observation time and immutable identity."""
 
 import argparse
+from collections.abc import Callable
 from pathlib import Path
 
 from sqlalchemy import Connection
 
 from etl.config import batch, target
 from etl.fetch_nyc311 import canonical, digest, records, verified
+from etl.month_scope import Month
 
 DDL = """
 CREATE SCHEMA IF NOT EXISTS etl_v2;
@@ -26,12 +28,20 @@ CREATE TABLE IF NOT EXISTS etl_v2.failures(capture uuid,page integer,
 """
 
 
-def land(c: Connection, root: Path) -> dict:
-    m = verified(root)
+def land(
+    c: Connection,
+    root: Path,
+    *,
+    month: Month | None = None,
+    guard: Callable[[], None] | None = None,
+) -> dict:
+    m = verified(root, month=month)
     mh = digest(canonical(m))
     with c.begin():
         c.exec_driver_sql(DDL)
     for i, p in enumerate(m["pages"]):
+        if guard:
+            guard()
         args = {
             "capture": m["capture"],
             "page": i,

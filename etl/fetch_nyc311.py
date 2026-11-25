@@ -8,12 +8,17 @@ import json
 import os
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
+
+from etl.acquisition_budget import reserve
+from etl.month_scope import MONTH_BYTES, Month
 
 BASE = "https://data.cityofnewyork.us/resource/erm2-nwe9.csv"
 SOURCE = "nyc-open-data:erm2-nwe9"
@@ -70,9 +75,14 @@ def atomic(path: Path, data: bytes) -> None:
             name.unlink(missing_ok=True)
 
 
-def request(query: dict[str, str]) -> bytes:
+def request(query: dict[str, str], *, month: Month | None = None) -> bytes:
     url = BASE + "?" + urllib.parse.urlencode(query)
     for attempt in range(3):
+        if query.get("$select") == SELECT:
+            if month is None:
+                reserve(int(query["$limit"]))
+            else:
+                reserve(int(query["$limit"]), scope=(month.index, digest(canonical(query))))
         try:
             with urllib.request.urlopen(
                 urllib.request.Request(url, headers={"User-Agent": "CityQuery-course/2"}),
@@ -85,9 +95,11 @@ def request(query: dict[str, str]) -> bytes:
                 ):
                     raise ValueError("page exceeds byte budget or incomplete transport")
                 return data
-        except OSError:
-            if attempt == 2:
-                raise RuntimeError("official source unavailable") from None
+        except OSError as exc:
+            code = exc.code if isinstance(exc, urllib.error.HTTPError) else None
+            if attempt == 2 or (code is not None and 400 <= code < 500 and code not in (408, 429)):
+                reason = f"HTTP {code}" if code is not None else type(exc).__name__
+                raise RuntimeError(f"official source unavailable ({reason})") from None
             time.sleep(1 + attempt)
     raise AssertionError
 
@@ -156,20 +168,24 @@ def inspect_page(s: dict, rows: list[dict], after: list[str] | None) -> list[str
     return [rows[-1][field], rows[-1]["unique_key"]]
 
 
-def verified(root: Path, *, complete: bool = True) -> dict:
+def verified(root: Path, *, complete: bool = True, month: Month | None = None) -> dict:
     m = json.loads((root / "manifest.json").read_bytes())
     s = m["spec"]
     UUID(m["capture"])
-    if s != spec(s["start"], s["end"], s["clock"], s["cap"], s["page_size"]) or m[
-        "count_query"
-    ] != query(s):
+    if month is not None:
+        month.bind(root, s)
+        if m["source_count"] != s["cap"]:
+            raise ValueError("source count drift")
+    elif s != spec(s["start"], s["end"], s["clock"], s["cap"], s["page_size"]):
+        raise ValueError("unrecognized capture spec")
+    if m["count_query"] != query(s):
         raise ValueError("unrecognized manifest or mapping")
     expected = m["source_count"]
     total = 0
     after = None
     if type(expected) is not int or expected < 0:
         raise ValueError("invalid source count")
-    if sum(p["bytes"] for p in m["pages"]) > MAX_CAPTURE_BYTES:
+    if sum(p["bytes"] for p in m["pages"]) > (MONTH_BYTES if month else MAX_CAPTURE_BYTES):
         raise ValueError("capture exceeds byte budget")
     for i, p in enumerate(m["pages"]):
         n = min(expected - total, s["cap"] - total, s["page_size"])
@@ -203,7 +219,15 @@ def verified(root: Path, *, complete: bool = True) -> dict:
     return m
 
 
-def acquire(root: Path, s: dict) -> dict:
+def acquire(
+    root: Path, s: dict, *, month: Month | None = None, guard: Callable[[], None] | None = None
+) -> dict:
+    if month is not None:
+        month.bind(root, s)
+        if guard is None:
+            raise ValueError("missing resource gate")
+    elif s != spec(s["start"], s["end"], s["clock"], s["cap"], s["page_size"]):
+        raise ValueError("invalid pilot authorization")
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     manifest = root / "manifest.json"
     # Only one writer per capture (Linux/WSL). Refuse to adopt legacy parts.
@@ -212,7 +236,7 @@ def acquire(root: Path, s: dict) -> dict:
     with (root / ".capture.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if manifest.exists():
-            m = verified(root, complete=False)
+            m = verified(root, complete=False, month=month)
             if s != m["spec"]:
                 raise ValueError("capture parameters changed")
         else:
@@ -221,6 +245,8 @@ def acquire(root: Path, s: dict) -> dict:
             counts = records(request(query(s)), ("n",))
             (count_row,) = counts
             expected = int(count_row["n"])
+            if month and expected != s["cap"]:
+                raise ValueError("source count drift before capture")
             if expected < 0:
                 raise ValueError("invalid count")
             m = dict(
@@ -239,8 +265,12 @@ def acquire(root: Path, s: dict) -> dict:
             n = min(s["page_size"], target - total)
             after = m["pages"][-1]["last"] if total else None
             q = query(s, after, n)
-            data = request(q)
-            if sum(p["bytes"] for p in m["pages"]) + len(data) > MAX_CAPTURE_BYTES:
+            if guard:
+                guard()
+            data = request(q, month=month) if month else request(q)
+            if sum(p["bytes"] for p in m["pages"]) + len(data) > (
+                MONTH_BYTES if month else MAX_CAPTURE_BYTES
+            ):
                 raise ValueError("capture exceeds byte budget")
             observed = datetime.now(UTC).isoformat()
             rows = records(data)
@@ -268,7 +298,7 @@ def acquire(root: Path, s: dict) -> dict:
             m["pages"].append(p)
             m["complete"] = total == target
             atomic(manifest, canonical(m))
-        return verified(root)
+        return verified(root, month=month)
 
 
 def main() -> None:

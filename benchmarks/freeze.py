@@ -13,8 +13,8 @@ from benchmarks.query_contracts import contracts_by_name
 from benchmarks.summary import compact
 from etl.config import target
 from etl.fetch_nyc311 import MAX_ROWS, atomic
+from etl.fingerprint import ordered_digest
 from etl.run_dq import report
-from etl.validate_capture import FINGERPRINT
 
 
 def main() -> None:
@@ -25,6 +25,11 @@ def main() -> None:
     a.add_argument("--tier", required=True, type=int, action="append")
     a.add_argument("--agency", required=True)
     a.add_argument("--broad-agency", required=True)
+    a.add_argument(
+        "--selection",
+        choices=("external_request_id", "cityquery-hash-v1"),
+        default="external_request_id",
+    )
     a.add_argument(
         "--local-radius",
         action="store_true",
@@ -48,7 +53,7 @@ def main() -> None:
             n = c.exec_driver_sql("SELECT count(*) FROM service_requests").scalar_one()
             if n > MAX_ROWS or not all(1 <= i <= n for i in args.tier):
                 raise ValueError("outside approved comparison budget")
-            if c.exec_driver_sql(FINGERPRINT).scalar_one() != acceptance["population_digest"]:
+            if ordered_digest(c, "public.service_requests") != acceptance["population_digest"]:
                 raise ValueError("accepted population changed")
             q5 = contracts_by_name()["q5_radius_search"].parameters
             radius = (
@@ -74,6 +79,7 @@ def main() -> None:
                     5,
                     radius,
                     args.broad_agency,
+                    selection=args.selection,
                 )
             )
     paths = sorted(Path("benchmarks").glob("*.py")) + [Path("benchmarks/candidate_indexes.sql")]

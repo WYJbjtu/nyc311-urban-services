@@ -1,0 +1,3326 @@
+{
+  "database": {
+    "postgres_version": "PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "postgis_version": "POSTGIS=\"3.7.0 0\" [EXTENSION] PGSQL=\"160\" GEOS=\"3.14.1-CAPI-1.20.5\" PROJ=\"9.8.1 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/var/lib/postgresql/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db\" (compiled against PROJ 9.8.1) LIBXML=\"2.13.9\" LIBJSON=\"0.18\" LIBPROTOBUF=\"1.5.2\" WAGYU=\"0.5.0 (Internal)\" TOPOLOGY",
+    "service_request_count": 3022059
+  },
+  "client_platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "planner_settings": {
+    "effective_cache_size": "524288",
+    "jit": "on",
+    "max_parallel_workers_per_gather": "2",
+    "random_page_cost": "4",
+    "shared_buffers": "16384",
+    "work_mem": "4096"
+  },
+  "selection": {
+    "start": "2025-01-01",
+    "end": "2025-11-01",
+    "order": "cityquery-hash-v1"
+  },
+  "cache": "matched result check before timing; warmed; layouts alternate",
+  "candidate_ddl": "-- Member 3 experiment only. Both targets are session-local benchmark tables.\n\nCREATE INDEX ix_requests_agency_created_candidate\nON pg_temp.service_requests (agency_code, created_at DESC, request_id DESC);\n",
+  "tiers": {
+    "100000": {
+      "cohort": {
+        "rows": 100000,
+        "points": 98554,
+        "agency_codes": 15,
+        "categories": 167,
+        "missing_agency": 0,
+        "missing_category": 0,
+        "missing_area": 0,
+        "area_labels": 6,
+        "first_created": "2025-01-01 00:03:15",
+        "last_created": "2025-10-31 23:56:08",
+        "mapping_versions": [
+          "nyc311-v2-point-wgs84"
+        ],
+        "snapshot_digest": "15b3cf3812ccb33e2478ff15fb51783bfdb9866087efb28c0ca991c4c8776b11",
+        "agency_matches": 517
+      },
+      "layout_load_ms": {
+        "normalized": 4317.063251999571,
+        "flat": 883.9883040000132
+      },
+      "index_build_ms": {
+        "normalized": 94.32466500038572,
+        "flat": 86.02389400039101
+      },
+      "radius_status": "measured",
+      "baseline": {
+        "storage": {
+          "normalized": {
+            "relations": [
+              {
+                "relation_name": "agencies",
+                "table_bytes": 16384,
+                "index_bytes": 16384,
+                "total_bytes": 32768,
+                "heap_main_bytes": 8192,
+                "toast_total_bytes": 8192
+              },
+              {
+                "relation_name": "categories",
+                "table_bytes": 49152,
+                "index_bytes": 32768,
+                "total_bytes": 81920,
+                "heap_main_bytes": 16384,
+                "toast_total_bytes": 8192
+              },
+              {
+                "relation_name": "data_sources",
+                "table_bytes": 16384,
+                "index_bytes": 32768,
+                "total_bytes": 49152,
+                "heap_main_bytes": 8192,
+                "toast_total_bytes": 8192
+              },
+              {
+                "relation_name": "service_requests",
+                "table_bytes": 26394624,
+                "index_bytes": 17809408,
+                "total_bytes": 44204032,
+                "heap_main_bytes": 26361856,
+                "toast_total_bytes": 8192
+              }
+            ],
+            "requested_relations": [
+              "data_sources",
+              "agencies",
+              "categories",
+              "service_requests"
+            ],
+            "table_bytes": 26476544,
+            "index_bytes": 17891328,
+            "total_bytes": 44367872,
+            "owned_sequence_bytes": 24576,
+            "bytes_per_request": 443.67872
+          },
+          "flat": {
+            "relations": [
+              {
+                "relation_name": "service_requests_flat",
+                "table_bytes": 34947072,
+                "index_bytes": 20545536,
+                "total_bytes": 55492608,
+                "heap_main_bytes": 34906112,
+                "toast_total_bytes": 8192
+              }
+            ],
+            "requested_relations": [
+              "service_requests_flat"
+            ],
+            "table_bytes": 34947072,
+            "index_bytes": 20545536,
+            "total_bytes": 55492608,
+            "owned_sequence_bytes": 8192,
+            "bytes_per_request": 554.92608
+          }
+        },
+        "upsert_probe": {
+          "batch_rows": 1000,
+          "repetitions": 1,
+          "client_ms": {
+            "normalized": {
+              "min": 72.62679999985266,
+              "median": 72.62679999985266,
+              "max": 72.62679999985266
+            },
+            "flat": {
+              "min": 81.78982900062692,
+              "median": 81.78982900062692,
+              "max": 81.78982900062692
+            }
+          },
+          "layout_insert_ms": {
+            "normalized": {
+              "min": 3804.2473450004763,
+              "median": 3804.2473450004763,
+              "max": 3804.2473450004763
+            },
+            "flat": {
+              "min": 743.6733120011922,
+              "median": 743.6733120011922,
+              "max": 743.6733120011922
+            }
+          },
+          "layout_insert_rows": 100000
+        },
+        "queries": {
+          "q1_request_search": {
+            "matched": 100000,
+            "selectivity": 1.0,
+            "returned": 100,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "agency_code": null,
+              "category_label": null,
+              "status": null,
+              "borough": null,
+              "channel": null,
+              "last_time": null,
+              "last_id": null,
+              "limit": 100
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.231,
+                  "median": 0.234,
+                  "max": 0.278
+                },
+                "client_ms": {
+                  "min": 1.248,
+                  "median": 1.36,
+                  "max": 1.897
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 176,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 176,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 156,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests",
+                    "Index Name": "service_requests_created_at_request_id_idx",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 96,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Memoize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 60,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "categories",
+                    "Index Name": "categories_pkey",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 30,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 60,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Memoize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 20,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "agencies",
+                    "Index Name": "agencies_pkey",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 10,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 20,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.064,
+                  "median": 0.072,
+                  "max": 0.134
+                },
+                "client_ms": {
+                  "min": 0.828,
+                  "median": 0.934,
+                  "max": 1.088
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 98,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Index Name": "service_requests_flat_created_at_request_id_idx",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 98,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q1_agency_search": {
+            "matched": 517,
+            "selectivity": 0.00517,
+            "returned": 100,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "agency_code": "DCWP",
+              "category_label": null,
+              "status": null,
+              "borough": null,
+              "channel": null,
+              "last_time": null,
+              "last_id": null,
+              "limit": 100
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 3.513,
+                  "median": 4.352,
+                  "max": 5.054
+                },
+                "client_ms": {
+                  "min": 5.783,
+                  "median": 5.847,
+                  "max": 6.49
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 12,
+                    "Local Hit Blocks": 17662,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 497,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 12,
+                    "Local Hit Blocks": 17662,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 497,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 12,
+                    "Local Hit Blocks": 17661,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests",
+                    "Index Name": "service_requests_created_at_request_id_idx",
+                    "Plan Rows": 497,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 12,
+                    "Local Hit Blocks": 17461,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "categories",
+                    "Index Name": "categories_pkey",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 200,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Materialize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "agencies",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 3.945,
+                  "median": 4.178,
+                  "max": 5.401
+                },
+                "client_ms": {
+                  "min": 4.479,
+                  "median": 6.059,
+                  "max": 6.438
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 17892,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Index Name": "service_requests_flat_created_at_request_id_idx",
+                    "Plan Rows": 600,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 17892,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q1_agency_search_narrow": {
+            "matched": 231,
+            "selectivity": 0.00231,
+            "returned": 100,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-06-02T00:00:00",
+              "agency_code": "DCWP",
+              "category_label": null,
+              "status": null,
+              "borough": null,
+              "channel": null,
+              "last_time": null,
+              "last_id": null,
+              "limit": 100
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 2.435,
+                  "median": 2.642,
+                  "max": 3.081
+                },
+                "client_ms": {
+                  "min": 4.434,
+                  "median": 5.322,
+                  "max": 5.92
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 12,
+                    "Local Hit Blocks": 15129,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 243,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 12,
+                    "Local Hit Blocks": 15129,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 243,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 12,
+                    "Local Hit Blocks": 15128,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests",
+                    "Index Name": "service_requests_created_at_request_id_idx",
+                    "Plan Rows": 243,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 12,
+                    "Local Hit Blocks": 14928,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "categories",
+                    "Index Name": "categories_pkey",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 200,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Materialize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "agencies",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 2.288,
+                  "median": 3.208,
+                  "max": 3.905
+                },
+                "client_ms": {
+                  "min": 4.185,
+                  "median": 5.677,
+                  "max": 6.171
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 65,
+                    "Local Hit Blocks": 15262,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Index Name": "service_requests_flat_created_at_request_id_idx",
+                    "Plan Rows": 291,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 65,
+                    "Local Hit Blocks": 15262,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q2_agency_category_counts": {
+            "matched": 100000,
+            "selectivity": 1.0,
+            "returned": 171,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01"
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 24.415,
+                  "median": 24.967,
+                  "max": 27.672
+                },
+                "client_ms": {
+                  "min": 18.326,
+                  "median": 18.644,
+                  "max": 21.925
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 2505,
+                    "Actual Rows": 171,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 34,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 2505,
+                    "Actual Rows": 171,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "HashAgg Batches": 1,
+                    "Disk Usage": 0
+                  },
+                  {
+                    "Node Type": "Hash Join",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Hash",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "categories",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 20.414,
+                  "median": 22.66,
+                  "max": 23.173
+                },
+                "client_ms": {
+                  "min": 18.549,
+                  "median": 19.181,
+                  "max": 20.635
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 2310,
+                    "Actual Rows": 171,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 34,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 2310,
+                    "Actual Rows": 171,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "HashAgg Batches": 1,
+                    "Disk Usage": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q3_median_close_time": {
+            "matched": 100000,
+            "selectivity": 1.0,
+            "returned": 167,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01"
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 107.296,
+                  "median": 109.845,
+                  "max": 142.819
+                },
+                "client_ms": {
+                  "min": 95.2,
+                  "median": 105.195,
+                  "max": 127.373
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 42,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Sort Method": "external merge",
+                    "Sort Space Type": "Disk",
+                    "Sort Space Used": 5184,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Hash Join",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Hash",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "categories",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 120.417,
+                  "median": 131.328,
+                  "max": 159.546
+                },
+                "client_ms": {
+                  "min": 95.52,
+                  "median": 107.331,
+                  "max": 170.806
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 154,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 42,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 154,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Sort Method": "external merge",
+                    "Sort Space Type": "Disk",
+                    "Sort Space Used": 5184,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q4_borough_counts": {
+            "matched": 100000,
+            "selectivity": 1.0,
+            "returned": 6,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "borough": null,
+              "category_label": null
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 17.302,
+                  "median": 28.948,
+                  "max": 29.206
+                },
+                "client_ms": {
+                  "min": 14.454,
+                  "median": 23.005,
+                  "max": 23.911
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 6,
+                    "Actual Rows": 6,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 25,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 6,
+                    "Actual Rows": 6,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "HashAgg Batches": 1,
+                    "Disk Usage": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 21.68,
+                  "median": 31.939,
+                  "max": 33.027
+                },
+                "client_ms": {
+                  "min": 17.894,
+                  "median": 24.23,
+                  "max": 25.467
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 6,
+                    "Actual Rows": 6,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 25,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 6,
+                    "Actual Rows": 6,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "HashAgg Batches": 1,
+                    "Disk Usage": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q6_monthly_volume": {
+            "matched": 100000,
+            "selectivity": 1.0,
+            "returned": 10,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "category_label": null
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 37.752,
+                  "median": 39.215,
+                  "max": 41.417
+                },
+                "client_ms": {
+                  "min": 24.861,
+                  "median": 25.706,
+                  "max": 27.362
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 98057,
+                    "Actual Rows": 10,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 3073,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 39.952,
+                  "median": 41.839,
+                  "max": 43.898
+                },
+                "client_ms": {
+                  "min": 25.911,
+                  "median": 26.56,
+                  "max": 29.077
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 98331,
+                    "Actual Rows": 10,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 3073,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q5_radius_search": {
+            "matched": 1365,
+            "selectivity": 0.01365,
+            "returned": 100,
+            "parity": "passed",
+            "parameters": {
+              "radius_metres": 1000,
+              "limit": 100,
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "last_distance": null,
+              "last_id": null
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 7.767,
+                  "median": 8.292,
+                  "max": 8.768
+                },
+                "client_ms": {
+                  "min": 10.514,
+                  "median": 11.127,
+                  "max": 12.379
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 10,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1644,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 10,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Sort Method": "top-N heapsort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 47,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1644,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Relation Name": "service_requests",
+                    "Plan Rows": 10,
+                    "Actual Rows": 1365,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1644,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Bitmap Index Scan",
+                    "Index Name": "service_requests_position_idx",
+                    "Plan Rows": 2254,
+                    "Actual Rows": 2247,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 36,
+                    "Local Hit Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 8.292,
+                  "median": 8.313,
+                  "max": 9.387
+                },
+                "client_ms": {
+                  "min": 10.848,
+                  "median": 11.03,
+                  "max": 12.228
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 10,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1755,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 10,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Sort Method": "top-N heapsort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 47,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1755,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Plan Rows": 10,
+                    "Actual Rows": 1365,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1755,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Bitmap Index Scan",
+                    "Index Name": "service_requests_flat_position_idx",
+                    "Plan Rows": 2123,
+                    "Actual Rows": 2247,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 32,
+                    "Local Hit Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q1_broad_agency": {
+            "matched": 47777,
+            "selectivity": 0.47777,
+            "returned": 100,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "agency_code": "NYPD",
+              "category_label": null,
+              "status": null,
+              "borough": null,
+              "channel": null,
+              "last_time": null,
+              "last_id": null,
+              "limit": 100
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.224,
+                  "median": 0.229,
+                  "max": 0.258
+                },
+                "client_ms": {
+                  "min": 1.13,
+                  "median": 1.236,
+                  "max": 1.31
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 304,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 47323,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 304,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 47323,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 303,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests",
+                    "Index Name": "service_requests_created_at_request_id_idx",
+                    "Plan Rows": 47323,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 277,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Memoize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 26,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "categories",
+                    "Index Name": "categories_pkey",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 13,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 26,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Materialize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "agencies",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.078,
+                  "median": 0.085,
+                  "max": 0.106
+                },
+                "client_ms": {
+                  "min": 0.645,
+                  "median": 0.71,
+                  "max": 0.771
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 285,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Index Name": "service_requests_flat_created_at_request_id_idx",
+                    "Plan Rows": 47723,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 285,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "candidate": {
+        "storage": {
+          "normalized": {
+            "relations": [
+              {
+                "relation_name": "agencies",
+                "table_bytes": 16384,
+                "index_bytes": 16384,
+                "total_bytes": 32768,
+                "heap_main_bytes": 8192,
+                "toast_total_bytes": 8192
+              },
+              {
+                "relation_name": "categories",
+                "table_bytes": 49152,
+                "index_bytes": 32768,
+                "total_bytes": 81920,
+                "heap_main_bytes": 16384,
+                "toast_total_bytes": 8192
+              },
+              {
+                "relation_name": "data_sources",
+                "table_bytes": 16384,
+                "index_bytes": 32768,
+                "total_bytes": 49152,
+                "heap_main_bytes": 8192,
+                "toast_total_bytes": 8192
+              },
+              {
+                "relation_name": "service_requests",
+                "table_bytes": 26394624,
+                "index_bytes": 21889024,
+                "total_bytes": 48283648,
+                "heap_main_bytes": 26361856,
+                "toast_total_bytes": 8192
+              }
+            ],
+            "requested_relations": [
+              "data_sources",
+              "agencies",
+              "categories",
+              "service_requests"
+            ],
+            "table_bytes": 26476544,
+            "index_bytes": 21970944,
+            "total_bytes": 48447488,
+            "owned_sequence_bytes": 24576,
+            "bytes_per_request": 484.47488
+          },
+          "flat": {
+            "relations": [
+              {
+                "relation_name": "service_requests_flat",
+                "table_bytes": 34947072,
+                "index_bytes": 24625152,
+                "total_bytes": 59572224,
+                "heap_main_bytes": 34906112,
+                "toast_total_bytes": 8192
+              }
+            ],
+            "requested_relations": [
+              "service_requests_flat"
+            ],
+            "table_bytes": 34947072,
+            "index_bytes": 24625152,
+            "total_bytes": 59572224,
+            "owned_sequence_bytes": 8192,
+            "bytes_per_request": 595.72224
+          }
+        },
+        "upsert_probe": {
+          "batch_rows": 1000,
+          "repetitions": 1,
+          "client_ms": {
+            "normalized": {
+              "min": 52.778244998989976,
+              "median": 52.778244998989976,
+              "max": 52.778244998989976
+            },
+            "flat": {
+              "min": 62.25396000081673,
+              "median": 62.25396000081673,
+              "max": 62.25396000081673
+            }
+          },
+          "layout_insert_ms": {
+            "normalized": {
+              "min": 4208.346629000516,
+              "median": 4208.346629000516,
+              "max": 4208.346629000516
+            },
+            "flat": {
+              "min": 873.6370199985686,
+              "median": 873.6370199985686,
+              "max": 873.6370199985686
+            }
+          },
+          "layout_insert_rows": 100000
+        },
+        "queries": {
+          "q1_request_search": {
+            "matched": 100000,
+            "selectivity": 1.0,
+            "returned": 100,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "agency_code": null,
+              "category_label": null,
+              "status": null,
+              "borough": null,
+              "channel": null,
+              "last_time": null,
+              "last_id": null,
+              "limit": 100
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.237,
+                  "median": 0.249,
+                  "max": 0.331
+                },
+                "client_ms": {
+                  "min": 1.1,
+                  "median": 1.196,
+                  "max": 1.673
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 176,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 176,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 156,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests",
+                    "Index Name": "service_requests_created_at_request_id_idx",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 96,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Memoize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 60,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "categories",
+                    "Index Name": "categories_pkey",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 30,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 60,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Memoize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 20,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "agencies",
+                    "Index Name": "agencies_pkey",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 10,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 20,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.064,
+                  "median": 0.068,
+                  "max": 0.07
+                },
+                "client_ms": {
+                  "min": 0.577,
+                  "median": 0.719,
+                  "max": 0.795
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 98,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Index Name": "service_requests_flat_created_at_request_id_idx",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 98,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q1_agency_search": {
+            "matched": 517,
+            "selectivity": 0.00517,
+            "returned": 100,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "agency_code": "DCWP",
+              "category_label": null,
+              "status": null,
+              "borough": null,
+              "channel": null,
+              "last_time": null,
+              "last_id": null,
+              "limit": 100
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.196,
+                  "median": 0.217,
+                  "max": 0.27
+                },
+                "client_ms": {
+                  "min": 6.197,
+                  "median": 6.725,
+                  "max": 7.639
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3,
+                    "Local Hit Blocks": 100,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 580,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3,
+                    "Local Hit Blocks": 100,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 580,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3,
+                    "Local Hit Blocks": 99,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests",
+                    "Index Name": "ix_requests_agency_created_candidate",
+                    "Plan Rows": 580,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3,
+                    "Local Hit Blocks": 97,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Memoize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "categories",
+                    "Index Name": "categories_pkey",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Materialize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "agencies",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.085,
+                  "median": 0.104,
+                  "max": 0.133
+                },
+                "client_ms": {
+                  "min": 5.28,
+                  "median": 6.657,
+                  "max": 7.317
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3,
+                    "Local Hit Blocks": 97,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Index Name": "ix_requests_agency_created_flat",
+                    "Plan Rows": 487,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3,
+                    "Local Hit Blocks": 97,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q1_agency_search_narrow": {
+            "matched": 231,
+            "selectivity": 0.00231,
+            "returned": 100,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-06-02T00:00:00",
+              "agency_code": "DCWP",
+              "category_label": null,
+              "status": null,
+              "borough": null,
+              "channel": null,
+              "last_time": null,
+              "last_id": null,
+              "limit": 100
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.198,
+                  "median": 0.21,
+                  "max": 0.342
+                },
+                "client_ms": {
+                  "min": 5.409,
+                  "median": 5.938,
+                  "max": 6.784
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 100,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 282,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 100,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 282,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 99,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests",
+                    "Index Name": "ix_requests_agency_created_candidate",
+                    "Plan Rows": 282,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 97,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Memoize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "categories",
+                    "Index Name": "categories_pkey",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Materialize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "agencies",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.083,
+                  "median": 0.107,
+                  "max": 0.124
+                },
+                "client_ms": {
+                  "min": 5.142,
+                  "median": 6.018,
+                  "max": 8.154
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3,
+                    "Local Hit Blocks": 96,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Index Name": "ix_requests_agency_created_flat",
+                    "Plan Rows": 238,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3,
+                    "Local Hit Blocks": 96,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q2_agency_category_counts": {
+            "matched": 100000,
+            "selectivity": 1.0,
+            "returned": 171,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01"
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 24.696,
+                  "median": 27.684,
+                  "max": 44.789
+                },
+                "client_ms": {
+                  "min": 19.05,
+                  "median": 22.591,
+                  "max": 33.967
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 2505,
+                    "Actual Rows": 171,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 34,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 2505,
+                    "Actual Rows": 171,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "HashAgg Batches": 1,
+                    "Disk Usage": 0
+                  },
+                  {
+                    "Node Type": "Hash Join",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Hash",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "categories",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 21.907,
+                  "median": 23.338,
+                  "max": 34.551
+                },
+                "client_ms": {
+                  "min": 19.116,
+                  "median": 24.063,
+                  "max": 31.193
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 2265,
+                    "Actual Rows": 171,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 34,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 2265,
+                    "Actual Rows": 171,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "HashAgg Batches": 1,
+                    "Disk Usage": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q3_median_close_time": {
+            "matched": 100000,
+            "selectivity": 1.0,
+            "returned": 167,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01"
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 101.974,
+                  "median": 108.682,
+                  "max": 199.255
+                },
+                "client_ms": {
+                  "min": 92.423,
+                  "median": 95.053,
+                  "max": 181.882
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 42,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Sort Method": "external merge",
+                    "Sort Space Type": "Disk",
+                    "Sort Space Used": 5184,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Hash Join",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 3,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Hash",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "categories",
+                    "Plan Rows": 167,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 2,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 101.567,
+                  "median": 107.007,
+                  "max": 182.143
+                },
+                "client_ms": {
+                  "min": 95.483,
+                  "median": 111.112,
+                  "max": 179.831
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 151,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 42,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 151,
+                    "Actual Rows": 167,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Sort Method": "external merge",
+                    "Sort Space Type": "Disk",
+                    "Sort Space Used": 5184,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 648,
+                    "Temp Written Blocks": 650
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q4_borough_counts": {
+            "matched": 100000,
+            "selectivity": 1.0,
+            "returned": 6,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "borough": null,
+              "category_label": null
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 15.599,
+                  "median": 17.064,
+                  "max": 19.328
+                },
+                "client_ms": {
+                  "min": 12.738,
+                  "median": 14.274,
+                  "max": 20.278
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 6,
+                    "Actual Rows": 6,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 25,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 6,
+                    "Actual Rows": 6,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "HashAgg Batches": 1,
+                    "Disk Usage": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 16.45,
+                  "median": 17.511,
+                  "max": 19.738
+                },
+                "client_ms": {
+                  "min": 14.357,
+                  "median": 14.845,
+                  "max": 16.503
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 6,
+                    "Actual Rows": 6,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 25,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 6,
+                    "Actual Rows": 6,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "HashAgg Batches": 1,
+                    "Disk Usage": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q6_monthly_volume": {
+            "matched": 100000,
+            "selectivity": 1.0,
+            "returned": 10,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "category_label": null
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 21.167,
+                  "median": 21.528,
+                  "max": 29.959
+                },
+                "client_ms": {
+                  "min": 14.178,
+                  "median": 15.888,
+                  "max": 17.621
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 98386,
+                    "Actual Rows": 10,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 3073,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 3217,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 22.398,
+                  "median": 22.657,
+                  "max": 24.561
+                },
+                "client_ms": {
+                  "min": 15.7,
+                  "median": 16.496,
+                  "max": 18.706
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Aggregate",
+                    "Plan Rows": 98082,
+                    "Actual Rows": 10,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Sort Method": "quicksort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 3073,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Plan Rows": 100000,
+                    "Actual Rows": 100000,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 4260,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q5_radius_search": {
+            "matched": 1365,
+            "selectivity": 0.01365,
+            "returned": 100,
+            "parity": "passed",
+            "parameters": {
+              "radius_metres": 1000,
+              "limit": 100,
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "last_distance": null,
+              "last_id": null
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 6.178,
+                  "median": 7.123,
+                  "max": 7.474
+                },
+                "client_ms": {
+                  "min": 7.894,
+                  "median": 9.367,
+                  "max": 10.41
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 10,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1645,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 10,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Sort Method": "top-N heapsort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 47,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1645,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Relation Name": "service_requests",
+                    "Plan Rows": 10,
+                    "Actual Rows": 1365,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1645,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Bitmap Index Scan",
+                    "Index Name": "service_requests_position_idx",
+                    "Plan Rows": 2126,
+                    "Actual Rows": 2247,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 36,
+                    "Local Hit Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 6.404,
+                  "median": 6.707,
+                  "max": 9.765
+                },
+                "client_ms": {
+                  "min": 8.04,
+                  "median": 9.114,
+                  "max": 14.106
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 10,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1755,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Sort",
+                    "Plan Rows": 10,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Sort Method": "top-N heapsort",
+                    "Sort Space Type": "Memory",
+                    "Sort Space Used": 47,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1755,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Plan Rows": 10,
+                    "Actual Rows": 1365,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 1755,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Bitmap Index Scan",
+                    "Index Name": "service_requests_flat_position_idx",
+                    "Plan Rows": 2103,
+                    "Actual Rows": 2247,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 32,
+                    "Local Hit Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          },
+          "q1_broad_agency": {
+            "matched": 47777,
+            "selectivity": 0.47777,
+            "returned": 100,
+            "parity": "passed",
+            "parameters": {
+              "start": "2025-01-01",
+              "end": "2025-11-01",
+              "agency_code": "NYPD",
+              "category_label": null,
+              "status": null,
+              "borough": null,
+              "channel": null,
+              "last_time": null,
+              "last_id": null,
+              "limit": 100
+            },
+            "layouts": {
+              "normalized": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.124,
+                  "median": 0.133,
+                  "max": 0.138
+                },
+                "client_ms": {
+                  "min": 0.704,
+                  "median": 0.764,
+                  "max": 1.101
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 304,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 47920,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 304,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Nested Loop",
+                    "Plan Rows": 47920,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 303,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests",
+                    "Index Name": "service_requests_created_at_request_id_idx",
+                    "Plan Rows": 47920,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 277,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Memoize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 26,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "categories",
+                    "Index Name": "categories_pkey",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 13,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 26,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Materialize",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 100,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Seq Scan",
+                    "Relation Name": "agencies",
+                    "Plan Rows": 1,
+                    "Actual Rows": 1,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 1,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "flat": {
+                "repetitions": 5,
+                "server_ms": {
+                  "min": 0.049,
+                  "median": 0.054,
+                  "max": 0.067
+                },
+                "client_ms": {
+                  "min": 0.4,
+                  "median": 0.449,
+                  "max": 0.479
+                },
+                "median_run_nodes": [
+                  {
+                    "Node Type": "Limit",
+                    "Plan Rows": 100,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 285,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "service_requests_flat",
+                    "Index Name": "service_requests_flat_created_at_request_id_idx",
+                    "Plan Rows": 47640,
+                    "Actual Rows": 100,
+                    "Actual Loops": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Hit Blocks": 285,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": "measured",
+  "units": {
+    "timing": "milliseconds",
+    "storage": "bytes",
+    "buffers": "PostgreSQL blocks",
+    "sort_space": "kB"
+  },
+  "evidence_version": 1,
+  "at": "2026-11-24T07:28:49.798539+00:00",
+  "eligible": 3018653,
+  "freeze": {
+    "plan_sha256": "84cb902d872752be01f881d287948a3776946838c2dae5a598038481cae45f4c",
+    "capture_chain_sha256": "a51c4b1447e8912d33b498233cccb28e49a199cc96d7c80d6569befcb7766847",
+    "population_digest": "9767c5876521e37918c8ccc4ec73224f",
+    "population": {
+      "requests": 3022059,
+      "keys": 3022059,
+      "invalid_key": 0,
+      "orphans": 0,
+      "missing_point": 44103,
+      "missing_category": 0,
+      "missing_agency": 0,
+      "missing_borough": 0,
+      "unspecified_borough": 2182,
+      "closed_no_date": 6021,
+      "not_closed_dated": 3006,
+      "negative_duration": 779,
+      "undated": 0,
+      "agencies": 15,
+      "categories": 193,
+      "first_created": "2024-12-31 18:00:00",
+      "last_created": "2025-10-31 23:59:58",
+      "last_observed": "2026-11-24 07:23:54.070251+00:00",
+      "last_accepted": "2026-11-24 07:25:07.639241+00:00"
+    },
+    "truncated": false,
+    "planned_window": [
+      "2025-01-01",
+      "2025-11-01"
+    ],
+    "complete_months": [
+      "2025-01-01",
+      "2025-02-01",
+      "2025-03-01",
+      "2025-04-01",
+      "2025-05-01",
+      "2025-06-01",
+      "2025-07-01",
+      "2025-08-01",
+      "2025-09-01",
+      "2025-10-01"
+    ],
+    "spec": {
+      "source": "nyc-open-data:erm2-nwe9",
+      "start": "2025-01-01",
+      "end": "2025-11-01"
+    }
+  },
+  "code_sha256": "3fd52f7a91df48558df8ac4aeb29aa28c279d97ac85dfdcaf3b7c26363069f70",
+  "installed_indexes": [
+    "CREATE UNIQUE INDEX agencies_pkey ON public.agencies USING btree (source_id, agency_code)",
+    "CREATE UNIQUE INDEX categories_pkey ON public.categories USING btree (category_id)",
+    "CREATE UNIQUE INDEX data_sources_pkey ON public.data_sources USING btree (source_id)",
+    "CREATE INDEX ix_requests_created_page ON public.service_requests USING btree (created_at DESC, request_id DESC)",
+    "CREATE INDEX ix_requests_position ON public.service_requests USING gist (\"position\") WHERE (\"position\" IS NOT NULL)",
+    "CREATE UNIQUE INDEX service_requests_pkey ON public.service_requests USING btree (request_id)",
+    "CREATE UNIQUE INDEX uq_categories_label ON public.categories USING btree (category_label)",
+    "CREATE UNIQUE INDEX uq_requests_source_external ON public.service_requests USING btree (source_id, external_request_id)",
+    "CREATE UNIQUE INDEX uq_sources_key ON public.data_sources USING btree (source_key)"
+  ],
+  "resources_before": {
+    "at": "2026-11-24T07:27:48.859057+00:00",
+    "sizes": {
+      "database_bytes": 4261493783,
+      "wal": 1073741824,
+      "raw_ledger_and_staging": 2875293696,
+      "normalized_and_indexes": 1367965696,
+      "source_files": 999022533
+    },
+    "capacity": {
+      "wsl_bytes": {
+        "disk_free": 992246099968,
+        "disk_total": 1081101176832,
+        "memory_total": 16771039232,
+        "memory_available": 14758699008,
+        "swap_free": 8589934592
+      },
+      "engine": {
+        "cpus": 8,
+        "memory_bytes": 16771039232
+      },
+      "container_limits": {
+        "nano_cpus": 0,
+        "memory_bytes": 0
+      },
+      "volume_free_bytes": 1015767797760,
+      "windows_drive_free_bytes": {
+        "C": 289460813824,
+        "D": 70285164544,
+        "E": 393023778816,
+        "F": 66256109568
+      },
+      "planning_allowances_gib": {
+        "source_files": 2,
+        "raw_ledger_and_staging": 6,
+        "normalized_and_indexes": 3,
+        "wal": 6,
+        "index_build_workspace": 2,
+        "one_benchmark_tier": 8,
+        "temp_workfiles": 4
+      },
+      "extra_free_headroom_gib": 12,
+      "required_initial_disk_bytes": 46170898432,
+      "initial_capacity_check": true
+    },
+    "passed": true
+  },
+  "resources_after": {
+    "at": "2026-11-24T07:28:51.821197+00:00",
+    "sizes": {
+      "database_bytes": 4261977111,
+      "wal": 1073741824,
+      "raw_ledger_and_staging": 2875293696,
+      "normalized_and_indexes": 1367965696,
+      "source_files": 999022533
+    },
+    "capacity": {
+      "wsl_bytes": {
+        "disk_free": 992246050816,
+        "disk_total": 1081101176832,
+        "memory_total": 16771039232,
+        "memory_available": 14717808640,
+        "swap_free": 8589934592
+      },
+      "engine": {
+        "cpus": 8,
+        "memory_bytes": 16771039232
+      },
+      "container_limits": {
+        "nano_cpus": 0,
+        "memory_bytes": 0
+      },
+      "volume_free_bytes": 1015767314432,
+      "windows_drive_free_bytes": {
+        "C": 289394483200,
+        "D": 70285164544,
+        "E": 393023778816,
+        "F": 66256109568
+      },
+      "planning_allowances_gib": {
+        "source_files": 2,
+        "raw_ledger_and_staging": 6,
+        "normalized_and_indexes": 3,
+        "wal": 6,
+        "index_build_workspace": 2,
+        "one_benchmark_tier": 8,
+        "temp_workfiles": 4
+      },
+      "extra_free_headroom_gib": 12,
+      "required_initial_disk_bytes": 46170898432,
+      "initial_capacity_check": true
+    },
+    "passed": true
+  },
+  "sampled_peak_temp_relations_bytes": 140656640
+}

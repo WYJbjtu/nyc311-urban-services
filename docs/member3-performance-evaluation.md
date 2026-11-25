@@ -1,5 +1,42 @@
 # Member 3 — real-data performance evaluation
 
+## Accepted 2025 scale experiments (v1)
+
+**100k and 1M completed; 3M attempted and stopped by the memory gate.** [100k results](evidence/scale-100000-v1.json) · [1M results](evidence/scale-1000000-v1.json) · [3M stop](evidence/scale-3000000-stop-v1.json) · [reproduction](scale-execution.md). The two measured tiers have the same frozen base of 3,018,653 accepted 2025 facts; 3,406 December facts were excluded. The capture-chain SHA-256 is `a51c4b1447e8912d33b498233cccb28e49a199cc96d7c80d6569befcb7766847`. Sampling was by `cityquery-hash-v1` and exact key tiebreak, not by time or independent draws. Each tier records its own digest. The 3M tier had enough eligible records; it did **not** produce a completed comparison.
+
+At each completed tier: all six contracts, nine parameter cases, same retained columns, constraints and comparable baseline/candidate indexes. Independent SQL parity and normalized/flat equality precede measurements, including ordered continuation where applicable. Five read trials per case/layout/configuration, alternating layout order; one fresh matched indexed insert and 1,000-key upsert per write configuration at scale. Client SELECT and server EXPLAIN are separate executions. Results are single-session warmed PostgreSQL 16/PostGIS temporary relations, not production latency or five independent write trials.
+
+| Tier | Baseline normalized table / indexes (bytes) | Baseline flat table / indexes (bytes) | Baseline B/request N / F | Candidate extra bytes per layout | Candidate build ms N / F |
+|---|---:|---:|---:|---:|---:|
+| 100k | 26,476,544 / 17,891,328 | 34,947,072 / 20,545,536 | 443.68 / 554.93 | 4,079,616 | 94 / 86 |
+| 1M | 263,397,376 / 168,607,744 | 349,151,232 / 195,870,720 | 432.01 / 545.02 | 40,583,168 | 1,276 / 1,053 |
+
+Dictionary/source relations including their indexes account for **163,840 bytes** in each normalized layout, already included. At 1M normalization saved **113,016,832 bytes** versus flat baseline. Largest sampled explicit temp footprint including cohort: 134.14 MiB at 100k, 1,294.75 MiB at 1M. Sequences and per-relation storage are reported separately in JSON.
+
+**1M median server execution ms** (each cell normalized / flat; matched counts are before the 100-row search limit):
+
+| Contract / case | Matched | Baseline N / F | Candidate N / F |
+|---|---:|---:|---:|
+| q1 unfiltered | 1,000,000 | .217 / .070 | .173 / .059 |
+| q1 selective DCWP | 5,224 | 2.950 / 3.807 | .096 / .046 |
+| q1 DCWP narrower time | 2,329 | 1.704 / 1.869 | .179 / .087 |
+| q1 broad NYPD | 475,288 | .195 / .067 | .216 / .066 |
+| q2 agency/category | 1,000,000 | 328.864 / 309.423 | 324.200 / 241.626 |
+| q3 closure | 1,000,000 | 1,177.097 / 1,199.044 | 1,382.755 / 1,358.370 |
+| q4 reported borough | 1,000,000 | 228.013 / 271.544 | 226.170 / 176.502 |
+| q5 local radius | 13,902 | 53.371 / 56.483 | 88.048 / 84.433 |
+| q6 monthly | 1,000,000 | 335.438 / 347.065 | 353.919 / 361.370 |
+
+**Why the candidate helps selectively:** At 1M the normalized DCWP query used the time-page index plus nested dimension lookups in baseline (25,895 local hits). With the agency index it needed **99** local hits, still delivered the same 100, and client median fell **4.262 → .599 ms**. The broad query used the time-page index in both, 164 hits. At 100k DCWP server median fell **4.352 → .217 ms** but client median **5.847 → 6.725 ms**: faster server work did not reliably imply lower observed client latency. At 1M q3 still hash-joined and sorted the entire cohort; 184 groups, 12,938/12,960 root temp blocks read/written baseline. q5's partial GiST bitmap scan produced 22,833 candidates, 13,902 exact matches versus estimate 99; ordering and limit returned 100. Do not attribute timing differences in these cases to an agency lookup they never used. Both JSONs include client/server min, median, max, plan estimates, loops and buffers.
+
+**Write trade-off:** At 1M a fresh normalized indexed insert took **49.46 → 50.19 s** (baseline → candidate); flat **11.76 → 14.83 s**. Matched 1k upsert probe N **153 → 116 ms**, F **609 → 374 ms**. At 100k the corresponding initial loads were N **3.80 → 4.21 s**, F **.74 → .87 s**. The upsert probe includes finding the batch; a single trial with cache/order effects is not a general write-speedup claim. Retain the normalized application and existing time/GiST indexes. The agency index is a defensible *optional* choice for a measured workload dominated by selective searches, not a default for broad scans or closure analytics. No candidate index was installed in public.
+
+**3M stop:** Both temporary layouts were constructed. In the baseline measurement phase the swap-free check fell below the start-of-tier value. No completed 3M timing or storage artifact survived; none is inferred from smaller tiers. Swap used was 524 KiB **after rollback**; that is not a measured peak or proof that this workload alone caused swapping. Subsequent samples were stable, >14 GB RAM available, and there were no surviving benchmark tables, public candidates or scratch databases. Do not lower the guard, clear swap, or retry against another DB. A future reviewed trial could batch the matched FK/index loads and persist completed phase evidence before the next gate.
+
+## Historical New Year pilot (unchanged measurements)
+
+**Scale follow-up:** [preflight, revised parity checks and not-run tiers](scale-handoff.md). The 1k/5k measurements below belong only to the original pilot; no results for 100k/1M/3M yet.
+
 **Result:** executed four matched configurations × two nested real cohorts, all six read contracts (nine parameter cases per cohort), with five read trials and five bounded write trials per layout/config. [Full result tables](../benchmarks/report.md) and [aggregate evidence](evidence/performance.json). Only 1,000 and 5,000 are measured. No fabricated larger tier or synthetic spatial result.
 
 ## Input and experimental controls

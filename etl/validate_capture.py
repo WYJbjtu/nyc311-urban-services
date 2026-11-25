@@ -10,13 +10,9 @@ from sqlalchemy import Connection
 from benchmarks.collect_storage import relation_sizes
 from etl.config import target
 from etl.fetch_nyc311 import atomic
+from etl.fingerprint import ordered_digest
 from etl.run_dq import report
 from etl.run_etl import ingest
-
-FINGERPRINT = (
-    "SELECT md5(string_agg(md5(row_to_json(r)::text),'' ORDER BY request_id)) "
-    "FROM service_requests r"
-)
 
 
 def validate(c: Connection, root: Path) -> dict:
@@ -29,10 +25,10 @@ def validate(c: Connection, root: Path) -> dict:
     if dq["status"] != "passed":
         raise ValueError("capture failed quality gate")
     with c.begin():
-        checksum = c.exec_driver_sql(FINGERPRINT).scalar_one()
+        checksum = ordered_digest(c, "public.service_requests")
     ingest(c, root)
     with c.begin():
-        if c.exec_driver_sql(FINGERPRINT).scalar_one() != checksum:
+        if ordered_digest(c, "public.service_requests") != checksum:
             raise ValueError("replay changed facts")
         normalized = relation_sizes(
             c, ["service_requests", "agencies", "categories", "data_sources"]

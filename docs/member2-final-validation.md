@@ -1,4 +1,31 @@
-# Member 2 final validation — bounded real acceptance
+# Member 2 final validation — real acceptance
+
+## Completed 2025 campaign (v1)
+
+**Ten complete calendar months accepted; no partial campaign month.** [Aggregate evidence](evidence/scale-ingestion-v1.json) · [commands, admission and recovery](scale-execution.md). The application contains **3,022,059 distinct source-scoped requests**, including all 5,000 original pilot keys. Within `[2025-01-01, 2025-11-01)` there are **3,018,653**; December 2024 still has only the partial 3,406 and is not a complete-month comparison. These are measured facts, not the earlier estimate.
+
+| 2025 month | Source before = after = distinct keys = captured = dispositions | Charged record allowance |
+|---|---:|---:|
+| January | 348,241 | 390,241 |
+| February | 255,420 | 267,420 |
+| March | 281,284 | 377,284 |
+| April | 272,600 | 302,600 |
+| May | 295,109 | 325,109 |
+| June | 306,489 | 336,978 |
+| July | 315,940 | 423,940 |
+| August | 304,091 | 334,091 |
+| September | 302,782 | 314,782 |
+| October | 336,697 | 354,697 |
+| **Total** | **3,018,653** | **3,427,142** |
+
+- **Acquisition:** 509 retained SHA-256-verified pages, 996,733,988 CSV bytes. 578 charged page attempts; 408,489 more records reserved than retained. **72,858 of 3,500,000 remain**, not a new allowance to spend. Source observation clocks span `2026-11-24T05:36:05Z` to `07:23:54Z` (local run clock, **not** creation dates). Five transport stops across March and July, including HTTP 503 and a timeout. Recovery kept the charged attempts, verified earlier months/files and continued from the last saved keyset. No detected source-count change; tail counts zero. This cannot prove absence of payload changes or offsetting upstream edits.
+- **Acceptance:** 3,017,059 inserts; January's 1,594 overlapping keys updated in place. **Zero** rejected, held, duplicate, conflicting, stale or unaccounted rows. Every month passed file/raw/payload/decision/population checks with zero critical DQ errors. Monthly original observation ranges, manifest hashes, pre/post source observations, population digests, and resource samples are in the evidence. Final ordered fact digest `9767c5876521e37918c8ccc4ec73224f`.
+- **Quality findings, not loader errors:** Of 3,022,059 facts, 44,103 lack a verified point; none of the campaign's mapped pairs was outside the rough NYC QA box. No missing category, agency, creation time or borough; 2,182 report `Unspecified`. 6,021 Closed without a close date, 3,006 non-Closed with a close date, 779 negative durations. Keep source values and the specified closure exclusions. 15 agency codes, 193 categories. No public point disclosure or radius endpoint.
+- **Measured resources:** At post-ingest inspection: DB **4,261,493,783 bytes**, ETL relations incl. indexes **2,875,293,696**, normalized tables + indexes **1,367,965,696**, WAL directory **1,073,741,824** (not cumulative WAL generated). Smallest retained ingestion sample: host available RAM 14,679,154,688 bytes; swap free 8,589,934,592 throughout these samples. Minimum physical-drive free 66,256,109,568; volume free ≥1,015,767,797,760. These are distinct capacity measures, not additive, continuous peaks or process RSS. No raised server limits, alternate database, volume reset or permanent candidate index.
+
+## Historical 5k pilot (unchanged measurements)
+
+**Scale follow-up (separate from this pilot):** [2025 cohort selection, overlap, capacity and execution status](scale-handoff.md). The repository now permits budgeted local storage. No new request rows were acquired in that preflight; the pilot measurements and raw provenance below are unchanged.
 
 **Gate passed for the bounded capture, not for bulk operation.** The API now has **5,000 real accepted requests**. They are neither the earlier synthetic fixtures nor the historical 7,828,661-row reference. [Machine results](evidence/ingestion.json) · [design](etl-design.md) · [spatial evidence](spatial-data-validation.md) · [commands](../etl/README.md).
 

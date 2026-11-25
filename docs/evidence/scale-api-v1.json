@@ -1,0 +1,344 @@
+{
+  "status": "failed",
+  "population_digest": "9767c5876521e37918c8ccc4ec73224f",
+  "accepted_population": 3022059,
+  "creation_window": {
+    "start": "2025-01-01",
+    "end": "2025-11-01"
+  },
+  "truncated_capture": false,
+  "transport": "local ASGI in-process; real pool and DB, one warmup; excludes network",
+  "routes": {
+    "ready": {
+      "http": 200,
+      "client_ms": {
+        "min": 3.894659999787109,
+        "median": 4.152098999838927,
+        "max": 4.793546999280807
+      },
+      "repetitions": 5
+    },
+    "dataset": {
+      "http": 200,
+      "client_ms": {
+        "min": 131.53375799993228,
+        "median": 132.980835998751,
+        "max": 136.26384300005157
+      },
+      "repetitions": 5
+    },
+    "agencies": {
+      "http": 200,
+      "client_ms": {
+        "min": 1.5215259991236962,
+        "median": 1.6376709991163807,
+        "max": 1.7325699991488364
+      },
+      "repetitions": 5
+    },
+    "categories": {
+      "http": 200,
+      "client_ms": {
+        "min": 1.5602639996359358,
+        "median": 1.64999499975238,
+        "max": 1.8946799991681473
+      },
+      "repetitions": 5
+    },
+    "categories/page-2": {
+      "http": 200,
+      "client_ms": {
+        "min": 1.4649029999418417,
+        "median": 1.6892799994820962,
+        "max": 1.7633529987506336
+      },
+      "repetitions": 5
+    },
+    "requests": {
+      "http": 200,
+      "client_ms": {
+        "min": 2.5755970000318484,
+        "median": 2.7001680009561824,
+        "max": 2.96696299847099
+      },
+      "repetitions": 5,
+      "returned": 100,
+      "matched": 181175
+    },
+    "requests/page-2": {
+      "http": 200,
+      "client_ms": {
+        "min": 2.6637990013114177,
+        "median": 3.0155599997669924,
+        "max": 3.0893470011505997
+      },
+      "repetitions": 5,
+      "returned": 100,
+      "matched": 181175
+    },
+    "requests/{id}": {
+      "http": 200,
+      "client_ms": {
+        "min": 1.70999399961147,
+        "median": 1.9920249997085193,
+        "max": 2.148061999832862
+      },
+      "repetitions": 5
+    },
+    "analytics/agency-category": {
+      "http": 200,
+      "client_ms": {
+        "min": 198.8435439998284,
+        "median": 201.3950370001112,
+        "max": 204.42256100068334
+      },
+      "repetitions": 5,
+      "returned": 198,
+      "matched": 3018653
+    },
+    "analytics/closure-duration": {
+      "http": 200,
+      "client_ms": {
+        "min": 2880.920371000684,
+        "median": 2898.1180120008503,
+        "max": 2940.010524000172
+      },
+      "repetitions": 5,
+      "returned": 193,
+      "matched": 3018653
+    },
+    "analytics/boroughs": {
+      "http": 200,
+      "client_ms": {
+        "min": 149.5758820001356,
+        "median": 151.7024910008331,
+        "max": 154.0429229989968
+      },
+      "repetitions": 5,
+      "returned": 6,
+      "matched": 3018653
+    },
+    "analytics/monthly-volume": {
+      "http": 200,
+      "client_ms": {
+        "min": 204.97880400034774,
+        "median": 205.37904599950707,
+        "max": 212.46836699901905
+      },
+      "repetitions": 5,
+      "returned": 10,
+      "matched": 3018653
+    },
+    "borough/boards": {
+      "http": 503,
+      "attempt": 5,
+      "failed_client_ms": 5008.573257000535,
+      "completed_trials": 3,
+      "db_errors": [
+        "query_canceled"
+      ]
+    },
+    "borough/queens": {
+      "http": 200,
+      "client_ms": {
+        "min": 124.37881700134312,
+        "median": 127.21477400009462,
+        "max": 133.24269199983974
+      },
+      "repetitions": 5,
+      "returned": 20,
+      "matched": 739122
+    },
+    "trends/popular": {
+      "http": 200,
+      "client_ms": {
+        "min": 129.43370399989362,
+        "median": 130.4999370004225,
+        "max": 131.94014900000184
+      },
+      "repetitions": 5,
+      "returned": 10,
+      "matched": 485723
+    },
+    "trends/uncommon": {
+      "http": 200,
+      "client_ms": {
+        "min": 113.40693600141094,
+        "median": 117.7202920007403,
+        "max": 701.6489849993377
+      },
+      "repetitions": 5,
+      "returned": 1,
+      "matched": 1
+    },
+    "closure/short-window": {
+      "http": 200,
+      "client_ms": {
+        "min": 5.707197000447195,
+        "median": 5.753359999289387,
+        "max": 6.826598999396083
+      },
+      "repetitions": 5,
+      "returned": 27,
+      "matched": 759
+    }
+  },
+  "evidence_version": 1,
+  "at": "2026-11-24T07:46:51.641558+00:00",
+  "eligible": 3018653,
+  "freeze": {
+    "plan_sha256": "84cb902d872752be01f881d287948a3776946838c2dae5a598038481cae45f4c",
+    "capture_chain_sha256": "a51c4b1447e8912d33b498233cccb28e49a199cc96d7c80d6569befcb7766847",
+    "population_digest": "9767c5876521e37918c8ccc4ec73224f",
+    "population": {
+      "requests": 3022059,
+      "keys": 3022059,
+      "invalid_key": 0,
+      "orphans": 0,
+      "missing_point": 44103,
+      "missing_category": 0,
+      "missing_agency": 0,
+      "missing_borough": 0,
+      "unspecified_borough": 2182,
+      "closed_no_date": 6021,
+      "not_closed_dated": 3006,
+      "negative_duration": 779,
+      "undated": 0,
+      "agencies": 15,
+      "categories": 193,
+      "first_created": "2024-12-31 18:00:00",
+      "last_created": "2025-10-31 23:59:58",
+      "last_observed": "2026-11-24 07:23:54.070251+00:00",
+      "last_accepted": "2026-11-24 07:25:07.639241+00:00"
+    },
+    "truncated": false,
+    "planned_window": [
+      "2025-01-01",
+      "2025-11-01"
+    ],
+    "complete_months": [
+      "2025-01-01",
+      "2025-02-01",
+      "2025-03-01",
+      "2025-04-01",
+      "2025-05-01",
+      "2025-06-01",
+      "2025-07-01",
+      "2025-08-01",
+      "2025-09-01",
+      "2025-10-01"
+    ],
+    "spec": {
+      "source": "nyc-open-data:erm2-nwe9",
+      "start": "2025-01-01",
+      "end": "2025-11-01"
+    }
+  },
+  "code_sha256": "3fd52f7a91df48558df8ac4aeb29aa28c279d97ac85dfdcaf3b7c26363069f70",
+  "installed_indexes": [
+    "CREATE UNIQUE INDEX agencies_pkey ON public.agencies USING btree (source_id, agency_code)",
+    "CREATE UNIQUE INDEX categories_pkey ON public.categories USING btree (category_id)",
+    "CREATE UNIQUE INDEX data_sources_pkey ON public.data_sources USING btree (source_id)",
+    "CREATE INDEX ix_requests_created_page ON public.service_requests USING btree (created_at DESC, request_id DESC)",
+    "CREATE INDEX ix_requests_position ON public.service_requests USING gist (\"position\") WHERE (\"position\" IS NOT NULL)",
+    "CREATE UNIQUE INDEX service_requests_pkey ON public.service_requests USING btree (request_id)",
+    "CREATE UNIQUE INDEX uq_categories_label ON public.categories USING btree (category_label)",
+    "CREATE UNIQUE INDEX uq_requests_source_external ON public.service_requests USING btree (source_id, external_request_id)",
+    "CREATE UNIQUE INDEX uq_sources_key ON public.data_sources USING btree (source_key)"
+  ],
+  "resources_before": {
+    "at": "2026-11-24T07:44:36.848347+00:00",
+    "sizes": {
+      "database_bytes": 4261567511,
+      "wal": 1073741824,
+      "raw_ledger_and_staging": 2875293696,
+      "normalized_and_indexes": 1367965696,
+      "source_files": 999268878
+    },
+    "capacity": {
+      "wsl_bytes": {
+        "disk_free": 992245014528,
+        "disk_total": 1081101176832,
+        "memory_total": 16771039232,
+        "memory_available": 14750539776,
+        "swap_free": 8589398016
+      },
+      "engine": {
+        "cpus": 8,
+        "memory_bytes": 16771039232
+      },
+      "container_limits": {
+        "nano_cpus": 0,
+        "memory_bytes": 0
+      },
+      "volume_free_bytes": 1015767728128,
+      "windows_drive_free_bytes": {
+        "C": 285049192448,
+        "D": 70284832768,
+        "E": 393023778816,
+        "F": 66256109568
+      },
+      "planning_allowances_gib": {
+        "source_files": 2,
+        "raw_ledger_and_staging": 6,
+        "normalized_and_indexes": 3,
+        "wal": 6,
+        "index_build_workspace": 2,
+        "one_benchmark_tier": 8,
+        "temp_workfiles": 4
+      },
+      "extra_free_headroom_gib": 12,
+      "required_initial_disk_bytes": 46170898432,
+      "initial_capacity_check": true
+    },
+    "passed": true
+  },
+  "resources_after": {
+    "at": "2026-11-24T07:46:53.255324+00:00",
+    "sizes": {
+      "database_bytes": 4261567511,
+      "wal": 1073741824,
+      "raw_ledger_and_staging": 2875293696,
+      "normalized_and_indexes": 1367965696,
+      "source_files": 999268878
+    },
+    "capacity": {
+      "wsl_bytes": {
+        "disk_free": 992244928512,
+        "disk_total": 1081101176832,
+        "memory_total": 16771039232,
+        "memory_available": 14739394560,
+        "swap_free": 8589398016
+      },
+      "engine": {
+        "cpus": 8,
+        "memory_bytes": 16771039232
+      },
+      "container_limits": {
+        "nano_cpus": 0,
+        "memory_bytes": 0
+      },
+      "volume_free_bytes": 1015767724032,
+      "windows_drive_free_bytes": {
+        "C": 285048426496,
+        "D": 70284832768,
+        "E": 393023778816,
+        "F": 66256109568
+      },
+      "planning_allowances_gib": {
+        "source_files": 2,
+        "raw_ledger_and_staging": 6,
+        "normalized_and_indexes": 3,
+        "wal": 6,
+        "index_build_workspace": 2,
+        "one_benchmark_tier": 8,
+        "temp_workfiles": 4
+      },
+      "extra_free_headroom_gib": 12,
+      "required_initial_disk_bytes": 46170898432,
+      "initial_capacity_check": true
+    },
+    "passed": true
+  },
+  "sampled_peak_temp_relations_bytes": 0
+}

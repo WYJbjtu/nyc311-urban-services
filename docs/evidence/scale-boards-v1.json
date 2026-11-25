@@ -1,0 +1,121 @@
+{
+  "at": "2026-11-24T07:49:37.230822+00:00",
+  "evidence_version": 1,
+  "population_digest": "9767c5876521e37918c8ccc4ec73224f",
+  "window": {
+    "start": "2025-01-01",
+    "end": "2025-11-01"
+  },
+  "api_statement_timeout_ms": 5000,
+  "transport": "fresh ASGI session and pool; first call per case warmup",
+  "cases": {
+    "citywide": {
+      "expected_groups": 6,
+      "matches": 3018653,
+      "trials": [
+        {
+          "http": 200,
+          "client_ms": 568.6318309999479,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 149.30203299991263,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 150.67824400102836,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 153.36172900060774,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 150.49418399939896,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 150.97054500074591,
+          "parity": "passed"
+        }
+      ]
+    },
+    "Bronx": {
+      "expected_groups": 17,
+      "matches": 665832,
+      "trials": [
+        {
+          "http": 200,
+          "client_ms": 126.42755699926056,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 124.93997199999285,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 125.20646499979193,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 127.247960999739,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 704.4398349989933,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 1054.9539940002433,
+          "parity": "passed"
+        }
+      ]
+    },
+    "Queens": {
+      "expected_groups": 20,
+      "matches": 739122,
+      "trials": [
+        {
+          "http": 200,
+          "client_ms": 1168.8001420006913,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 1224.126172999604,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 1154.5305229992664,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 1184.7120570000698,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 1130.4017359998397,
+          "parity": "passed"
+        },
+        {
+          "http": 200,
+          "client_ms": 839.4665260002512,
+          "parity": "passed"
+        }
+      ]
+    }
+  }
+}

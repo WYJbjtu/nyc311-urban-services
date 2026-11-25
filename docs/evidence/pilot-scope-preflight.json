@@ -1,0 +1,168 @@
+{
+  "status": "passed",
+  "population_digest": "09bca38795677a74be84572b8f1c4a7b",
+  "accepted_population": 5000,
+  "creation_window": {
+    "start": "2024-12-31T18:00:00",
+    "end": "2025-01-01T06:00:00"
+  },
+  "truncated_capture": true,
+  "transport": "local ASGI in-process; real pool and DB, one warmup; excludes network",
+  "routes": {
+    "ready": {
+      "http": 200,
+      "client_ms": {
+        "min": 2.813384000546648,
+        "median": 3.2069489998320933,
+        "max": 3.991286000200489
+      },
+      "repetitions": 5
+    },
+    "dataset": {
+      "http": 200,
+      "client_ms": {
+        "min": 3.304988000309095,
+        "median": 3.5563660003390396,
+        "max": 3.8180999999894993
+      },
+      "repetitions": 5
+    },
+    "agencies": {
+      "http": 200,
+      "client_ms": {
+        "min": 2.825560999554,
+        "median": 3.2375979999414994,
+        "max": 3.644397000243771
+      },
+      "repetitions": 5
+    },
+    "categories": {
+      "http": 200,
+      "client_ms": {
+        "min": 3.19447299989406,
+        "median": 3.214606000256026,
+        "max": 4.304430000047432
+      },
+      "repetitions": 5
+    },
+    "requests": {
+      "http": 200,
+      "client_ms": {
+        "min": 5.373503000555502,
+        "median": 8.017026000743499,
+        "max": 19.547068999600015
+      },
+      "repetitions": 5,
+      "returned": 100,
+      "matched": 119
+    },
+    "requests/page-2": {
+      "http": 200,
+      "client_ms": {
+        "min": 4.41926700023032,
+        "median": 5.247604999567557,
+        "max": 6.039285000042582
+      },
+      "repetitions": 5,
+      "returned": 19,
+      "matched": 119
+    },
+    "requests/{id}": {
+      "http": 200,
+      "client_ms": {
+        "min": 3.114987000117253,
+        "median": 3.22016399968561,
+        "max": 3.5186429995519575
+      },
+      "repetitions": 5
+    },
+    "analytics/agency-category": {
+      "http": 200,
+      "client_ms": {
+        "min": 5.221112000072026,
+        "median": 5.519959000594099,
+        "max": 6.1198969997349195
+      },
+      "repetitions": 5,
+      "returned": 92,
+      "matched": 5000
+    },
+    "analytics/closure-duration": {
+      "http": 200,
+      "client_ms": {
+        "min": 12.096098000256461,
+        "median": 12.256455000169808,
+        "max": 12.922394999804965
+      },
+      "repetitions": 5,
+      "returned": 91,
+      "matched": 5000
+    },
+    "analytics/boroughs": {
+      "http": 200,
+      "client_ms": {
+        "min": 4.39619299959304,
+        "median": 4.595514999891748,
+        "max": 5.155056000148761
+      },
+      "repetitions": 5,
+      "returned": 6,
+      "matched": 5000
+    },
+    "analytics/monthly-volume": {
+      "http": 200,
+      "client_ms": {
+        "min": 4.466620000130206,
+        "median": 4.606252000485256,
+        "max": 4.933783999149455
+      },
+      "repetitions": 5,
+      "returned": 2,
+      "matched": 5000
+    },
+    "borough/boards": {
+      "http": 200,
+      "client_ms": {
+        "min": 4.400379999424331,
+        "median": 4.594644999997399,
+        "max": 5.447794000247086
+      },
+      "repetitions": 5,
+      "returned": 13,
+      "matched": 2324
+    },
+    "trends/popular": {
+      "http": 200,
+      "client_ms": {
+        "min": 4.083024999999907,
+        "median": 4.522239999459998,
+        "max": 4.947363999235677
+      },
+      "repetitions": 5,
+      "returned": 2,
+      "matched": 2601
+    },
+    "trends/uncommon": {
+      "http": 200,
+      "client_ms": {
+        "min": 3.913435999493231,
+        "median": 4.279067999959807,
+        "max": 4.566300000078627
+      },
+      "repetitions": 5,
+      "returned": 1,
+      "matched": 1
+    },
+    "closure/short-window": {
+      "http": 200,
+      "client_ms": {
+        "min": 4.80715399953624,
+        "median": 5.180121999728726,
+        "max": 6.207493999681901
+      },
+      "repetitions": 5,
+      "returned": 55,
+      "matched": 591
+    }
+  }
+}

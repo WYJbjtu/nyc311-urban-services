@@ -2,6 +2,7 @@
 
 import argparse
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from etl.config import batch, target
 from etl.fetch_nyc311 import MAX_ROWS, SOURCE, VERSION, canonical, digest, records
 from etl.load_raw import land
 from etl.mapping import DATES, TEXT, Invalid, mapped
+from etl.month_scope import Month
 
 SQL = Path(__file__).with_name("sql")
 PAYLOAD = (*TEXT.values(), *DATES.values(), "lon", "lat")
@@ -40,7 +42,7 @@ def classify(row: dict, observed: datetime, old: dict | None) -> tuple[str, str]
     return "update", "newer_fetch"
 
 
-def accept_page(c: Connection, m: dict, i: int, root: Path) -> None:
+def accept_page(c: Connection, m: dict, i: int, root: Path, month: Month | None = None) -> None:
     p = m["pages"][i]
     args = {"capture": m["capture"], "page": i, "source_key": SOURCE, "mapping_version": VERSION}
     # Match the immutable raw landing to the verified manifest before any acceptance.
@@ -110,7 +112,16 @@ def accept_page(c: Connection, m: dict, i: int, root: Path) -> None:
             accepted.append({**row, "source_observed_at": part["observed"]})
     if accepted:
         inserts = sum(entry["action"] == "insert" for entry in audit)
-        if (
+        if month is not None:
+            # A session-local permit is installed only after source coverage, budget,
+            # pilot identity and resource checks. Never grant via a caller's row limit.
+            month.bind(root, m["spec"])
+            permit = c.exec_driver_sql(
+                "SELECT manifest_hash FROM pg_temp.campaign_permit"
+            ).scalar_one()
+            if permit != part["manifest_hash"]:
+                raise ValueError("month not admitted")
+        elif (
             c.exec_driver_sql("SELECT count(*) FROM service_requests").scalar_one() + inserts
             > MAX_ROWS
         ):
@@ -138,11 +149,19 @@ def accept_page(c: Connection, m: dict, i: int, root: Path) -> None:
     )
 
 
-def ingest(c: Connection, root: Path) -> dict:
-    m = land(c, root)
+def ingest(
+    c: Connection,
+    root: Path,
+    *,
+    month: Month | None = None,
+    guard: Callable[[], None] | None = None,
+) -> dict:
+    m = land(c, root, month=month, guard=guard)
     for i in range(len(m["pages"])):
+        if guard:
+            guard()
         with batch(c, m["capture"], i, "accept"):
-            accept_page(c, m, i, root)
+            accept_page(c, m, i, root, month)
     return m
 
 

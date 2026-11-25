@@ -1,0 +1,112 @@
+{
+  "evidence_version": 1,
+  "at": "2026-11-24T07:43:59.233041+00:00",
+  "status": "stopped_resource_gate",
+  "tier": 3000000,
+  "eligible": 3018653,
+  "population_digest": "9767c5876521e37918c8ccc4ec73224f",
+  "code_sha256": "3fd52f7a91df48558df8ac4aeb29aa28c279d97ac85dfdcaf3b7c26363069f70",
+  "stage": "baseline measurement after layout construction",
+  "reason": "benchmark swap pressure: sampled swap free fell below tier-start free",
+  "persisted_measurements": null,
+  "observed_running_swap_free_bytes": 8589934592,
+  "post_rollback_samples": [
+    {
+      "at": "2026-11-24T07:43:37.453929+00:00",
+      "sizes": {
+        "database_bytes": 4261567511,
+        "wal": 1073741824,
+        "raw_ledger_and_staging": 2875293696,
+        "normalized_and_indexes": 1367965696,
+        "source_files": 999265515
+      },
+      "capacity": {
+        "wsl_bytes": {
+          "disk_free": 992245108736,
+          "disk_total": 1081101176832,
+          "memory_total": 16771039232,
+          "memory_available": 14812876800,
+          "swap_free": 8589398016
+        },
+        "engine": {
+          "cpus": 8,
+          "memory_bytes": 16771039232
+        },
+        "container_limits": {
+          "nano_cpus": 0,
+          "memory_bytes": 0
+        },
+        "volume_free_bytes": 1015767728128,
+        "windows_drive_free_bytes": {
+          "C": 285050097664,
+          "D": 70284836864,
+          "E": 393023778816,
+          "F": 66256109568
+        },
+        "planning_allowances_gib": {
+          "source_files": 2,
+          "raw_ledger_and_staging": 6,
+          "normalized_and_indexes": 3,
+          "wal": 6,
+          "index_build_workspace": 2,
+          "one_benchmark_tier": 8,
+          "temp_workfiles": 4
+        },
+        "extra_free_headroom_gib": 12,
+        "required_initial_disk_bytes": 46170898432,
+        "initial_capacity_check": true
+      },
+      "passed": true
+    },
+    {
+      "at": "2026-11-24T07:43:59.225026+00:00",
+      "sizes": {
+        "database_bytes": 4261567511,
+        "wal": 1073741824,
+        "raw_ledger_and_staging": 2875293696,
+        "normalized_and_indexes": 1367965696,
+        "source_files": 999265515
+      },
+      "capacity": {
+        "wsl_bytes": {
+          "disk_free": 992245092352,
+          "disk_total": 1081101176832,
+          "memory_total": 16771039232,
+          "memory_available": 14817755136,
+          "swap_free": 8589398016
+        },
+        "engine": {
+          "cpus": 8,
+          "memory_bytes": 16771039232
+        },
+        "container_limits": {
+          "nano_cpus": 0,
+          "memory_bytes": 0
+        },
+        "volume_free_bytes": 1015767728128,
+        "windows_drive_free_bytes": {
+          "C": 285049917440,
+          "D": 70284836864,
+          "E": 393023778816,
+          "F": 66256109568
+        },
+        "planning_allowances_gib": {
+          "source_files": 2,
+          "raw_ledger_and_staging": 6,
+          "normalized_and_indexes": 3,
+          "wal": 6,
+          "index_build_workspace": 2,
+          "one_benchmark_tier": 8,
+          "temp_workfiles": 4
+        },
+        "extra_free_headroom_gib": 12,
+        "required_initial_disk_bytes": 46170898432,
+        "initial_capacity_check": true
+      },
+      "passed": true
+    }
+  ],
+  "public_candidate_indexes": 0,
+  "remaining_benchmark_temp_tables": 0,
+  "scratch_databases": 0
+}

@@ -1,12 +1,11 @@
 """Compare normalized and flat snapshots in transaction-local PostgreSQL tables."""
 
 import argparse
-import hashlib
 import json
 import platform
 import statistics
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
@@ -16,11 +15,13 @@ from sqlalchemy import Connection
 
 from backend.app.db.migration_target import project_connection
 from benchmarks.collect_storage import relation_sizes
-from benchmarks.parity import reference, verify
+from benchmarks.parity import bounded_rows, reference, verify
 from benchmarks.query_contracts import QueryContract, contracts_by_name
 from benchmarks.run_benchmark import database_fingerprint, run_once
+from benchmarks.scale_input import Freeze
 from benchmarks.summary import spread
 from etl.fetch_nyc311 import MAX_ROWS
+from etl.fingerprint import ordered_digest
 
 NORMALIZED = ["data_sources", "agencies", "categories", "service_requests"]
 FLAT = "service_requests_flat"
@@ -96,16 +97,27 @@ def workload(
     return tuple(cases)
 
 
-def cohort(conn: Connection, start: str, end: str, rows: int) -> dict[str, Any]:
+def cohort(
+    conn: Connection, start: str, end: str, rows: int, selection: str = "external_request_id"
+) -> dict[str, Any]:
+    orders = {
+        "external_request_id": "r.external_request_id",
+        "cityquery-hash-v1": (
+            """md5('cityquery-v1:' || r.external_request_id) COLLATE "C", """
+            "r.external_request_id"
+        ),
+    }
+    if selection not in orders:
+        raise ValueError("unknown cohort selection")
     conn.exec_driver_sql(
-        """
+        f"""
         CREATE TEMP TABLE cohort ON COMMIT DROP AS
         SELECT r.*
         FROM public.service_requests AS r
         JOIN public.data_sources AS s USING (source_id)
         WHERE s.source_key = 'nyc-open-data:erm2-nwe9'
           AND r.created_at >= %(start)s AND r.created_at < %(end)s
-        ORDER BY r.external_request_id
+        ORDER BY {orders[selection]}
         LIMIT %(rows)s
         """,
         {"start": start, "end": end, "rows": rows},
@@ -130,12 +142,7 @@ def cohort(conn: Connection, start: str, end: str, rows: int) -> dict[str, Any]:
     )
     if stats["rows"] != rows:
         raise ValueError(f"Requested {rows} accepted records but found only {stats['rows']}")
-    digest = hashlib.sha256()
-    for row_digest in conn.exec_driver_sql(
-        "SELECT md5(row_to_json(c)::text) FROM pg_temp.cohort c ORDER BY external_request_id"
-    ).scalars():
-        digest.update(row_digest.encode("ascii"))
-    return {**stats, "snapshot_digest": digest.hexdigest()}
+    return {**stats, "snapshot_digest": ordered_digest(conn, "pg_temp.cohort")}
 
 
 def time_sql(conn: Connection, statements: Iterable[str]) -> float:
@@ -145,7 +152,7 @@ def time_sql(conn: Connection, statements: Iterable[str]) -> float:
     return (time.perf_counter() - started) * 1000
 
 
-def create_layouts(conn: Connection) -> dict[str, float]:
+def create_layouts(conn: Connection, *, indexed_load: bool = False) -> dict[str, float]:
     for name in NORMALIZED:
         conn.exec_driver_sql(
             f"CREATE TEMP TABLE {name} (LIKE public.{name} INCLUDING ALL) ON COMMIT DROP"
@@ -173,6 +180,8 @@ def create_layouts(conn: Connection) -> dict[str, float]:
         ADD COLUMN agency_display_name text CHECK (agency_display_name ~ '[^[:space:]]'),
         ADD UNIQUE (source_key, external_request_id)
         """)
+    if indexed_load:
+        install_candidate(conn)  # Empty tables: measure index maintenance during INSERT.
     normalized = time_sql(
         conn,
         [
@@ -250,15 +259,20 @@ def replay_write_cost(conn: Connection, rows: int, reverse: bool = False) -> dic
     return {"batch_rows": batch, "elapsed_ms": timings}
 
 
-def write_trials(conn: Connection, rows: int, reps: int) -> dict:
+def write_trials(
+    conn: Connection, rows: int, reps: int, guard: Callable[[], None] | None = None
+) -> dict:
     timings = {v: {k: [] for k in ("normalized", "flat")} for v in ("baseline", "candidate")}
+    load_times = {v: {k: [] for k in layouts} for v, layouts in timings.items()}
     for i in range(reps):
         for variant in tuple(timings)[:: -1 if i % 2 else 1]:
             sp = conn.begin_nested()
             try:
-                create_layouts(conn)
-                if variant == "candidate":
-                    install_candidate(conn)
+                load = create_layouts(conn, indexed_load=(variant == "candidate"))
+                if guard:
+                    guard()
+                for layout, ms in load.items():
+                    load_times[variant][layout].append(ms)
                 for table in [*NORMALIZED, FLAT]:
                     conn.exec_driver_sql(f"ANALYZE pg_temp.{table}")
                 result = replay_write_cost(conn, rows, reverse=bool(i % 2))
@@ -271,13 +285,19 @@ def write_trials(conn: Connection, rows: int, reps: int) -> dict:
             batch_rows=min(1000, rows),
             repetitions=reps,
             client_ms={k: spread(x) for k, x in layouts.items()},
+            layout_insert_ms={k: spread(x) for k, x in load_times[v].items()},
+            layout_insert_rows=rows,
         )
         for v, layouts in timings.items()
     }
 
 
 def measure(
-    conn: Connection, cases: tuple[QueryContract, ...], repetitions: int, rows: int
+    conn: Connection,
+    cases: tuple[QueryContract, ...],
+    repetitions: int,
+    rows: int,
+    guard: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
     for name in [*NORMALIZED, FLAT]:
         conn.exec_driver_sql(f"ANALYZE pg_temp.{name}")
@@ -289,9 +309,11 @@ def measure(
         size["bytes_per_request"] = size["total_bytes"] / rows
     results = {}
     for query in cases:
+        if guard:
+            guard()
         layouts = {"normalized": query, "flat": flat_query(query)}
         expected, actual = [
-            conn.exec_driver_sql(case.sql, case.parameters).all() for case in layouts.values()
+            bounded_rows(conn, case.sql, case.parameters) for case in layouts.values()
         ]
         if expected != actual:
             raise RuntimeError(f"Normalized and flat results differ for {query.name}")
@@ -300,15 +322,14 @@ def measure(
         if query.name.startswith(("q1", "q5")) and len(expected) == query.parameters["limit"]:
             anchor = expected[-1]
             extra = (
-                {"last_time": anchor.created_at}
+                {"last_time": anchor[5]}  # q1 created_at
                 if query.name.startswith("q1")
-                else {"last_distance": anchor.distance_metres}
+                else {"last_distance": anchor[-1]}  # q5 distance_metres
             )
-            page = replace(
-                query, parameters={**query.parameters, **extra, "last_id": anchor.request_id}
-            )
+            page = replace(query, parameters={**query.parameters, **extra, "last_id": anchor[0]})
             next_expected, _ = reference(conn, page)
-            verify(conn.exec_driver_sql(page.sql, page.parameters).all(), next_expected)
+            for layout_page in (page, flat_query(page)):
+                verify(bounded_rows(conn, layout_page.sql, layout_page.parameters), next_expected)
         runs: dict[str, list[dict[str, Any]]] = {"normalized": [], "flat": []}
         for i in range(repetitions):
             for name in tuple(layouts)[:: -1 if i % 2 else 1]:
@@ -339,8 +360,16 @@ def compare(
     repetitions: int,
     radius: tuple[float, float, float] | None = None,
     broad_agency: str | None = None,
+    selection: str = "external_request_id",
+    *,
+    frozen: Freeze | None = None,
+    guard: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
-    if repetitions < 1 or not tiers or not all(1 <= n <= MAX_ROWS for n in tiers):
+    if frozen is not None:
+        frozen.tier(tiers, start, end, selection)
+        if guard is None or repetitions != 5:
+            raise ValueError("missing scale trial limits")
+    elif repetitions < 1 or not tiers or not all(1 <= n <= MAX_ROWS for n in tiers):
         raise ValueError("Pass positive repetitions and at least one bounded tier of 1–5,000 rows")
     cases = workload(start, end, agency, radius)
     if broad_agency is not None:
@@ -364,7 +393,7 @@ def compare(
         # Roll back each tier to discard all temporary relations before the next tier.
         savepoint = conn.begin_nested()
         try:
-            manifest = cohort(conn, start, end, rows)
+            manifest = cohort(conn, start, end, rows, selection)
             agency_count = conn.exec_driver_sql(
                 "SELECT count(*) FROM pg_temp.cohort WHERE agency_code = %(agency)s",
                 {"agency": agency},
@@ -375,14 +404,14 @@ def compare(
             read_layouts = conn.begin_nested()
             try:
                 load_ms = create_layouts(conn)
-                baseline = measure(conn, enabled, repetitions, rows)
+                baseline = measure(conn, enabled, repetitions, rows, guard)
                 build_ms = install_candidate(conn)
-                candidate = measure(conn, enabled, repetitions, rows)
+                candidate = measure(conn, enabled, repetitions, rows, guard)
             finally:
                 read_layouts.rollback()
             # Fresh equivalent temp relations for each trial: savepoint rollback alone
             # cannot undo physical bloat from a prior variant's upsert.
-            writes = write_trials(conn, rows, repetitions)
+            writes = write_trials(conn, rows, 1 if frozen else repetitions, guard)
             candidate["upsert_probe"] = writes["candidate"]
             baseline["upsert_probe"] = writes["baseline"]
             results[rows] = {
@@ -405,7 +434,7 @@ def compare(
         "database": env,
         "client_platform": platform.platform(),
         "planner_settings": settings,
-        "selection": {"start": start, "end": end, "order": "external_request_id"},
+        "selection": {"start": start, "end": end, "order": selection},
         "cache": "matched result check before timing; warmed; layouts alternate",
         "candidate_ddl": CANDIDATE,
         "tiers": results,
