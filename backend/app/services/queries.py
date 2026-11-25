@@ -5,8 +5,11 @@ from typing import Any
 
 from sqlalchemy import Connection, RowMapping
 
+from backend.app.schemas.geography import BY_REPORT
 from backend.app.schemas.query import CategoryWindow, Lookup, Search, Window
 from backend.app.services import cursors
+from backend.app.services.atlas import values
+from backend.app.services.cohorts import predicate
 from benchmarks.query_contracts import contracts_by_name
 
 CONTRACTS = contracts_by_name()
@@ -30,9 +33,17 @@ def contract_rows(
 def search(
     conn: Connection, query: Search, anchor: tuple[datetime | None, int | None]
 ) -> dict[str, Any]:
-    params = query.model_dump(exclude={"cursor"})
+    params = values(query)
     params.update(last_time=anchor[0], last_id=anchor[1], limit=query.limit + 1)
-    rows = contract_rows(conn, "q1_request_search", params)
+    after = " AND (r.created_at,r.request_id)<(%(last_time)s,%(last_id)s)" if anchor[0] else ""
+    sql = (
+        RECORD_SQL
+        + " WHERE "
+        + predicate(params)
+        + after
+        + " ORDER BY r.created_at DESC,r.request_id DESC LIMIT %(limit)s"
+    )
+    rows = [public_record(row) for row in conn.exec_driver_sql(sql, params).mappings()]
     cursor = None
     if len(rows) > query.limit:
         rows.pop()  # Resume after the last DELIVERED row, not the lookahead row.
@@ -87,14 +98,42 @@ SELECT source_key, dataset_url, stats.* FROM data_sources CROSS JOIN (
 ) AS stats
 """
 
-DETAIL_SQL = """
+# Reviewed problem descriptors, not arbitrary reported free text. Null is not a redaction.
+DESCRIPTORS = frozenset(
+    (
+        "Loud Music/Party|Blocked Hydrant|ENTIRE BUILDING|Posted Parking Sign Violation|"
+        "Banging/Pounding|No Access|Blocked Sidewalk|APARTMENT ONLY|Loud Talking|N/A|Trash|"
+        "With License Plate|PESTS|Partial Access|Derelict Vehicles|Commercial Overnight Parking|"
+        "Pothole|Removal Request|MOLD|Blocked Crosswalk|Double Parked Blocking Traffic|WALL|"
+        "Use Outside|CEILING|Street Light Out|FLOOR|Car/Truck Music|Controller|"
+        "Parking Permit Improper Use|DOOR|Food Vendor|Other|Rat Sighting|WATER SUPPLY|"
+        "Non-Chronic|Blocked Bike Lane|GARBAGE/RECYCLING STORAGE|Graffiti|SLOW LEAK|BATHTUB/SHOWER|"
+        "Dirty Water (WE)|Compost|Broken Sidewalk|Car/Truck Horn|TOILET"
+    ).split("|")
+)
+
+
+def public_record(row: RowMapping) -> dict:
+    data = dict(row)
+    desc = data.pop("category_detail")
+    board = data.pop("community_board")
+    data.update(
+        problem_detail=desc if desc in DESCRIPTORS else None,
+        detail_withheld=desc is not None and desc not in DESCRIPTORS,
+        district=BY_REPORT.get((data["administrative_area"], board)),
+    )
+    return data
+
+
+RECORD_SQL = """
 SELECT r.request_id, r.external_request_id, r.agency_code, a.display_name AS agency_display_name,
-       c.category_label, r.status, r.created_at, r.closed_at, r.administrative_area,
+       r.category_detail, r.community_board, c.category_label, r.status, r.created_at,
+       r.closed_at, r.administrative_area,
        r.submission_channel, r.reported_agency_name, r.resolution_action_updated_at
 FROM service_requests r LEFT JOIN categories c USING (category_id)
 LEFT JOIN agencies a ON (a.source_id,a.agency_code) = (r.source_id,r.agency_code)
-WHERE r.request_id = %(id)s
 """
+DETAIL_SQL = RECORD_SQL + " WHERE r.request_id = %(id)s"
 
 LOOKUPS = {
     "agencies": ("agency_code", "SELECT agency_code, display_name FROM agencies"),

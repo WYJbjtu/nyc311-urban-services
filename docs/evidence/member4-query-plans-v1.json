@@ -1,0 +1,1083 @@
+{
+  "october/regions": {
+    "server_ms": {
+      "min": 374.993,
+      "median": 379.147,
+      "max": 382.269
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Limit",
+        "Plan Rows": 7,
+        "Actual Rows": 7,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 89489,
+        "Shared Hit Blocks": 7833,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 2294,
+        "Temp Written Blocks": 2303
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 7,
+        "Actual Rows": 7,
+        "Actual Loops": 1,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 25,
+        "Shared Read Blocks": 89489,
+        "Shared Hit Blocks": 7833,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 2294,
+        "Temp Written Blocks": 2303
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 7,
+        "Actual Rows": 7,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 89489,
+        "Shared Hit Blocks": 7833,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 2294,
+        "Temp Written Blocks": 2303
+      },
+      {
+        "Node Type": "Gather Merge",
+        "Plan Rows": 336596,
+        "Actual Rows": 336697,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 89489,
+        "Shared Hit Blocks": 7833,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 1811,
+        "Temp Written Blocks": 1817
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 140248,
+        "Actual Rows": 112232,
+        "Actual Loops": 3,
+        "Sort Method": "external merge",
+        "Sort Space Type": "Disk",
+        "Sort Space Used": 4872,
+        "Shared Read Blocks": 89489,
+        "Shared Hit Blocks": 7833,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 1811,
+        "Temp Written Blocks": 1817
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "service_requests",
+        "Plan Rows": 140248,
+        "Actual Rows": 112232,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 89489,
+        "Shared Hit Blocks": 7757,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  },
+  "october/stats": {
+    "server_ms": {
+      "min": 374.676,
+      "median": 508.913,
+      "max": 518.118
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 89105,
+        "Shared Hit Blocks": 8141,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 483,
+        "Temp Written Blocks": 486
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "service_requests",
+        "Plan Rows": 336596,
+        "Actual Rows": 336697,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 89105,
+        "Shared Hit Blocks": 8141,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  },
+  "october/closure": {
+    "server_ms": {
+      "min": 315.244,
+      "median": 317.579,
+      "max": 317.971
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Limit",
+        "Plan Rows": 149,
+        "Actual Rows": 175,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88785,
+        "Shared Hit Blocks": 8885,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 1727,
+        "Temp Written Blocks": 1733
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 149,
+        "Actual Rows": 175,
+        "Actual Loops": 1,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 48,
+        "Shared Read Blocks": 88785,
+        "Shared Hit Blocks": 8885,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 1727,
+        "Temp Written Blocks": 1733
+      },
+      {
+        "Node Type": "Subquery Scan",
+        "Plan Rows": 149,
+        "Actual Rows": 175,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88785,
+        "Shared Hit Blocks": 8885,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 1727,
+        "Temp Written Blocks": 1733
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 149,
+        "Actual Rows": 175,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88785,
+        "Shared Hit Blocks": 8535,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 1727,
+        "Temp Written Blocks": 1733
+      },
+      {
+        "Node Type": "Gather Merge",
+        "Plan Rows": 336596,
+        "Actual Rows": 336697,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88785,
+        "Shared Hit Blocks": 8535,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 1727,
+        "Temp Written Blocks": 1733
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 140248,
+        "Actual Rows": 112232,
+        "Actual Loops": 3,
+        "Sort Method": "external merge",
+        "Sort Space Type": "Disk",
+        "Sort Space Used": 4808,
+        "Shared Read Blocks": 88785,
+        "Shared Hit Blocks": 8535,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 1727,
+        "Temp Written Blocks": 1733
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "service_requests",
+        "Plan Rows": 140248,
+        "Actual Rows": 112232,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 88785,
+        "Shared Hit Blocks": 8461,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "categories",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 175,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 350,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  },
+  "october/problems": {
+    "server_ms": {
+      "min": 96.309,
+      "median": 96.468,
+      "max": 98.712
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Limit",
+        "Plan Rows": 149,
+        "Actual Rows": 175,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88593,
+        "Shared Hit Blocks": 9017,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 149,
+        "Actual Rows": 175,
+        "Actual Loops": 1,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 36,
+        "Shared Read Blocks": 88593,
+        "Shared Hit Blocks": 9017,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Subquery Scan",
+        "Plan Rows": 149,
+        "Actual Rows": 175,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88593,
+        "Shared Hit Blocks": 9017,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 149,
+        "Actual Rows": 175,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88593,
+        "Shared Hit Blocks": 8667,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Gather Merge",
+        "Plan Rows": 298,
+        "Actual Rows": 494,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88593,
+        "Shared Hit Blocks": 8667,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 149,
+        "Actual Rows": 165,
+        "Actual Loops": 3,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 31,
+        "Shared Read Blocks": 88593,
+        "Shared Hit Blocks": 8667,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 149,
+        "Actual Rows": 165,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 88593,
+        "Shared Hit Blocks": 8653,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "HashAgg Batches": 1,
+        "Disk Usage": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "service_requests",
+        "Plan Rows": 140248,
+        "Actual Rows": 112232,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 88593,
+        "Shared Hit Blocks": 8653,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "categories",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 175,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 350,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  },
+  "october/agencies": {
+    "server_ms": {
+      "min": 106.99,
+      "median": 107.503,
+      "max": 111.656
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Limit",
+        "Plan Rows": 15,
+        "Actual Rows": 15,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88209,
+        "Shared Hit Blocks": 9082,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 15,
+        "Actual Rows": 15,
+        "Actual Loops": 1,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 26,
+        "Shared Read Blocks": 88209,
+        "Shared Hit Blocks": 9082,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Subquery Scan",
+        "Plan Rows": 15,
+        "Actual Rows": 15,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88209,
+        "Shared Hit Blocks": 9082,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 15,
+        "Actual Rows": 15,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88209,
+        "Shared Hit Blocks": 9067,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Gather Merge",
+        "Plan Rows": 30,
+        "Actual Rows": 45,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 88209,
+        "Shared Hit Blocks": 9067,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 15,
+        "Actual Rows": 15,
+        "Actual Loops": 3,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 26,
+        "Shared Read Blocks": 88209,
+        "Shared Hit Blocks": 9067,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 15,
+        "Actual Rows": 15,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 88209,
+        "Shared Hit Blocks": 9037,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "HashAgg Batches": 1,
+        "Disk Usage": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "service_requests",
+        "Plan Rows": 140248,
+        "Actual Rows": 112232,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 88209,
+        "Shared Hit Blocks": 9037,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "agencies",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 15,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 15,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  },
+  "october/areas": {
+    "server_ms": {
+      "min": 97.771,
+      "median": 98.219,
+      "max": 98.327
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Limit",
+        "Plan Rows": 6,
+        "Actual Rows": 6,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 87729,
+        "Shared Hit Blocks": 9533,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 6,
+        "Actual Rows": 6,
+        "Actual Loops": 1,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 25,
+        "Shared Read Blocks": 87729,
+        "Shared Hit Blocks": 9533,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Subquery Scan",
+        "Plan Rows": 6,
+        "Actual Rows": 6,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 87729,
+        "Shared Hit Blocks": 9533,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 6,
+        "Actual Rows": 6,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 87729,
+        "Shared Hit Blocks": 9533,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Gather Merge",
+        "Plan Rows": 12,
+        "Actual Rows": 18,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 87729,
+        "Shared Hit Blocks": 9533,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 6,
+        "Actual Rows": 6,
+        "Actual Loops": 3,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 25,
+        "Shared Read Blocks": 87729,
+        "Shared Hit Blocks": 9533,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 6,
+        "Actual Rows": 6,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 87729,
+        "Shared Hit Blocks": 9517,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "HashAgg Batches": 1,
+        "Disk Usage": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "service_requests",
+        "Plan Rows": 140248,
+        "Actual Rows": 112232,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 87729,
+        "Shared Hit Blocks": 9517,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  },
+  "october/trends": {
+    "server_ms": {
+      "min": 49.669,
+      "median": 49.941,
+      "max": 49.978
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Limit",
+        "Plan Rows": 4097,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 2310,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 298314,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 25,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 2310,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Subquery Scan",
+        "Plan Rows": 298314,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 2310,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 298314,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 2310,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "HashAgg Batches": 1,
+        "Disk Usage": 0
+      },
+      {
+        "Node Type": "Index Only Scan",
+        "Relation Name": "service_requests",
+        "Index Name": "ix_requests_created_page",
+        "Plan Rows": 336596,
+        "Actual Rows": 336697,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 2310,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  },
+  "october/cross-tabulation": {
+    "server_ms": {
+      "min": 96.77,
+      "median": 100.589,
+      "max": 114.547
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Limit",
+        "Plan Rows": 2235,
+        "Actual Rows": 179,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 87345,
+        "Shared Hit Blocks": 10289,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 2235,
+        "Actual Rows": 179,
+        "Actual Loops": 1,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 37,
+        "Shared Read Blocks": 87345,
+        "Shared Hit Blocks": 10289,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Subquery Scan",
+        "Plan Rows": 2235,
+        "Actual Rows": 179,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 87345,
+        "Shared Hit Blocks": 10289,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 2235,
+        "Actual Rows": 179,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 87345,
+        "Shared Hit Blocks": 9931,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Gather Merge",
+        "Plan Rows": 4470,
+        "Actual Rows": 504,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 87345,
+        "Shared Hit Blocks": 9931,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 2235,
+        "Actual Rows": 168,
+        "Actual Loops": 3,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 32,
+        "Shared Read Blocks": 87345,
+        "Shared Hit Blocks": 9931,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 2235,
+        "Actual Rows": 168,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 87345,
+        "Shared Hit Blocks": 9901,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "HashAgg Batches": 1,
+        "Disk Usage": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "service_requests",
+        "Plan Rows": 140248,
+        "Actual Rows": 112232,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 87345,
+        "Shared Hit Blocks": 9901,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "categories",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 179,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 358,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  },
+  "full-city/regions": {
+    "failure": "query_timeout",
+    "completed": 1
+  },
+  "full-city/stats": {
+    "server_ms": {
+      "min": 2297.963,
+      "median": 2352.968,
+      "max": 2634.352
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 86961,
+        "Shared Hit Blocks": 10285,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 6662,
+        "Temp Written Blocks": 8743
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "service_requests",
+        "Plan Rows": 3018895,
+        "Actual Rows": 3018653,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 86961,
+        "Shared Hit Blocks": 10285,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  },
+  "full-city/closure": {
+    "server_ms": {
+      "min": 3044.018,
+      "median": 3379.697,
+      "max": 3557.657
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Limit",
+        "Plan Rows": 149,
+        "Actual Rows": 193,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 86897,
+        "Shared Hit Blocks": 10735,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 32100,
+        "Temp Written Blocks": 32544
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 149,
+        "Actual Rows": 193,
+        "Actual Loops": 1,
+        "Sort Method": "quicksort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 51,
+        "Shared Read Blocks": 86897,
+        "Shared Hit Blocks": 10735,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 32100,
+        "Temp Written Blocks": 32544
+      },
+      {
+        "Node Type": "Subquery Scan",
+        "Plan Rows": 149,
+        "Actual Rows": 193,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 86897,
+        "Shared Hit Blocks": 10735,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 32100,
+        "Temp Written Blocks": 32544
+      },
+      {
+        "Node Type": "Aggregate",
+        "Plan Rows": 149,
+        "Actual Rows": 193,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 86897,
+        "Shared Hit Blocks": 10349,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 32100,
+        "Temp Written Blocks": 32544
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 3018895,
+        "Actual Rows": 3018653,
+        "Actual Loops": 1,
+        "Sort Method": "external merge",
+        "Sort Space Type": "Disk",
+        "Sort Space Used": 123768,
+        "Shared Read Blocks": 86897,
+        "Shared Hit Blocks": 10349,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 30935,
+        "Temp Written Blocks": 30994
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "service_requests",
+        "Plan Rows": 3018895,
+        "Actual Rows": 3018653,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 86897,
+        "Shared Hit Blocks": 10349,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "categories",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 193,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 386,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  },
+  "combined-search": {
+    "server_ms": {
+      "min": 118.772,
+      "median": 119.501,
+      "max": 123.943
+    },
+    "median_nodes": [
+      {
+        "Node Type": "Limit",
+        "Plan Rows": 6,
+        "Actual Rows": 11,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 86609,
+        "Shared Hit Blocks": 11576,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "categories",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 2,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Gather Merge",
+        "Plan Rows": 6,
+        "Actual Rows": 11,
+        "Actual Loops": 1,
+        "Shared Read Blocks": 86609,
+        "Shared Hit Blocks": 11576,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Sort",
+        "Plan Rows": 3,
+        "Actual Rows": 10,
+        "Actual Loops": 3,
+        "Sort Method": "top-N heapsort",
+        "Sort Space Type": "Memory",
+        "Sort Space Used": 30,
+        "Shared Read Blocks": 86609,
+        "Shared Hit Blocks": 11574,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Hash Join",
+        "Plan Rows": 3,
+        "Actual Rows": 262,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 86609,
+        "Shared Hit Blocks": 11486,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Nested Loop",
+        "Plan Rows": 3,
+        "Actual Rows": 262,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 86609,
+        "Shared Hit Blocks": 11423,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "service_requests",
+        "Plan Rows": 3,
+        "Actual Rows": 262,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 86609,
+        "Shared Hit Blocks": 10637,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "categories",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 786,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 786,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Hash",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 3,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      {
+        "Node Type": "Seq Scan",
+        "Relation Name": "agencies",
+        "Plan Rows": 1,
+        "Actual Rows": 1,
+        "Actual Loops": 3,
+        "Shared Read Blocks": 0,
+        "Shared Hit Blocks": 3,
+        "Local Read Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    ]
+  }
+}

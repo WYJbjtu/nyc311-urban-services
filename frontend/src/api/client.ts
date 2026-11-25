@@ -11,11 +11,21 @@ export async function getJson<T>(
 ): Promise<T> {
   const query = params?.toString();
   const response = await fetch(query ? `${path}?${query}` : path, {
-    headers: { Accept: 'application/json' }, signal, cache: 'no-store',
+    headers: { Accept: 'application/json' },
+    signal,
+    cache: 'no-store',
   });
   if (response.status === 503) {
     const body: unknown = await response.json().catch(() => null);
     if (isObject(body)) {
+      if (body.detail === 'query_timeout')
+        throw new Unavailable('This query reached the five-second limit. Try a shorter date range.');
+      if (body.detail === 'spatial_edition_unavailable')
+        throw new Unavailable('Neighborhood assignments are not current. Local review must be refreshed.');
+      if (body.detail === 'evidence_unavailable')
+        throw new Unavailable('Verified evidence is unavailable.');
+      if (body.detail === 'group_budget_exceeded')
+        throw new Unavailable('Too many result groups. Narrow the filters.');
       if (body.schema_state === 'unavailable' || body.detail === 'schema_unavailable') {
         throw new Unavailable('The snapshot schema is unavailable.');
       }
@@ -25,6 +35,8 @@ export async function getJson<T>(
     }
     throw new Unavailable('The service is unavailable.');
   }
+  if (response.status === 404 && path.startsWith('/api/v1/neighborhood/'))
+    throw new Unavailable('This neighborhood result is not available on this origin or for this cohort.');
   if (!response.ok) throw new Error(`Request failed (${response.status}).`);
   return decode(await response.json());
 }

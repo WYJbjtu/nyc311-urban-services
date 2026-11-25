@@ -231,6 +231,62 @@ async def test_query_contract_equivalence(api: httpx.AsyncClient, scratch_db: st
         assert conn.exec_driver_sql(q5.sql, after).mappings().all() == result[1:]
 
 
+async def test_atlas_partition_and_disclosure(api: httpx.AsyncClient, scratch_db: str) -> None:
+    migrate(scratch_db)
+    seed(scratch_db)
+    with project_connection(scratch_db) as conn, conn.begin():
+        conn.exec_driver_sql("""UPDATE service_requests SET administrative_area = CASE
+            WHEN external_request_id='002' THEN 'QUEENS' ELSE 'BRONX' END,
+            community_board=CASE WHEN external_request_id='001' THEN 'Unspecified' ELSE '01 BRONX'
+            END, category_detail=CASE WHEN external_request_id='003' THEN 'Loud Talking'
+            WHEN external_request_id='004' THEN 'not a reviewed descriptor' END""")
+    p = {**WINDOW, "borough": "BRONX", "district": 201}
+    assert (await api.get("dataset")).json()["coverage"]["status"] == "unverified"
+    assert (await api.get("atlas/summary", params={**p, "borough": "QUEENS"})).status_code == 422
+    summary = (await api.get("atlas/summary", params=p)).json()
+    assert summary == dict(
+        count=5,
+        closed=3,
+        missing_close=1,
+        negative=1,
+        other_status=2,
+        eligible=1,
+        over_year=1,
+        hours=9600,
+        closed_percent=60,
+    )
+    rs = (await api.get("atlas/regions", params={**WINDOW, "borough": "BRONX"})).json()
+    assert rs["total"]["count"] == 6
+    assert {r["district"]: r["count"] for r in rs["items"]} == {None: 1, 201: 5}
+    for view in ("problems", "agencies", "areas", "trends", "cross-tabulation"):
+        rows = (await api.get("atlas/groups/" + view, params=p)).json()["items"]
+        assert sum(r["count"] for r in rows) == 5
+    for view, expected_day in [("daily", "2025-01-01"), ("weekly", "2024-12-30")]:
+        response = await api.get(
+            "atlas/groups/" + view, params={**p, "category_label": "Test Label"}
+        )
+        assert response.status_code == 200
+        assert response.json()["items"] == [
+            dict(label=expected_day, secondary=None, count=4, district=None)
+        ]
+    matrix = (await api.get("atlas/groups/borough-cross", params=WINDOW)).json()["items"]
+    assert {(r["label"], r["secondary"]): r["count"] for r in matrix} == {
+        ("BRONX", "Test Label"): 5,
+        ("BRONX", None): 1,
+        ("QUEENS", "Test Label"): 1,
+    }
+    facet = (await api.get("atlas/facets", params={**p, "status": "Open"})).json()["items"]
+    assert len(facet) == 1 and facet[0]["count"] == 1 and facet[0]["label"] is None
+    zero = (await api.get("atlas/summary", params={**p, "category_label": "absent"})).json()
+    assert zero["count"] == 0 and zero["hours"] is None and zero["closed_percent"] is None
+    rows = (await api.get("requests", params=p)).json()["items"]
+    assert {r["district"] for r in rows} == {201}
+    by = {r["external_request_id"]: r for r in rows}
+    assert by["003"]["problem_detail"] == "Loud Talking" and not by["003"]["detail_withheld"]
+    assert by["004"]["problem_detail"] is None and by["004"]["detail_withheld"]
+    assert by["005"]["problem_detail"] is None and not by["005"]["detail_withheld"]
+
+
 async def test_report_budget_and_dictionary_continuation(
     api: httpx.AsyncClient, scratch_db: str
 ) -> None:

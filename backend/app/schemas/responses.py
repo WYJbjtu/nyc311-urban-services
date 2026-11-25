@@ -14,7 +14,15 @@ class Ready(BaseModel):
     dataset: Literal["loaded", "empty", "unknown"]
 
 
+class VerifiedCoverage(BaseModel):
+    status: Literal["verified", "unverified"]
+    version: str | None = None
+    complete_months: list[str] = []
+    partial_months: list[str] = []
+
+
 class Dataset(BaseModel):
+    coverage: VerifiedCoverage = VerifiedCoverage(status="unverified")
     source_key: str
     dataset_url: str
     accepted_count: int
@@ -28,6 +36,9 @@ class Dataset(BaseModel):
 
 
 class RequestSummary(BaseModel):
+    detail_withheld: bool = False
+    problem_detail: str | None = None
+    district: int | None = None
     request_id: RequestID
     external_request_id: str
     agency_code: str | None

@@ -16,7 +16,7 @@ Local development only. Base path `/api/v1`. All operations are `GET` and return
 
 - `GET /api/v1/dataset`: exact accepted fact count (including facts with no creation time), feed identity/URL, min/max non-null creation time, max original observation instant and max database ingestion instant among accepted facts. The last two can come from different rows; they do **not** mean the feed is complete through that date or that ETL succeeded recently. Exact global metadata may time out on a large install: handle 503, do not continuously poll it. Use `/ready` for polling.
 
-Actual response from the verified local application database:
+Historical empty-install example (fields shown below predate the additive `coverage` object); **not the current local population**:
 
 ```json
 {
@@ -41,6 +41,7 @@ Actual response from the verified local application database:
 |---|---|
 | `start`, `end` | Both required. Source creation time in `[start,end)`. `YYYY-MM-DD` means midnight; optionally `T` or space + `HH:MM[:SS[.ffffff]]`. No offset, epoch or `Z`. Require strictly increasing, at most **366 days**. Missing creations aren't in the cohort. Same rules for analytics. |
 | `agency_code`, `category_label`, `status`, `borough`, `channel` | Optional exact equality filters, combined with AND; omit for all (including missing), no magic `Unknown`/`null` filter. `borough` matches `administrative_area`, `channel` matches `submission_channel`. Nonblank without NUL, max 512 characters. Use `URLSearchParams` for proper encoding. |
+| `district` | Optional **regular community district code**, e.g. `201` requires `borough=BRONX`. Matched to exact reported board **and** borough; invalid/cross-borough codes → 422. Not inferred from coordinates. |
 | `limit` | Optional, default 50, range **1–100**. |
 | `cursor` | Optional opaque string only from the previous response. Use with the **same normalized window, filters and limit**; no separate `last_time` or `last_id`. |
 
@@ -51,6 +52,7 @@ Result: `{ "items": RequestSummary[], "next_cursor": string|null }`. Sort by `(c
 - `request_id`, `external_request_id`: string, non-null.
 - `agency_code`, `agency_display_name`, `category_label`, `status`, `administrative_area`, `submission_channel`: string or null. Display name is reviewed at code level, not inferred from a request.
 - `created_at`, `closed_at`: wall-time string or null (creation non-null on search hits). Missing close is not zero duration.
+- `district: int|null`, `problem_detail: string|null`, `detail_withheld: bool`. Only reviewed categorical descriptors are returned; distinguish withheld text from a missing value. No raw board text in request results.
 
 `GET /api/v1/requests/{request_id}`: positive ID up to `9223372036854775807`. Returns the same summary fields plus `reported_agency_name: string|null` and `resolution_action_updated_at: wall-time|null`; not limited to rows in a search window. Missing fact → 404. No street/ZIP, descriptive narrative, raw staging/provenance payload, coordinate or exact distance.
 
@@ -69,10 +71,44 @@ Every report requires `start` and `end` as above. Result: `{ "items": […], "tr
 
 Closure is among currently `Closed` requests with both times and nonnegative wall-time difference, not all requests or elapsed-time SLA. Includes true zero-hour closures. `eligible_requests + closed_missing_date + closed_negative_duration + other_or_missing_status = all_requests`; `closed_over_365_days` is flagged **within eligible**, not subtracted. With no eligible requests median is null. If the whole creation cohort is empty there are **no groups**.
 
+## Verified edition and atlas reads
+
+`dataset.coverage` has `status` (`verified`/`unverified`), `version`, `complete_months` and `partial_months` (first-of-month strings). The verified application edition matches a pinned ingestion receipt, fact count and freshness bounds, accepted part receipts and exact monthly populations in one read transaction. This is not a per-HTTP row-by-row rehash, nor proof of upstream snapshot isolation. Missing/incompatible evidence yields unverified coverage, not a new default month.
+
+Under `/api/v1/atlas`, all cohort routes require the same half-open creation window. Optional `borough,district,category_label` constrain **all** aggregates before grouping. No silent truncation: a group result exceeding 4,096 fails with 503 `group_budget_exceeded` rather than returning an incomplete partition. Empty groups are `[]`; a zero total has null median and closed percentage.
+
+| Route | Result and semantics |
+|---|---|
+| `facets` | `{items:[{label,secondary,count,district}]}`. Omits the category predicate by design; accepts `borough,district,agency_code,status,channel`. Rank by count; total includes null label, which isn't an option. Search within the returned complete option set. |
+| `summary` | `count,closed,eligible,missing_close,negative,other_status,over_year,hours,closed_percent`. Percent = 100 × currently Closed / all; hours = median among eligible. No averaging subgroup medians. |
+| `groups/{view}` | `problems`, `agencies`, `areas`, `trends`, `daily`, `weekly`, `cross-tabulation`, `borough-cross`. `label,secondary,count,district`; agency/problem pairs for cross-tabulation or reported borough/problem for borough-cross. Temporal labels are the first source-calendar day of the bucket (Monday for weekly, month start for trends), ascending. Bounds and filters apply **before** aggregation. A weekly label can precede `start`; that row counts only the included days. The API does not fill missing buckets. Agency secondary is curated name or a consistent reported name within the group. Areas change from reported boroughs to boards when borough is selected. Null/other groups retained. |
+| `closure` | `{items:[{label,...stats}]}` by exact category, descending eligible median, nulls last. |
+| `regions` | `{total:stats,items:[{label,district,...stats}]}` via grouping sets; totals include unmapped areas. District code only for a reviewed match. |
+| `profile` | `{problems,agencies,trends}`, three complete grouped arrays in one read transaction for the regional panel. |
+| `options` | No parameters. `{statuses,channels,agencies}`: non-null exact filter values; no frequency inference from the current search page. |
+
+`GET /api/v1/lab` has **no parameters** and needs no database. It projects hash-pinned public receipts into typed summaries: named SQL definitions, measured cohort/layout/configuration, bytes, read timings and allowlisted plan-node fields. No query execution, paths, URLs to local files, raw records or raw plans. A missing or altered receipt → 503 `evidence_unavailable`.
+
+Example: `GET /api/v1/atlas/groups/areas?start=2025-10-01&end=2025-11-01&borough=BRONX`. Use `GET /api/v1/requests?start=2025-10-01&end=2025-11-01&borough=BRONX&district=201&limit=25` for the matching regular district. Do not infer this cohort from map bounds.
+
+## Separate local-review neighborhood API
+
+`GET /api/v1/spatial-mode`, no parameters: `{local_review: boolean}`. False on normal dev/shared origins. The routes below are **unregistered (404)** there, not activated by headers, forwarded IP, query parameters, cookies or client route. See [review launch](deployment.md#isolated-neighborhood-review) and [release policy](spatial-disclosure-policy.md).
+
+Under `/api/v1/neighborhood`, every GET requires `start,end,borough,district`. One complete verified source calendar month only (e.g. `start=2025-10-01&end=2025-11-01&borough=BROOKLYN&district=302`); no other filters. Exact parent cohort as for `/atlas`, then unique internal spatial membership. Responses on the review origin are `no-store`. These public-polygon coordinates are cartographic, **never complaint coordinates**.
+
+| Path | Result |
+|---|---|
+| `/areas` | Available, publishable NTA catalog **and** counts: `items:[{code,name,count,anchor:[lon,lat],geometry}]`; `coverage:{district_total,published,not_located:int|null}`. `published` is the sum of displayed counts. `not_located` combines missing/ambiguous/outside when disclosable; null means withheld. Does not reveal withheld area IDs or counts. ≤262 items from the pinned register (only regular neighborhood type eligible). |
+| `/areas/{code}` | Selected summary; recomputes the same eligibility check before reading card statistics. `{code,name,count,leading_problem,closed_percent_band,median_hours}`. `closed_percent_band` is the rounded percentage, nearest five points. Secondary values may be null (withheld, missing or inapplicable, not zero). A well-formed absent/withheld ID gets the **same 404**. No `request_id`, status counts, category counts or timestamps. |
+| `/tract-context` | `{items:[geometry]}`: bounded, generalized public tract outlines intersecting the geographic district, **context only**, ≤256 or fail the budget. No tract aggregate or tract record route. |
+
+Strict input: invalid/mismatched district, non-month interval, unsupported/duplicate parameters → 422. Missing supporting schema → 503; invalidated/incompatible edition → 503 `spatial_edition_unavailable`. Reads use the verified read-only snapshot and five-second statement budget; a disconnected reader is canceled. Standard `/requests`, `/analytics`, `/atlas`, export inputs and facets **do not accept** `area`, coordinates or polygons. Quick Analysis uses the exact same detail read instead of trying to filter a district report client-side.
+
 ## Spatial policy and errors
 
 Dataset metadata explicitly reports radius search unavailable. No public radius route, individual proximity results, point serialization or coordinate filter. q5 is retained as a bounded **internal** adapter for synthetic correctness tests; neither CRS approval nor public disclosure permission is inferred from a non-null DB point.
 
 - Empty search is `200 {"items":[],"next_cursor":null}`. Empty closure report: `200 {"items":[],"truncated":false,"duration_basis":"source_wall_clock_hours"}`. No sample rows are substituted.
 - `404 {"detail":"Request not found"}` for a valid but missing fact; `422` for invalid input, unknown/repeated v1 query parameters or unusable cursor. For validation, `detail` may be FastAPI's field-error list or a human-readable string. Do not retry the same invalid cursor.
-- Other data endpoints return `503 {"detail":"database_unavailable"}` (includes timeout/busy) or `503 {"detail":"schema_unavailable"}`. `/ready` has its own structured 503 above. No SQL, DSN, exception message or raw result is returned on a database failure.
+- Other data endpoints return `503 {"detail":"query_timeout"}` for SQLSTATE 57014, `503 {"detail":"database_unavailable"}` for unavailability/pool exhaustion or `503 {"detail":"schema_unavailable"}`. `/ready` has its own structured 503 above. No SQL, DSN, exception message or raw result is returned on a database failure.

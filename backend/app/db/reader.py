@@ -18,6 +18,10 @@ class DatabaseUnavailable(Exception):
     """No verified connection, pool exhausted or read timed out."""
 
 
+class QueryTimeout(DatabaseUnavailable):
+    """PostgreSQL canceled a read inside the fixed budget."""
+
+
 class SchemaUnavailable(Exception):
     """Database reached, but not the reviewed single-feed snapshot schema."""
 
@@ -78,6 +82,9 @@ class Reader:
             raise DatabaseUnavailable
         try:
             with self.engine.begin() as conn:
+                # Parameter selectivity varies by months and reported region. Re-plan
+                # prepared reads with their actual values (no forced access method).
+                conn.exec_driver_sql("SET LOCAL plan_cache_mode='force_custom_plan'")
                 # Fail closed on missing revision, relations, or additional feeds: the
                 # six shared contracts deliberately query a single NYC snapshot.
                 schema_ok = conn.exec_driver_sql(
@@ -92,6 +99,8 @@ class Reader:
                     raise SchemaUnavailable
                 yield conn
         except sa.exc.DBAPIError as exc:
+            if getattr(exc.orig, "sqlstate", None) == "57014":
+                raise QueryTimeout from None
             if getattr(exc.orig, "sqlstate", None) in {"42P01", "42703", "21000"}:
                 raise SchemaUnavailable from None
             raise DatabaseUnavailable from None

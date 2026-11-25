@@ -6,6 +6,8 @@ from typing import Annotated, Self
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
+from backend.app.schemas.geography import DISTRICTS
+
 MAX_ID = 2**63 - 1
 
 
@@ -44,11 +46,32 @@ class Window(Parameters):
         return self
 
 
-class Search(Window):
-    agency_code: Label | None = None
-    category_label: Label | None = None
-    status: Label | None = None
+class RegionWindow(Window):
     borough: Label | None = None
+    district: int | None = None
+
+    @model_validator(mode="after")
+    def same_borough(self) -> Self:
+        if self.district is not None and (
+            self.district not in DISTRICTS or DISTRICTS[self.district][0] != self.borough
+        ):
+            raise ValueError("District requires its matching reported borough")
+        return self
+
+
+class FacetWindow(RegionWindow):
+    agency_code: Label | None = None
+    status: Label | None = None
+    channel: Label | None = None
+
+
+class Cohort(RegionWindow):
+    category_label: Label | None = None
+
+
+class Search(Cohort):
+    agency_code: Label | None = None
+    status: Label | None = None
     channel: Label | None = None
     limit: PageSize = 50
     cursor: Annotated[str, Field(min_length=1, max_length=512)] | None = None

@@ -5,17 +5,20 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 
 from backend.app.db.reader import DatabaseUnavailable, Reader, SchemaUnavailable
+from backend.app.schemas import atlas as wire
 from backend.app.schemas import responses as out
 from backend.app.schemas.query import (
     MAX_ID,
     BoroughWindow,
     CategoryWindow,
+    Cohort,
+    FacetWindow,
     Lookup,
     Parameters,
     Search,
     Window,
 )
-from backend.app.services import cursors, queries
+from backend.app.services import atlas, cohorts, cursors, evidence, queries
 
 
 def unique_parameters(request: Request) -> None:
@@ -55,7 +58,14 @@ def readiness(response: Response, db: DB, _: NoQuery) -> out.Ready:
 @router.get("/dataset", response_model=out.Dataset)
 def dataset(db: DB, _: NoQuery) -> Any:
     with db.snapshot() as conn:
-        return conn.exec_driver_sql(queries.DATASET_SQL).mappings().one()
+        meta = dict(conn.exec_driver_sql(queries.DATASET_SQL).mappings().one())
+        try:
+            r = evidence.receipt("scale-ingestion-v1")
+        except HTTPException:
+            meta["coverage"] = {"status": "unverified"}
+        else:
+            meta["coverage"] = atlas.verified_coverage(conn, meta, r)
+        return meta
 
 
 @router.get("/requests", response_model=out.SearchPage)
@@ -74,7 +84,7 @@ def detail(request_id: Annotated[int, Path(ge=1, le=MAX_ID)], db: DB, _: NoQuery
         row = conn.exec_driver_sql(queries.DETAIL_SQL, {"id": request_id}).mappings().one_or_none()
     if row is None:
         raise HTTPException(404, "Request not found")
-    return row
+    return queries.public_record(row)
 
 
 @router.get("/agencies", response_model=out.LookupPage[out.Agency])
@@ -104,10 +114,77 @@ def closure_duration(db: DB, query: Annotated[Window, Query()]) -> Any:
 @router.get("/analytics/boroughs", response_model=out.Report[out.Borough])
 def boroughs(db: DB, query: Annotated[BoroughWindow, Query()]) -> Any:
     with db.snapshot() as conn:
-        return queries.analytics(conn, "q4_borough_counts", query)
+        rows = cohorts.areas(conn, query, 501)
+        return {"items": rows[:500], "truncated": len(rows) > 500}
 
 
 @router.get("/analytics/monthly-volume", response_model=out.Report[out.Month])
 def monthly_volume(db: DB, query: Annotated[CategoryWindow, Query()]) -> Any:
     with db.snapshot() as conn:
         return queries.monthly(conn, query)
+
+
+@router.get("/atlas/facets", response_model=wire.Groups)
+def facets(db: DB, query: Annotated[FacetWindow, Query()]) -> Any:
+    with db.snapshot() as c:
+        return {"items": atlas.groups(c, query, "problems")}
+
+
+@router.get("/atlas/summary", response_model=wire.Stats)
+def summary(db: DB, query: Annotated[Cohort, Query()]) -> Any:
+    with db.snapshot() as c:
+        return atlas.stats(c, query)
+
+
+@router.get("/atlas/groups/{view}", response_model=wire.Groups)
+def groups(view: atlas.View, db: DB, query: Annotated[Cohort, Query()]) -> Any:
+    with db.snapshot() as c:
+        return {"items": atlas.groups(c, query, view)}
+
+
+@router.get("/atlas/closure", response_model=wire.Durations)
+def closure(db: DB, query: Annotated[Cohort, Query()]) -> Any:
+    with db.snapshot() as c:
+        return {"items": atlas.closure(c, query)}
+
+
+@router.get("/atlas/regions", response_model=wire.Regions)
+def regions(db: DB, query: Annotated[Cohort, Query()]) -> Any:
+    with db.snapshot() as c:
+        return atlas.regions(c, query)
+
+
+@router.get("/atlas/profile", response_model=wire.Profile)
+def profile(db: DB, query: Annotated[Cohort, Query()]) -> Any:
+    with db.snapshot() as c:
+        return {v: atlas.groups(c, query, v) for v in ("problems", "agencies", "trends")}
+
+
+@router.get("/atlas/options", response_model=wire.Options)
+def options(db: DB, _: NoQuery) -> Any:
+    with db.snapshot() as c:
+        return {
+            key: [
+                r["label"]
+                for r in atlas.bounded(
+                    c,
+                    f"SELECT DISTINCT {col} AS label FROM {tbl} WHERE {col} IS NOT NULL ORDER BY 1",
+                    {},
+                )
+            ]
+            for key, col, tbl in [
+                ("statuses", "status", "service_requests"),
+                ("channels", "submission_channel", "service_requests"),
+                ("agencies", "agency_code", "agencies"),
+            ]
+        }
+
+
+@router.get("/spatial-mode")
+def spatial_mode(request: Request, _: NoQuery) -> dict[str, bool]:
+    return {"local_review": getattr(request.app.state, "neighborhood_review", False)}
+
+
+@router.get("/lab", response_model=evidence.Lab)
+def lab(_: NoQuery) -> evidence.Lab:
+    return evidence.lab()
