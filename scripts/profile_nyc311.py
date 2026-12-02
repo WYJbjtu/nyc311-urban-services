@@ -78,6 +78,9 @@ def dependency(rows: list[Row], left: str, right: str) -> Row:
 
 
 def number(value: Any) -> float | None:
+    # float() coerces JSON booleans to 0.0/1.0, which are plausible coordinate values.
+    if isinstance(value, bool):
+        return None
     try:
         v = float(value)
         return v if math.isfinite(v) else None
@@ -226,9 +229,17 @@ def summarize(rows: list[Row], fields: Iterable[str]) -> Row:
 def profile() -> Row:
     retrieved = datetime.now(UTC).isoformat(timespec="seconds")
     metadata = fetch(META)
-    if metadata["id"] != DATASET:
-        raise ValueError("Unexpected dataset ID")
-    fields = [c["fieldName"] for c in metadata["columns"]]
+    if not isinstance(metadata, dict) or metadata.get("id") != DATASET:
+        raise ValueError("Unexpected dataset metadata or ID")
+    columns = metadata.get("columns")
+    if not isinstance(columns, list) or not columns:
+        raise ValueError("Missing column inventory in dataset metadata")
+    fields: list[str] = []
+    for column in columns:
+        field = column.get("fieldName") if isinstance(column, dict) else None
+        if not isinstance(field, str) or not field.strip():
+            raise ValueError("Invalid column name in dataset metadata")
+        fields.append(field)
     computed = [k for k in fields if k.startswith(":@computed_region_")]
     rows, windows = [], []
     for start in STARTS:
