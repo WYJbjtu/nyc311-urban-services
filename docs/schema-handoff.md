@@ -1,6 +1,6 @@
 # Member 1 Phase B handoff — revision `0001_nyc311_snapshot`
 
-**Installed in the development database `nyc311`:** four relations in `public`, one registry row for `nyc-open-data:erm2-nwe9`, zero imported requests. [ORM](../backend/app/db/models.py) · [frozen revision](../migrations/versions/0001_nyc311_snapshot.py) · [ERD](erd.md) · [column mapping](source-field-mapping.md). PostGIS is a prerequisite owned by the project image, not by the revision. Nothing migrates on application import or startup.
+**Schema-only state at the Phase B handoff:** the development database `nyc311` had four application relations in `public`, one registry row for `nyc-open-data:erm2-nwe9`, and zero imported requests. A fresh migration produces this schema-only state; it does not describe the later installed edition. See the [current README](../README.md#reproducing-the-data-work) and [accepted ingestion results](member2-final-validation.md#completed-2025-campaign-v1) for that edition. [Member 1 evidence guide](member1-database-foundation.md) · [ORM](../backend/app/db/models.py) · [revision](../migrations/versions/0001_nyc311_snapshot.py) · [ERD](erd.md) · [column mapping](source-field-mapping.md). PostGIS is a prerequisite owned by the project image, not by the revision. Nothing migrates on application import or startup.
 
 ## Run and verify
 
@@ -26,7 +26,7 @@ Only small projections/aggregates from the [official resource](https://data.city
 
 ## Refresh contract for Member 2
 
-This is a loader contract, **not an ETL implementation**. Constraints protect identities and references; the loader owns completeness, precedence, validation and quarantine.
+This is a loader contract, **not an ETL implementation**. Constraints protect identities and references; the loader owns completeness, precedence, validation and quarantine. In particular, the portal-update paging described below is guidance for a future incremental workflow, not a claim that the accepted release implements continuous change capture. The [accepted campaign](scale-execution.md) used bounded creation-time windows; see [refresh writes](../etl/sql/03d_requests.sql) and the [ingestion validation](member2-final-validation.md) for what actually ran.
 
 1. Identify the registered feed explicitly. Fetch a known, versioned projection of **all retained source fields**, including `:updated_at` when available. Preserve a replayable manifest: source, projection/mapping version, selection boundaries, checkpoint/page keys, original observation instant(s), counts accepted/skipped/conflicting. Don't log addresses, narratives, raw rows or exact coordinates. Validate keys before matching: keep exact text (including leading zeros), reject missing/blank IDs and review padded IDs. Preserve unknown labels; do not silently harmonize case. Null and `Unspecified` aren't interchangeable.
 2. Keep the clocks separate. Parse the three source business timestamps as floating wall times (`timestamp without time zone`); no UTC conversion. Keep `source_row_updated_at` only for an unambiguously offset-bearing system timestamp. Record `source_observed_at` as the UTC instant of the **original fetch**, never the retry time. `ingested_at` is the database transaction instant of acceptance (`now()` on insert; set explicitly on accepted update). A delivery delay is not evidence of a later observation.

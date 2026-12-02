@@ -6,6 +6,12 @@ Track 1 database application project. This project provides a PostgreSQL/PostGIS
 
 The accepted local edition has **3,022,059 distinct requests**: 3,018,653 in the ten reconciled January–October 2025 months and 3,406 in partial December 2024. Default: **October 2025**, not today's month. The UI verifies the installed edition before using its completeness claims. Do not reinitialize or acquire pages to start the app.
 
+## Course reviewer guide
+
+- **Review the database foundation.** The [Member 1 contribution and evidence guide](docs/member1-database-foundation.md) links the source profile, ER diagram, field mapping, schema revision, indexes and verification tests. It separates database design from later ingestion, benchmarking and application work.
+- **Verify a clean checkout.** Follow [prerequisites](#prerequisites-and-isolation), then see [schema installation](#install-the-nyc-311-schema-explicit) and [validation](#validation). The tests and Database Lab's aggregate evidence do not require the team's historical 311 records. With [both dev servers running](#start-locally-wsl-or-powershell), open [Database Lab](http://127.0.0.1:5173/#/database-lab); it needs the API but not a loaded database.
+- **See the populated workflows in the course video.** Use the video link in the final course report for the installed historical edition. A fresh checkout cannot restore that edition; Explore, Quick Analysis and Detailed Search in the accepted-edition UI require a verified edition. See [what can be reproduced from Git](#reproducing-the-data-work); do not download the full dataset to review the code.
+
 ## Prerequisites and isolation
 
 Use Python **3.12**, uv (CI: **0.13.6**), Node **24.x** with npm, Git and Docker with Compose v2+ (`docker compose`). Check `uv python find 3.12`, `uv --version`, `node --version`, `npm --version`, `docker version`, `docker compose version`. If anything is missing, stop and arrange installation with the developer; don't change global settings. The first sync, install and image pull need registry access. Dependency graph and hashes are tracked in `uv.lock` and `frontend/package-lock.json`.
@@ -106,7 +112,7 @@ CI runs locked Python tests, Ruff lint/format, the opt-in PostgreSQL/PostGIS che
 
 | Area | Owner and boundary |
 | --- | --- |
-| `docs/`, `migrations/`, `backend/app/db/` | Member 1: maintain the reviewed [schema, constraints and query contracts](docs/schema-design.md); use Alembic for changes. |
+| Schema/profile docs, `migrations/`, `backend/app/db/models.py`, schema/profile tests | Member 1: [source profiling and mapping, relational design, migration, constraints and index verification](docs/member1-database-foundation.md). Use Alembic for schema changes and the [schema handoff](docs/schema-handoff.md) for the ETL and benchmark contracts. |
 | `etl/`, `data/sample/` | Member 2: profile a small permitted, sanitized sample; document fields, IDs, nulls, timestamps and coordinate quality. Never commit bulk data. |
 | `benchmarks/` | Member 3: define query semantics and baselines before adding indexes. |
 | `backend/app/{api,schemas,services}`, `frontend/`, `tests/` | Member 4: extend the vertical slice after agreeing on a read-only API contract. |

@@ -1,8 +1,22 @@
 """Offline aggregate checks; no NYC records, database or network required."""
 
 from datetime import datetime, timedelta
+from typing import Any
 
-from scripts.profile_nyc311 import LIMIT, REGION, STARTS, parameters, spatial, summarize, temporal
+import pytest
+
+from scripts.profile_nyc311 import (
+    DATASET,
+    LIMIT,
+    META,
+    REGION,
+    STARTS,
+    parameters,
+    profile,
+    spatial,
+    summarize,
+    temporal,
+)
 
 
 def test_bounded_non_overlapping_windows() -> None:
@@ -72,3 +86,45 @@ def test_spatial_distinguishes_missing_invalid_and_disagreeing() -> None:
         "comparable_points": 1,
         "point_disagrees_gt_1e-6_degrees": 1,
     }
+
+
+def test_spatial_rejects_boolean_coordinates() -> None:
+    stats = spatial(
+        [
+            {"longitude": True, "latitude": 40.75},
+            {"longitude": -74, "latitude": False},
+            {
+                "longitude": "-74",
+                "latitude": "40.75",
+                "location": {"type": "Point", "coordinates": [False, 40.75]},
+            },
+        ]
+    )
+    assert stats["counts"] == {
+        "invalid_complete_pair": 2,
+        "valid_pairs": 1,
+        "outside_rough_nyc_box": 0,
+        "malformed_location": 1,
+    }
+
+
+@pytest.mark.parametrize(
+    "metadata",
+    [
+        [],
+        {"id": DATASET},
+        {"id": DATASET, "columns": []},
+        {"id": DATASET, "columns": [None]},
+        {"id": DATASET, "columns": [{"fieldName": " "}]},
+    ],
+)
+def test_profile_rejects_malformed_metadata_before_sampling(
+    monkeypatch: pytest.MonkeyPatch, metadata: Any
+) -> None:
+    def fetch_metadata(url: str) -> Any:
+        assert url == META, "invalid metadata must not trigger a data request"
+        return metadata
+
+    monkeypatch.setattr("scripts.profile_nyc311.fetch", fetch_metadata)
+    with pytest.raises(ValueError, match="metadata"):
+        profile()
