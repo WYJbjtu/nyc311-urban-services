@@ -55,6 +55,7 @@ async def test_build_origin_and_api(bundle: Path) -> None:
         assert dataset.status_code == 503 and dataset.json() == {"detail": "database_unavailable"}
         for path in [
             "/api/v1/unknown",
+            "/api/v1/neighborhood/boundaries",
             "/api/v1/neighborhood/areas",
             "/api/v1/neighborhood/areas/BK0202",
             "/api/v1/neighborhood/tract-context",

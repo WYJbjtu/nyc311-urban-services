@@ -61,7 +61,7 @@ try {
     );
     const mark = page.locator('[data-area="BK0202"]');
     const title = await mark.getAttribute('title');
-    const label = await mark.innerText();
+    let label = await mark.innerText();
     assert.match(label, /^[\d,]+$/);
     assert.ok(title.endsWith(`${label} requests`));
     await page.waitForFunction(() => document.querySelectorAll('.leaflet-tile-loaded').length >= 2);
@@ -74,17 +74,152 @@ try {
     assert.equal(page.url(), route);
     assert.equal(await page.locator('.leaflet-map-pane').getAttribute('style'), transform);
     assert.ok(await page.locator('path[stroke="#285e55"]').count());
-    const search = await card.getByText('View district requests').getAttribute('href');
+    let search = await card.getByText('View district requests').getAttribute('href');
     assert.match(search, /district=302/);
     assert.doesNotMatch(search, /area=/);
     await shot('card', page.locator('.local-sheet'));
     await card.getByLabel('Close neighborhood summary').click();
     await index.selectOption('BK0202');
+    // Exercise a user zoom, then retain the exact Leaflet instance, projected outline,
+    // zoom level and pan transform through applied dates and hash history changes.
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.waitForTimeout(450);
+    await page.locator('.leaflet-container').press('ArrowRight');
+    await page.waitForTimeout(400);
+    const outline = page.locator('path[stroke="#285e55"]');
+    const pane = await page.locator('.leaflet-map-pane').elementHandle();
+    const outlinePath = await outline.getAttribute('d');
+    const pan = await pane.getAttribute('style');
+    const dates = async (from, through) => {
+      await page.getByLabel('Date range').selectOption('custom');
+      await page.getByLabel('From', { exact: true }).fill(from);
+      await page.getByLabel('Through (inclusive)').fill(through);
+      await page.getByText('Apply filters').click();
+    };
+    // Keep reviewed values in the local run, not as small-area fixtures in Git.
+    const released = async (from, through) => {
+      const end = new Date(Date.parse(through + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+      const params = { start: from, end, borough: 'BROOKLYN', district: '302' };
+      const res = await page.request.get(origin + '/api/v1/neighborhood/areas', { params });
+      assert.ok(res.ok());
+      const { items, coverage } = await res.json();
+      return { total: items.find(m => m.code === 'BK0202').count.toLocaleString('en-US'), coverage };
+    };
+    const week = await released('2025-10-10', '2025-10-16');
+    if (name === 'desktop') {
+      let total;
+      for (const [from, through] of [
+        ['2025-10-10', '2025-10-20'],
+        ['2025-09-20', '2025-10-10'],
+        ['2025-03-12', '2025-06-18'],
+        ['2025-01-01', '2025-10-31'],
+      ]) {
+        ({ total } = await released(from, through));
+        await dates(from, through);
+        await card.getByText(`${total} requests`).waitFor();
+        await index.waitFor();
+        assert.equal(await mark.innerText(), total);
+      }
+      await page.getByLabel('Date range').selectOption('custom');
+      await page.getByLabel('From', { exact: true }).fill('2025-11-01');
+      assert.ok(await page.getByText('Apply filters').isDisabled());
+      assert.ok(await card.getByText(`${total} requests`).isVisible());
+      // Simulate transport errors only here; retries read real records.
+      for (const path of ['areas', 'areas/BK0202']) {
+        await page.route(
+          `**/neighborhood/${path}?start=2025-10-11&**`,
+          (r) => r.fulfill({ status: 500, body: '{}' }),
+          { times: 1 },
+        );
+      }
+      await dates('2025-10-11', '2025-10-20');
+      await card.getByText('Could not read the snapshot.').waitFor();
+      const mapError = page.locator('.neighborhood-sheet > .message');
+      await mapError.getByText('Could not read the snapshot.').waitFor();
+      assert.equal(await marks.count(), 0);
+      assert.equal(await card.locator('.card-total').count(), 0);
+      assert.equal(await outline.getAttribute('d'), outlinePath);
+      await mapError.getByRole('button', { name: 'Retry' }).click();
+      await card.getByRole('button', { name: 'Retry' }).click();
+      await card.locator('.card-total').waitFor();
+      await index.waitFor();
+    }
+    // Hold an obsolete real map response while another window is applied.
+    let held, resume;
+    const waiting = new Promise((r) => {
+      held = r;
+    });
+    const gate = new Promise((r) => {
+      resume = r;
+    });
+    await page.route(
+      '**/neighborhood/areas?start=2025-10-09&**',
+      async (route) => {
+        const response = await route.fetch();
+        held();
+        await gate;
+        await route.fulfill({ response }).catch(() => {});
+      },
+      { times: 1 },
+    );
+    await dates('2025-10-09', '2025-10-16');
+    await waiting;
+    assert.equal(await marks.count(), 0);
+    assert.equal(await outline.getAttribute('d'), outlinePath);
+    await dates('2025-10-10', '2025-10-16');
+    await card.getByText(`${week.total} requests`).waitFor();
+    resume();
+    await index.waitFor();
+    label = await mark.innerText();
+    assert.equal(label, week.total);
+    const districtTotal = week.coverage.district_total.toLocaleString('en-US');
+    await page.locator('.area-index').getByText(`${week.coverage.published.toLocaleString('en-US')} of ${districtTotal}`, { exact: false }).waitFor();
+    await page.locator('.regional .metric').getByText(districtTotal).waitFor();
+    const slider = page.getByRole('slider', { name: 'Recent trend: inspect period' });
+    await slider.waitFor();
+    assert.equal(await slider.getAttribute('aria-valuemax'), '7');
+    // A valid single day may have no disclosable cells; it is not a zero neighborhood.
+    await dates('2025-10-15', '2025-10-15');
+    await card.getByText(/Absent and withheld/).waitFor();
+    await page
+      .locator('.area-index')
+      .getByText(/No publishable neighborhood counts/)
+      .waitFor();
+    assert.equal(await card.locator('.card-total').count(), 0);
+    await dates('2025-11-01', '2025-11-07');
+    await card.getByText(/No verified coverage/).waitFor();
+    await page
+      .locator('.area-index')
+      .getByText(/No verified coverage/)
+      .waitFor();
+    await dates('2024-12-31', '2025-01-10');
+    await card.getByText(/Partial coverage/).waitFor();
+    await page
+      .locator('.area-index')
+      .getByText(/Partial coverage/)
+      .waitFor();
+    await page.goBack();
+    await card.getByText(/No verified coverage/).waitFor();
+    await page.goBack();
+    await card.getByText(/Absent and withheld/).waitFor();
+    await page.goForward();
+    await card.getByText(/No verified coverage/).waitFor();
+    await dates('2025-10-10', '2025-10-16');
+    await card.getByText(`${week.total} requests`).waitFor();
+    assert.equal(await pane.evaluate((p) => p === document.querySelector('.leaflet-map-pane')), true);
+    assert.equal(await pane.getAttribute('style'), pan);
+    assert.equal(await outline.getAttribute('d'), outlinePath);
+    search = await card.getByText('View district requests').getAttribute('href');
+    assert.match(search, /from=2025-10-10&through=2025-10-16&borough=BROOKLYN&district=302$/);
+    await shot('custom-card', page.locator('.local-sheet'));
     await card.getByText('Open in Quick Analysis').click();
     await page.getByRole('heading', { name: 'Quick Analysis', exact: true }).waitFor();
     await page.locator('.area-analysis .card-total').waitFor();
     assert.ok((await page.locator('.area-analysis .card-total').innerText()).includes(label));
-    assert.match(page.url(), /district=302.*area=BK0202/);
+    assert.match(
+      page.url(),
+      /from=2025-10-10&through=2025-10-16&borough=BROOKLYN&district=302&area=BK0202/,
+    );
     assert.equal(await page.getByText('Export CSV', { exact: true }).count(), 0);
     await shot('analysis', page.locator('.area-analysis'));
     await page.getByText('Analyze the whole reported district instead').click();
