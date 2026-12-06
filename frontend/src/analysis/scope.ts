@@ -43,7 +43,7 @@ export function fromLink(s: Snapshot, query: string): Scope {
   return v;
 }
 export function apiParams(v: Scope, s: Snapshot): Params | null {
-  const w = s.coverage && windowFor(v, s.coverage);
+  const w = s.coverage && windowFor(v, s.localReview && v.district ? undefined : s.coverage);
   if (
     !w ||
     (v.borough && !boroughs.some((b) => b.toUpperCase() === v.borough)) ||
@@ -60,4 +60,6 @@ export function fullMonth(m: string, v: Scope, s: Snapshot) {
   return !!s.edition?.months.includes(m) && v.from <= m && v.through >= lastDay(m);
 }
 export const partial = (v: Scope, s: Snapshot) =>
-  !s.edition?.verified || !!s.edition.partial.some((m) => v.from <= lastDay(m) && v.through >= m);
+  !s.edition?.verified || !s.edition.months.includes(v.from.slice(0, 7) + '-01') ||
+  !s.edition.months.includes(v.through.slice(0, 7) + '-01') ||
+  s.edition.partial.some((m) => v.from <= lastDay(m) && v.through >= m);

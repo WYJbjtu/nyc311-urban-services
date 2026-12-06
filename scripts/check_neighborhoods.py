@@ -53,6 +53,7 @@ def verify_card(c: Connection, k: str, d: dict) -> None:
         "leading_problem",
         "closed_percent_band",
         "median_hours",
+        "availability",
     }
     problem = c.exec_driver_sql(
         "SELECT category_label,count(*) FROM oracle WHERE nta=%s "
@@ -98,7 +99,7 @@ def verify_month(c: Connection, client: httpx.Client, params: dict) -> dict:
         if k:
             assert client.get("neighborhood/areas/" + k, params=params).status_code == 404
     for area in data["items"]:
-        assert set(area) == {"code", "name", "anchor", "count", "geometry"}
+        assert set(area) == {"code", "count"}
         k = area["code"]
         d = get("areas/" + k)
         assert counts[k] == area["count"] == d["count"] and counts[k] >= 100
@@ -141,7 +142,7 @@ def check() -> None:
             cases.append(verify_month(c, client, params))
         for route, param in [
             ("neighborhood/areas", {"category_label": "Noise"}),
-            ("neighborhood/areas", {"start": "2025-01-02"}),
+            ("neighborhood/areas", {"start": params["end"]}),
             ("requests", {"area": "QN0701"}),
             ("atlas/summary", {"area": "QN0701"}),
         ]:

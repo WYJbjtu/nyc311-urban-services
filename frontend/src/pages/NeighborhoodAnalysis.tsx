@@ -1,15 +1,8 @@
 import { apiParams, href, type Scope } from '../analysis/scope';
-import { supportedMonth } from '../analysis/neighborhood';
+import { supportedFilters } from '../analysis/neighborhood';
 import type { Snapshot } from '../api/snapshot';
-import { useApi, type Params } from '../api/atlas';
-import { areaDetail } from '../api/neighborhood';
-import { AreaFacts } from '../components/NeighborhoodMap';
-import { QueryResult } from '../components/QueryResult';
+import { AreaSummary } from '../components/NeighborhoodMap';
 
-function Summary({ code, p }: { code: string; p: Params }) {
-  const q = useApi(`neighborhood/areas/${code}`, p, areaDetail);
-  return <QueryResult query={q}>{(data) => <AreaFacts data={data} />}</QueryResult>;
-}
 export function NeighborhoodAnalysis({
   v,
   params,
@@ -30,7 +23,11 @@ export function NeighborhoodAnalysis({
       known = false;
   });
   const ok =
-    known && /^[A-Z]{2}\d{4}$/.test(code) && supportedMonth(v, snapshot.edition?.months ?? []);
+    known &&
+    /^[A-Z]{2}\d{4}$/.test(code) &&
+    supportedFilters(v) &&
+    params.has('from') &&
+    params.has('through');
   return (
     <section className="sheet area-analysis">
       <div className="section-marker">Neighborhood review · {code}</div>
@@ -40,7 +37,7 @@ export function NeighborhoodAnalysis({
       {p && ok ? (
         <>
           <p>All problems · Only requests uniquely matched to this NTA.</p>
-          <Summary code={code} p={p} />
+          <AreaSummary code={code} p={p} />
         </>
       ) : (
         <p role="alert">Unsupported neighborhood scope. Select an area from Explore.</p>

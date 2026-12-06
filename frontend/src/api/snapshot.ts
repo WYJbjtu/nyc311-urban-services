@@ -2,6 +2,7 @@ import { validDay, type Coverage } from '../analysis/dates';
 import { getJson, isObject } from './client';
 
 export interface Snapshot {
+  localReview?: boolean;
   accepted: number;
   edition?: { verified: boolean; months: string[]; partial: string[]; version: string | null };
   coverage: Coverage | null;

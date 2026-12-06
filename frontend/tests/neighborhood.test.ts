@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { labelPositions, supportedMonth, tractZoom } from '../src/analysis/neighborhood';
+import { labelPositions, supportedFilters, tractZoom } from '../src/analysis/neighborhood';
+import { windowFor } from '../src/analysis/dates';
 import { href, type Scope } from '../src/analysis/scope';
 const v: Scope = {
   from: '2025-10-01',
@@ -12,17 +13,21 @@ const v: Scope = {
   channel: '',
 };
 describe('neighborhood review', () => {
-  it('admits just one verified whole district month, all categories', () => {
-    expect(supportedMonth(v, [v.from])).toBe(true);
-    for (const change of [
-      { category_label: 'Noise' },
-      { from: '2025-09-30' },
-      { through: '2025-11-01' },
-      { status: 'Closed' },
-      { district: '' },
-    ])
-      expect(supportedMonth({ ...v, ...change }, [v.from])).toBe(false);
-    expect(supportedMonth(v, [])).toBe(false);
+  it.each([
+    ['2025-10-15', '2025-10-15', '2025-10-16'],
+    ['2025-10-10', '2025-10-16', '2025-10-17'],
+    ['2025-10-10', '2025-10-20', '2025-10-21'],
+    ['2025-09-20', '2025-10-10', '2025-10-11'],
+    ['2025-03-12', '2025-06-18', '2025-06-19'],
+    ['2025-01-01', '2025-10-31', '2025-11-01'],
+  ])('uses the exact applied interval %s through %s', (from, through, end) => {
+    const scope = { ...v, from, through };
+    expect(supportedFilters(scope)).toBe(true);
+    expect(windowFor(scope)).toEqual({ start: from, end });
+  });
+  it('preserves the approved district and all-problems restrictions', () => {
+    for (const change of [{ category_label: 'Noise' }, { status: 'Closed' }, { district: '' }])
+      expect(supportedFilters({ ...v, ...change })).toBe(false);
   });
   it('keeps selected labels first and separated as screen space changes', () => {
     const pts = [

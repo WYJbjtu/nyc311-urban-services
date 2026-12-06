@@ -283,11 +283,11 @@ export function Filters({
       </div>
       {!p && (
         <p role="alert">
-          Choose valid dates within the observed range and a district in its matching borough.
+          Choose valid dates (at most 366 days){snapshot.localReview && v.district ? '' : ' within the observed range'} and a district in its matching borough.
         </p>
       )}
       {p && partial(v, snapshot) && (
-        <p className="footnote">Includes partial coverage. Counts describe observed records only.</p>
+        <p className="footnote">Not fully covered. Counts describe observed records only; an unobserved period is not zero.</p>
       )}
       {search && (
         <div className="more-filters">

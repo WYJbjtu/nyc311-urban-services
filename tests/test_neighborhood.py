@@ -11,8 +11,8 @@ from sqlalchemy.exc import IntegrityError
 from backend.app.api.neighborhood import read
 from backend.app.db import reader
 from backend.app.db.migration_target import project_connection
-from backend.app.schemas.neighborhood import AreaMonth
-from backend.app.services.neighborhood import edition, release
+from backend.app.schemas.neighborhood import AreaWindow
+from backend.app.services.neighborhood import availability, edition, partition, release
 from backend.app.services.spatial_version import BOUNDARY, DATASET, METHOD
 from scripts.build_neighborhoods import BATCH, DDL
 
@@ -33,15 +33,17 @@ def test_release_complements() -> None:
     [
         {"category_label": "Noise"},
         {"area": "free-form"},
-        {"end": "2025-12-01"},
-        {"start": "2025-10-02"},
+        {"end": "2025-09-30"},
+        {"end": "2025-10-01"},
+        {"end": "2026-12-01"},
+        {"start": "2025-09-31"},
         {"borough": "BRONX"},
         {"start": "2025-10-01T08:30"},
     ],
 )
-def test_fixed_disjoint_months(bad: dict) -> None:
+def test_review_window_rejections(bad: dict) -> None:
     with pytest.raises(ValidationError):
-        AreaMonth(**{**GOOD, **bad})
+        AreaWindow(**{**GOOD, **bad})
 
 
 @pytest.mark.anyio
@@ -99,13 +101,21 @@ def test_assignment_boundaries_and_invalidation(scratch_db: str) -> None:
                 "CREATE TRIGGER cq_spatial_dirty AFTER INSERT OR UPDATE OR DELETE OR TRUNCATE "
                 f"ON {table} FOR EACH STATEMENT EXECUTE FUNCTION cq_spatial.invalidate()"
             )
-        q = AreaMonth(**GOOD)
-        edition(c, q)
-        with pytest.raises(HTTPException, match="Complete verified month"):
-            edition(c, AreaMonth(**{**GOOD, "start": "2025-12-01", "end": "2026-01-01"}))
+        months = edition(c)
+        for start, end, state, total in [
+            ("2025-10-15", "2025-10-16", "complete", 0),  # Brooklyn, not the Bronx
+            ("2025-09-30", "2025-10-16", "partial", None),
+            ("2025-12-01", "2026-01-01", "unavailable", None),
+        ]:
+            q = AreaWindow(**{**GOOD, "start": start, "end": end})
+            assert availability(c, months, q) == state
+            assert partition(c, q)[1]["district_total"] == total
+        for start, end, total in [("2025-10-14", "2025-10-15", 0), ("2025-10-15", "2025-10-16", 4)]:
+            q = AreaWindow(borough="BRONX", district=201, start=start, end=end)
+            assert partition(c, q)[1]["district_total"] == total
         sql("UPDATE service_requests SET position=NULL WHERE request_id=1")
         with pytest.raises(HTTPException, match="spatial_edition_unavailable"):
-            edition(c, q)
+            edition(c)
 
 
 @pytest.mark.anyio

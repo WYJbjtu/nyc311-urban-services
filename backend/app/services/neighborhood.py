@@ -1,9 +1,12 @@
 """All small-area surfaces use the same fixed partition and suppression decision."""
 
+from calendar import monthrange
+from datetime import date, timedelta
+
 from fastapi import HTTPException
 from sqlalchemy import Connection
 
-from backend.app.schemas.neighborhood import AreaMonth
+from backend.app.schemas.neighborhood import AreaWindow, Availability
 from backend.app.services.spatial_version import BOUNDARY, DATASET, METHOD, SPECIAL
 
 MINIMUM = 100
@@ -13,20 +16,42 @@ RENDER = (
 )
 
 
-def edition(c: Connection, q: AreaMonth) -> None:
+def edition(c: Connection) -> list[date]:
     row = c.exec_driver_sql(
         """SELECT ready AND dataset=%s AND boundary=%s AND method=%s AND
         (SELECT count(*)=4 FROM pg_trigger WHERE tgname='cq_spatial_dirty'
          AND tgenabled IN ('O','A') AND
          tgrelid IN ('public.service_requests'::regclass,'public.categories'::regclass,
            'cq_spatial.area'::regclass,'cq_spatial.assignment'::regclass)) current,
-         %s::date=ANY(months) complete FROM cq_spatial.edition WHERE singleton""",
-        (DATASET, BOUNDARY, METHOD, q.start),
+         months FROM cq_spatial.edition WHERE singleton""",
+        (DATASET, BOUNDARY, METHOD),
     ).one_or_none()
     if not row or not row.current:
         raise HTTPException(503, "spatial_edition_unavailable")
-    if not row.complete:
-        raise HTTPException(422, "Complete verified month required")
+    return row.months
+
+
+def availability(c: Connection, months: list[date], q: AreaWindow) -> Availability:
+    start, end = q.start.date(), q.end.date()
+    covered = sum(
+        max(0, (min(end, m + timedelta(days=monthrange(m.year, m.month)[1])) - max(start, m)).days)
+        for m in months
+    )
+    if covered == (end - start).days:
+        return "complete"
+    # Outside verified months, a dated observation anywhere in the checked edition
+    # establishes partial availability, never completeness. Indexed existence probe;
+    # independent of this district's population, no individual data returned.
+    if (
+        covered
+        or c.exec_driver_sql(
+            "SELECT EXISTS(SELECT 1 FROM public.service_requests "
+            "WHERE created_at >= %s AND created_at < %s)",
+            (q.start, q.end),
+        ).scalar_one()
+    ):
+        return "partial"
+    return "unavailable"
 
 
 def release(counts: dict[str | None, int]) -> tuple[dict[str, int], dict]:
@@ -46,43 +71,48 @@ def release(counts: dict[str | None, int]) -> tuple[dict[str, int], dict]:
     )
 
 
-def partition(c: Connection, q: AreaMonth) -> tuple[dict[str, int], dict]:
-    edition(c, q)
-    counts = dict(
-        c.exec_driver_sql(
-            "SELECT nta,count(*) FROM cq_spatial.assignment "
-            "WHERE district=%s AND month=%s GROUP BY nta",
-            (q.district, q.start.date()),
-        ).all()
+# Month is an indexed candidate bound ONLY. The same exact wall-time predicate
+# defines membership for the partition and every statistic in the card.
+COHORT = """FROM cq_spatial.assignment a JOIN public.service_requests r USING(request_id)
+    WHERE a.district=%(district)s AND a.month >= %(first_month)s AND a.month < %(end)s
+    AND r.created_at >= %(start)s AND r.created_at < %(end)s"""
+COUNT_SQL = f"SELECT a.nta,count(*) {COHORT} GROUP BY a.nta"
+
+
+def binds(q: AreaWindow) -> dict:
+    return dict(
+        district=q.district, first_month=q.start.date().replace(day=1), start=q.start, end=q.end
     )
-    return release(counts)
 
 
-def areas(c: Connection, q: AreaMonth) -> dict:
-    shown, coverage = partition(c, q)
+def partition(c: Connection, q: AreaWindow) -> tuple[dict[str, int], dict]:
+    state = availability(c, edition(c), q)
+    counts = dict(c.exec_driver_sql(COUNT_SQL, binds(q)).all()) if state != "unavailable" else {}
+    shown, coverage = release(counts)
+    if not counts and state != "complete":
+        coverage = dict.fromkeys(coverage)  # Unobserved is not zero.
+    return shown, dict(coverage, availability=state)
+
+
+def boundaries(c: Connection) -> dict:
+    edition(c)
+    # Public register, independent of occupancy, disclosure, and selected dates.
     rows = c.exec_driver_sql(
         f"""SELECT code,name,{RENDER} AS geometry,
       ST_AsGeoJSON(ST_Transform(ST_PointOnSurface(a.geom),4326),6)::json->'coordinates' anchor
-      FROM cq_spatial.area a WHERE kind='nta' AND code=ANY(%s) ORDER BY name LIMIT 263""",
-        (list(shown),),
+      FROM cq_spatial.area a WHERE kind='nta' AND NOT(code=ANY(%s)) ORDER BY name""",
+        (list(SPECIAL),),
     ).mappings()
-    items = [dict(r, count=shown[r["code"]]) for r in rows]
-    if len(items) != len(shown) or len(items) > 262:
-        raise HTTPException(503, "spatial_edition_unavailable")
-    return dict(items=items, coverage=coverage)
+    return dict(items=list(rows))
 
 
-def detail(c: Connection, q: AreaMonth, code: str) -> dict:
-    shown, _ = partition(c, q)
-    if code not in shown:
-        raise HTTPException(404, "Area not available")
-    # Ranking counts/eligible denominators stay server-side. Never serialize individual rows.
-    row = dict(
-        c.exec_driver_sql(
-            """WITH cohort AS MATERIALIZED (SELECT r.category_id,r.status,
-          r.closed_at-r.created_at AS duration FROM cq_spatial.assignment a
-          JOIN service_requests r USING(request_id)
-          WHERE a.district=%(district)s AND a.month=%(month)s AND a.nta=%(code)s),
+def areas(c: Connection, q: AreaWindow) -> dict:
+    shown, coverage = partition(c, q)
+    return dict(items=[dict(code=k, count=n) for k, n in sorted(shown.items())], coverage=coverage)
+
+
+DETAIL_SQL = f"""WITH cohort AS MATERIALIZED (SELECT r.category_id,r.status,
+          r.closed_at-r.created_at AS duration {COHORT} AND a.nta=%(code)s),
         ranks AS (SELECT category_id,count(*) n,rank() OVER (ORDER BY count(*) DESC) rank
           FROM cohort GROUP BY category_id),
         s AS (SELECT count(*) n,count(*) FILTER(WHERE status='Closed') closed,
@@ -95,19 +125,30 @@ def detail(c: Connection, q: AreaMonth, code: str) -> dict:
          (SELECT CASE WHEN count(*)=1 THEN max(category_label) END FROM ranks
           LEFT JOIN categories USING(category_id)
           WHERE rank=1 AND ranks.n>=%(k)s) leading_problem
-        FROM s,cq_spatial.area a WHERE a.kind='nta' AND code=%(code)s""",
-            dict(district=q.district, month=q.start.date(), code=code, k=MINIMUM),
+        FROM s,cq_spatial.area a WHERE a.kind='nta' AND code=%(code)s"""
+
+
+def detail(c: Connection, q: AreaWindow, code: str) -> dict:
+    shown, coverage = partition(c, q)
+    if coverage["availability"] == "unavailable":
+        raise HTTPException(404, "no_verified_coverage")
+    if code not in shown:
+        raise HTTPException(404, "area_not_disclosed")
+    row = dict(
+        c.exec_driver_sql(
+            DETAIL_SQL,
+            dict(**binds(q), code=code, k=MINIMUM),
         )
         .mappings()
         .one()
     )
     if row["count"] != shown[code]:
         raise HTTPException(503, "spatial_edition_unavailable")
-    return row
+    return dict(row, availability=coverage["availability"])
 
 
-def context(c: Connection, q: AreaMonth) -> dict:
-    edition(c, q)
+def context(c: Connection, q: AreaWindow) -> dict:
+    edition(c)
     rows = (
         c.exec_driver_sql(
             f"""SELECT {RENDER} FROM cq_spatial.area a JOIN cq_spatial.area d
