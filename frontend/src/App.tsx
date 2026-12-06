@@ -1,13 +1,16 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { ArrowUpRight, ChartNoAxesColumn, Database, Map, RefreshCw, Search } from 'lucide-react';
-import { readHealth, readSnapshot } from './api/snapshot';
+import { readHealth, readSnapshot, type Snapshot } from './api/snapshot';
+import { useApi } from './api/atlas';
+import { spatialMode } from './api/neighborhood';
+import { QueryResult } from './components/QueryResult';
 import { useQuery } from './api/useQuery';
 import { ExplorePage } from './pages/Explore';
 import { Analysis } from './pages/Analysis';
 import { NeighborhoodAnalysis } from './pages/NeighborhoodAnalysis';
 import { SearchPage } from './pages/Search';
 import { LabPage } from './pages/Lab';
-import { fromLink, href } from './analysis/scope';
+import { fromLink, href, type Scope } from './analysis/scope';
 import { DetailedSearch, Explore } from './pages/Workspaces';
 import { QuickAnalysis } from './pages/QuickAnalysis';
 
@@ -21,6 +24,36 @@ const readRoute = () => window.location.hash.slice(1) || '/explore';
 function subscribe(notify: () => void) {
   window.addEventListener('hashchange', notify);
   return () => window.removeEventListener('hashchange', notify);
+}
+
+function DistrictWorkspace({
+  page,
+  v,
+  snapshot,
+  params,
+}: {
+  page: string;
+  v: Scope;
+  snapshot: Snapshot;
+  params: URLSearchParams;
+}) {
+  const mode = useApi('spatial-mode', {}, spatialMode);
+  return (
+    <QueryResult query={mode}>
+      {({ local_review }) => {
+        const edition = { ...snapshot, localReview: local_review };
+        if (params.has('area'))
+          return page === 'quick-analysis' && local_review ? (
+            <NeighborhoodAnalysis v={v} params={params} snapshot={edition} />
+          ) : (
+            <p role="status">Neighborhood results are unavailable here.</p>
+          );
+        if (page === 'explore') return <ExplorePage snapshot={edition} v={v} />;
+        if (page === 'quick-analysis') return <Analysis snapshot={edition} v={v} />;
+        return <SearchPage snapshot={edition} v={v} />;
+      }}
+    </QueryResult>
+  );
 }
 
 export function App() {
@@ -40,8 +73,12 @@ export function App() {
   let unsupportedDistrict = false;
   if (page?.id === 'explore' && linked?.district) {
     spatialParams.forEach((value, key) => {
-      if (!Object.keys(linked).includes(key) || spatialParams.getAll(key).length !== 1 ||
-          (value && ['agency_code', 'channel', 'status'].includes(key))) unsupportedDistrict = true;
+      if (
+        !Object.keys(linked).includes(key) ||
+        spatialParams.getAll(key).length !== 1 ||
+        (value && ['agency_code', 'channel', 'status'].includes(key))
+      )
+        unsupportedDistrict = true;
     });
   }
   useEffect(() => {
@@ -100,7 +137,9 @@ export function App() {
                     data?.edition?.verified &&
                     id !== 'database-lab' &&
                     page?.id !== 'database-lab'
-                      ? (hasArea && page?.id === 'quick-analysis' && id === page.id ? '#' + route : href(id, id === 'detailed-search' && scope ? scope : shared))
+                      ? hasArea && page?.id === 'quick-analysis' && id === page.id
+                        ? '#' + route
+                        : href(id, id === 'detailed-search' && scope ? scope : shared)
                       : `#/${id}`
                   }
                   aria-current={page?.id === id ? 'page' : undefined}
@@ -115,12 +154,15 @@ export function App() {
       </header>
       <main id="main-content" tabIndex={-1} ref={main} className="frame workspace">
         <h1>{page?.name ?? 'Page not found'}</h1>
-        {hasArea ? (
-          page?.id === 'quick-analysis' && linked && data?.edition?.verified
-            ? <NeighborhoodAnalysis v={linked} params={spatialParams} snapshot={data}/>
-            : <p role="status">This neighborhood scope is unavailable here. No neighborhood records or reports are shown.</p>
+        {hasArea && (page?.id !== 'quick-analysis' || !linked?.district || !data?.edition?.verified) ? (
+          <p role="status">
+            This neighborhood scope is unavailable here. No neighborhood records or reports are shown.
+          </p>
         ) : unsupportedDistrict ? (
-          <p role="alert">Unsupported district map filters. <a href="#/explore">Reset Explore</a> to choose a supported cohort.</p>
+          <p role="alert">
+            Unsupported district map filters. <a href="#/explore">Reset Explore</a> to choose a supported
+            cohort.
+          </p>
         ) : page?.id === 'database-lab' ? (
           <LabPage />
         ) : data?.edition && scope && page ? (
@@ -128,6 +170,13 @@ export function App() {
             <p role="status">
               Coverage is not verified for this snapshot. No complete period is available.
             </p>
+          ) : scope.district && linked ? (
+            <DistrictWorkspace
+              page={page.id}
+              v={hasArea ? linked : scope}
+              snapshot={data}
+              params={spatialParams}
+            />
           ) : page.id === 'explore' ? (
             <ExplorePage snapshot={data} v={scope} />
           ) : page.id === 'quick-analysis' ? (

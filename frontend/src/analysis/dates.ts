@@ -19,10 +19,10 @@ export function preset(coverage: Coverage, days: 7 | 30): DayRange {
   return { from: dayString(start), through };
 }
 
-export function windowFor(range: DayRange, coverage: Coverage): { start: string; end: string } | null {
+export function windowFor(range: DayRange, coverage?: Coverage): { start: string; end: string } | null {
   const first = dayNumber(range.from), last = dayNumber(range.through);
   if (!Number.isFinite(first) || !Number.isFinite(last) || last < first || last - first >= 366 ||
-      range.from < coverage.first.slice(0, 10) || range.through > coverage.last.slice(0, 10) ||
+      (coverage && (range.from < coverage.first.slice(0, 10) || range.through > coverage.last.slice(0, 10))) ||
       range.through === '9999-12-31') return null;
   return { start: range.from, end: dayString(last + 1) };
 }

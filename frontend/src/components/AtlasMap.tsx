@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { boroughs, districtCodes, type Scope } from '../analysis/scope';
 import type { Area, Atlas } from '../analysis/cartography';
-import { useApi, type Params, type Region } from '../api/atlas';
-import { spatialMode } from '../api/neighborhood';
+import type { Params, Region } from '../api/atlas';
 import { NeighborhoodMap } from './NeighborhoodMap';
-import { QueryResult } from './QueryResult';
 import { SchematicMap } from './SchematicMap';
 import { LocalMap } from './LocalMap';
 
@@ -78,19 +76,20 @@ async function shapes(signal: AbortSignal): Promise<Atlas> {
     throw Error();
   return atlas;
 }
-function DistrictMap(props: Parameters<typeof LocalMap>[0] & {months: string[]}) {
-  const mode = useApi('spatial-mode', {}, spatialMode);
-  const selected = props.geo.features.find(f => String(f.properties.district) === props.v.district)!;
-  return <QueryResult query={mode}>{result => result.local_review
-    ? <NeighborhoodMap {...props} selected={selected} color={props.fill(selected)}/>
-    : <LocalMap {...props}/>}</QueryResult>;
+function DistrictMap(props: Parameters<typeof LocalMap>[0] & { localReview: boolean }) {
+  const selected = props.geo.features.find((f) => String(f.properties.district) === props.v.district)!;
+  return props.localReview ? (
+    <NeighborhoodMap {...props} selected={selected} color={props.fill(selected)} />
+  ) : (
+    <LocalMap {...props} key={JSON.stringify(props.v)} />
+  );
 }
 export function AtlasMap({
   v,
   p,
   items,
   complete,
-  months,
+  localReview,
   layer,
   select,
 }: {
@@ -98,7 +97,7 @@ export function AtlasMap({
   p: Params;
   items: Region[] | undefined;
   complete: boolean;
-  months: string[];
+  localReview: boolean;
   layer: Layer;
   select: (b: string, d: string) => void;
 }) {
@@ -149,7 +148,16 @@ export function AtlasMap({
       </div>
     );
   return v.district ? (
-    <DistrictMap key={JSON.stringify(v)} months={months} geo={geo} v={v} p={p} rows={items} fill={fill} choose={select} />
+    <DistrictMap
+      key={v.district}
+      localReview={localReview}
+      geo={geo}
+      v={v}
+      p={p}
+      rows={items}
+      fill={fill}
+      choose={select}
+    />
   ) : (
     <SchematicMap geo={geo} borough={v.borough} fill={fill} choose={select} />
   );

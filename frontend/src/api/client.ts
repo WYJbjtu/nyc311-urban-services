@@ -35,8 +35,14 @@ export async function getJson<T>(
     }
     throw new Unavailable('The service is unavailable.');
   }
-  if (response.status === 404 && path.startsWith('/api/v1/neighborhood/'))
-    throw new Unavailable('This neighborhood result is not available on this origin or for this cohort.');
+  if (response.status === 404 && path.startsWith('/api/v1/neighborhood/')) {
+    const body: unknown = await response.json().catch(() => null);
+    if (isObject(body) && body.detail === 'no_verified_coverage')
+      throw new Unavailable('No verified coverage for this date range.');
+    if (isObject(body) && body.detail === 'area_not_disclosed')
+      throw new Unavailable('No publishable statistics for this neighborhood and interval. Absent and withheld cells are not distinguished.');
+    throw new Unavailable('This neighborhood result is not available on this origin.');
+  }
   if (!response.ok) throw new Error(`Request failed (${response.status}).`);
   return decode(await response.json());
 }

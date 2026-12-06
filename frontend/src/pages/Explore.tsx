@@ -215,7 +215,7 @@ function MapContent({
   return (
     <div className={'map-layout ' + (!visible ? 'collapsed' : '')}>
       <section className="map-sheet">
-        <AtlasMap {...{ v, p, layer }} months={snapshot.edition?.months ?? []} complete={!partial(v, snapshot)} items={rows} select={choose} />
+        <AtlasMap {...{ v, p, layer }} localReview={!!snapshot.localReview} complete={!partial(v, snapshot)} items={rows} select={choose} />
         <Legend layer={layer} items={rows} />
         <div className="map-nav">
           <SelectField name="Go to borough" value={v.borough} onChange={(x) => choose(x, '')}>

@@ -1,10 +1,8 @@
 import type { Scope } from './scope';
-import { lastDay } from './scope';
 
-export function supportedMonth(v: Scope, months: string[]) {
+// Date validation and the inclusive → exclusive conversion belong to apiParams.
+export function supportedFilters(v: Scope) {
   return (
-    months.includes(v.from) &&
-    v.through === lastDay(v.from) &&
     !v.category_label &&
     !v.status &&
     !v.channel &&
