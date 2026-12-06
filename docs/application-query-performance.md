@@ -52,7 +52,7 @@ Ten-month Bronx grouped areas: 125.0 ms HTTP median; full Bronx map regions 665.
 
 ## Neighborhood review edition
 
-Measured separately from the historical layout experiments above, on the complete installed edition. Version and denominators: [matching report](spatial-neighborhood-matching.md). Indexed full-geometry pieces were **temporary builder inputs**. No persistent fact index or per-interaction spatial fact join. Count reads group the derived district/month partition; only selecting an authorized NTA joins its request IDs to facts for ranking and an exact eligible median. Tract context joins *polygons only*, one district at a time.
+Measured separately from the historical layout experiments above, on the complete installed edition. Version and denominators: [matching report](spatial-neighborhood-matching.md). Indexed full-geometry pieces were **temporary builder inputs**. No persistent fact index or per-interaction spatial fact join. The original monthly count reads grouped the derived district/month partition. Current exact-window costs and plans are below. Tract context joins *polygons only*, one district at a time.
 
 - **57.73 s** matching 3,022,059 facts in 25,000-ID batches; **98.30 s** through final precommit checks including streamed fact digest, ingestion evidence, source verification, import, indexing, matching and reconciliation. Single successful build, not a throughput SLA. First development attempt rolled back on a SQL alias syntax error before matching; no partial edition published.
 - Derived tables + TOAST + indexes: **334,487,552 bytes** (318.99 MiB); indexes **98,115,584 bytes** (93.57 MiB). Assignment PK 67,895,296 bytes, district/month/NTA index 30,056,448, edition + polygon PKs 163,840. Index maintenance included in build time, not separately timed. No permanent subdivision table, geometry on assignment, or experiment on core fact layout.
@@ -67,6 +67,22 @@ Actual built local review origin, three serial loopback HTTP calls per path, med
 | Queens 407, Jan | 13.42 | 5.89–9.22 | 25.01 |
 
 All three cohorts used real filters and independently checked membership. Separately exercised one tract-context service read for **each of the 59** regular districts (October); maximum 106 outlines, slowest 75.7 ms in that run. An exploratory **all-districts-at-once** polygon-intersection diagnostic timed out at five seconds; there is no such API. Neither that diagnostic nor the earlier benchmark stop was retried with a relaxed reader timeout. Synthetic slow-query timeout, disconnect cancellation and pool reuse are integration-tested. Browser requests use abort signals and stale-response rejection.
+
+### Exact custom-date reads (installed 3,022,059-fact edition)
+
+Manhattan reported district 12, all problems. Actual loopback production-build review server, reused HTTP connection; no acquisition, cache flush, layout change or other benchmark load. One excluded warmup then **20 serial samples per path per interval**. Milliseconds shown as **median / nearest-rank p95**; bytes are uncompressed JSON bodies, not header or tile traffic. DB values are a separate 20 instrumented executions after warmup, `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` under the normal checked reader. Map = count partition; card = **sum** of partition and selected detail execution times, excluding planning, readiness/edition checks, HTTP and serialization. Not a concurrent-load SLA or first-page latency claim.
+
+| Inclusive dates (2025) | Map HTTP ms | Card HTTP ms | Map DB ms | Card DB ms | Map / card bytes |
+|---|---:|---:|---:|---:|---:|
+| Oct 15 | 6.58 / 7.40 | 13.75 / 14.85 | 4.22 / 5.07 | 10.06 / 12.76 | 136 / 161 |
+| Oct 10–16 | 11.08 / 11.96 | 16.75 / 19.39 | 11.21 / 11.95 | 16.63 / 17.67 | 168 / 147 |
+| Oct 2–31 | 35.23 / 37.84 | 50.71 / 56.09 | 27.39 / 31.68 | 35.74 / 38.72 | 202 / 174 |
+| Aug 3–Oct 31 | 69.09 / 77.42 | 144.60 / 152.01 | 56.79 / 61.29 | 119.07 / 132.41 | 205 / 183 |
+| Jan 1–Oct 31 | 182.07 / 204.62 | 309.25 / 319.91 | 226.58 / 241.92 | 351.32 / 360.94 | 206 / 174 |
+
+Each interval times its largest **released** card. A preliminary fixed-card run stopped at a seven-day 404: eligibility in one window does not imply disclosure in another. No bypass or time-limit increase. The map plans used `spatial_cohort` bitmap candidate scans plus hash joins to `ix_requests_created_page` for 1–90 days; the full window used a parallel fact scan/hash join. Selected detail used bitmap assignment access and nested PK fact lookups. None used point geometry. The separate public NTA register cost 373,468 JSON bytes **once on entry**, not per filter or card. No new index. Reader limits remain five seconds per statement, four connections, zero overflow.
+
+Reproduce with the review origin running: `uv run --locked --env-file .env python -m scripts.profile_neighborhood_dates`. The local-only receipt `.local/neighborhood/date-plans.json` includes the actual plans. Do not publish raw plan rows or private screenshots.
 
 ## Reproduce without acquisition or layout rebuilding
 

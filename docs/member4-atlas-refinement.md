@@ -35,7 +35,7 @@ The plates are orientation aids, not navigation maps. No below-district count ge
 
 ## Neighborhood review delivery
 
-The local review **replaces** district badges, not the schematic maps, the district statistics panel or its time series. Enter a regular district with a single verified complete month / all problems. Quiet NTA outlines and small rectangular counts sit above the street basemap. Anchors are public polygon points-on-surface (all 262 remained covered after the rendering-coordinate round trip). The index includes every published area even if its anchor is offscreen or overlaps a higher-priority badge. Neither suppression nor collision means zero. Selection takes priority in label placement, emphasizes the polygon and opens a nonmodal summary without recentering, zooming or changing route. On phones the card sits below the map so the highlight remains visible. Census tract outlines appear at zoom 16 and stay until zoom drops below 15; they never carry counts. OSM availability still determines street detail.
+The local review **replaces** district badges, not the schematic maps, the district statistics panel or its time series. Enter a regular district with all problems. The original single-complete-month release has been superseded by [exact custom-date support](spatial-neighborhood-matching.md#correctness-checks) on the isolated review origin. Quiet NTA outlines and small rectangular counts sit above the street basemap. Anchors are public polygon points-on-surface (all 262 remained covered after the rendering-coordinate round trip). The index includes every published area even if its anchor is offscreen or overlaps a higher-priority badge. Neither suppression nor collision means zero. Selection takes priority in label placement, emphasizes the polygon and opens a nonmodal summary without recentering, zooming or changing route. On phones the card sits below the map so the highlight remains visible. Census tract outlines appear at zoom 16 and stay until zoom drops below 15; they never carry counts. OSM availability still determines street detail.
 
 The summary and its **Open in Quick Analysis** action share the same small-area API, dates and reported district. Not-disclosed metrics stay unavailable. **View district requests** removes the spatial scope explicitly: those are district records, not records from the selected neighborhood. Selecting the whole-district analysis option restores the original category selector, six views, daily/weekly snapshot, monthly line, heatmap and table/chart/CSV. The ordinary shared origin still uses the existing district street map. No change to the approved SVGs, landmarks, lift interactions or time-series code.
 
@@ -43,7 +43,7 @@ The summary and its **Open in Quick Analysis** action share the same small-area 
 
 **Browser:** real built single origin, Chromium at 1440×980, 1280×800, 820×1180 and 390×844. Checked city → Brooklyn → district 2, no street tiles on schematics, multiple non-overlapping badges, area selection/highlight, fixed map position, selected card and district vs NTA navigation. Confirmed returning to whole-district analysis restores weekly snapshot, monthly chart and heatmap. Tested deeper tract context, no page errors and no document overflow. Private screenshots: `.local/neighborhood/screens/{desktop,laptop,tablet,mobile}-{city,borough,neighborhoods,card,tract-context,analysis}.png` (**24**). To reproduce use `node frontend/scripts/inspect-neighborhood.mjs` with the isolated origin running; set `CITYQUERY_BROWSER_PATH` to the installed compatible Chromium if needed. Do not publish these screenshots or interpret viewport checks as cross-browser, accessibility or remote-disclosure certification.
 
-### Exact repository file inventory for this delivery
+### Original neighborhood installation inventory
 
 Paths below are relative to the repository root. This is the delta of this task, **not** the full Member 1–4 working-tree diff. No changes under `etl/`, `benchmarks/`, `migrations/`, the approved static geography, Compose or the tunnel. No Git actions beyond inspection; no replacement of the shared server.
 
@@ -84,3 +84,48 @@ docs/spatial-neighborhood-matching.md
 ```
 
 Outside Git: pinned geographic input archives/metadata, private measurements/logs/screens in `.local/neighborhood/`, normal ignored build/dependency caches, and derived tables/indexes/statement-level invalidation triggers in the project database. The Python lock change adds PyShp for **offline reference shapefile import**, not a runtime geocoder or request feed.
+
+## Custom dates delivery
+
+**Reproduction and fix.** With a card open in Brooklyn District 2, applying October 10–16 in Chromium removed the card and every marker. The global selector had already produced the correct day-after end; Explore and Quick Analysis separately rejected anything but one verified whole month. The API model required first-of-month bounds, the edition check required an exact month match, and both SQL queries used month equality. The district component was also keyed by the entire scope and the NTA polygons came only from the published-count response. Changing dates thus destroyed the map, selection and boundaries even before considering suppression.
+
+The review now separates stable public shapes from releasable numbers. The selected geography owns the map instance; the applied hash scope owns all statistic reads and links. No numeric result survives a changed query key. A selected area retains its name and outline when absent/withheld; a district is never substituted for it. The common 366-day budget and supported all-problems scope remain. See [coverage and parity](spatial-neighborhood-matching.md#correctness-checks), [privacy limitations](spatial-disclosure-policy.md) and [timed plans](application-query-performance.md#exact-custom-date-reads-installed-3022059-fact-edition).
+
+**Original feature validation:** locked Python and npm installs; 112 DB-enabled backend tests, 95 offline passes with 17 DB opt-outs, 31 frontend tests, strict TypeScript, production build, Ruff lint/format and `git diff --check`. Real loopback Chromium at 1440×980, 1280×800, 820×1180 and 390×844: open-card refresh, preserved pan/zoom/outline, delayed obsolete response, invalid draft, map and card failure/retry, partial/unavailable/suppressed states, hash history, exact links, loaded OSM tiles and no page errors or horizontal overflow. Full SQL parity: 40 district/interval pairs and all 120 released cards. No new source records, spatial build, schema/index changes, shared-server restart or tunnel operations.
+
+**Final integration on `59f985b`:** 101 offline Python tests passed (17 database opt-outs); all 118 passed with the guarded database fixtures enabled. All 31 frontend tests, the strict TypeScript/Vite build and Ruff checks passed. Chromium exercised all four workflows and an exact-date card change against the built client and the two in-process FastAPI profiles with the verified database. External tiles were blocked for this check; no HTTP listener or tunnel was started. Four additional read-only SQL-to-API comparisons covered a single day, a week, partial coverage and an unavailable interval. No performance trial or spatial build was repeated.
+
+### Custom dates changed-file inventory
+
+Repository-relative paths (28 files, including two new read-only validation scripts):
+
+```text
+backend/app/api/neighborhood.py
+backend/app/schemas/neighborhood.py
+backend/app/services/neighborhood.py
+docs/api-contract.md
+docs/application-query-performance.md
+docs/deployment.md
+docs/member4-atlas-refinement.md
+docs/spatial-disclosure-policy.md
+docs/spatial-neighborhood-matching.md
+frontend/scripts/inspect-neighborhood.mjs
+frontend/src/App.tsx
+frontend/src/analysis/dates.ts
+frontend/src/analysis/neighborhood.ts
+frontend/src/analysis/scope.ts
+frontend/src/api/client.ts
+frontend/src/api/neighborhood.ts
+frontend/src/api/snapshot.ts
+frontend/src/components/AtlasMap.tsx
+frontend/src/components/Filters.tsx
+frontend/src/components/NeighborhoodMap.tsx
+frontend/src/pages/Explore.tsx
+frontend/src/pages/NeighborhoodAnalysis.tsx
+frontend/tests/neighborhood.test.ts
+scripts/check_neighborhood_dates.py
+scripts/check_neighborhoods.py
+scripts/profile_neighborhood_dates.py
+tests/test_neighborhood.py
+tests/test_production.py
+```
