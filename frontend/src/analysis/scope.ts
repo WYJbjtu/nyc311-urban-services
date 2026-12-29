@@ -43,7 +43,7 @@ export function fromLink(s: Snapshot, query: string): Scope {
   return v;
 }
 export function apiParams(v: Scope, s: Snapshot): Params | null {
-  const w = s.coverage && windowFor(v, s.localReview && v.district ? undefined : s.coverage);
+  const w = s.coverage && windowFor(v, s.localReview && v.district ? undefined : s.coverage, s.coverage.maxDays);
   if (
     !w ||
     (v.borough && !boroughs.some((b) => b.toUpperCase() === v.borough)) ||
@@ -59,7 +59,15 @@ export function href(page: string, v: Scope) {
 export function fullMonth(m: string, v: Scope, s: Snapshot) {
   return !!s.edition?.months.includes(m) && v.from <= m && v.through >= lastDay(m);
 }
-export const partial = (v: Scope, s: Snapshot) =>
-  !s.edition?.verified || !s.edition.months.includes(v.from.slice(0, 7) + '-01') ||
-  !s.edition.months.includes(v.through.slice(0, 7) + '-01') ||
-  s.edition.partial.some((m) => v.from <= lastDay(m) && v.through >= m);
+export function partial(v: Scope, s: Snapshot): boolean {
+  if (!s.edition?.verified) return true;
+  // Endpoints alone cannot exclude an interior gap in a refreshed edition.
+  const complete = new Set(s.edition.months);
+  for (let month = v.from.slice(0, 7) + '-01'; month <= v.through;) {
+    if (!complete.has(month) || s.edition.partial.includes(month)) return true;
+    const next = new Date(`${month}T00:00:00Z`);
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    month = next.toISOString().slice(0, 10);
+  }
+  return false;
+}

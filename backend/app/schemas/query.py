@@ -6,6 +6,7 @@ from typing import Annotated, Self
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
+from backend.app.db.edition import research
 from backend.app.schemas.geography import DISTRICTS
 
 MAX_ID = 2**63 - 1
@@ -41,8 +42,9 @@ class Window(Parameters):
 
     @model_validator(mode="after")
     def bounded(self) -> Self:
-        if not timedelta(0) < self.end - self.start <= timedelta(days=366):
-            raise ValueError("Require start < end and a window of at most 366 days")
+        maximum = 731 if research() else 366
+        if not timedelta(0) < self.end - self.start <= timedelta(days=maximum):
+            raise ValueError(f"Require start < end and a window of at most {maximum} days")
         return self
 
 

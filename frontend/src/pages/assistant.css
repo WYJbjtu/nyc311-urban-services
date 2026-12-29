@@ -1,0 +1,221 @@
+/* Only Assistant occupies the viewport. Its scroll port and composer are siblings,
+   so changing the draft, model, viewport or safe area reallocates real grid space. */
+.app-shell:has(.ai-layout) {
+  min-height: 0; height: 100vh; height: var(--ai-height, 100dvh);
+  container: assistant / size;
+}
+.app-shell:has(.ai-layout) > footer { display: none; }
+.workspace:has(.ai-layout) { display: flex; min-height: 0; padding-block: 0; }
+.workspace:has(.ai-layout) > h1 { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; margin: 0; }
+.ai-layout {
+  width: min(100%, 55rem); min-width: 0; margin: 0 auto; overflow-wrap: anywhere;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+}
+.ai-thread {
+  grid-row: 2; position: relative; overflow: auto; min-height: 0; overscroll-behavior: contain;
+  padding-inline: .25rem .6rem; padding-bottom: 1rem; scrollbar-gutter: stable;
+}
+.ai-thread:focus-visible { outline-offset: -2px; }
+.ai-heading, .ai-examples span, .ai-links, .ai-layout button { display: flex; align-items: center; gap: .5rem; }
+.ai-heading { justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); padding-block: .7rem; }
+.ai-heading p, .ai-mode, .ai-assumptions, .ai-layout details, .ai-figure span { color: var(--muted); font-size: .93rem; }
+.ai-heading button { background: transparent; color: var(--accent-text); border: 1px solid var(--rule); border-radius: 1.5rem; font-size: .93rem; padding: .55rem .9rem; }
+.ai-layout button:disabled { opacity: .7; cursor: default; }
+.ai-layout button:disabled:hover { color: var(--muted); background: var(--tint); }
+.ai-welcome { padding: clamp(1.8rem, 6vh, 4.5rem) 0 1.5rem; }
+.ai-welcome h2 { font: 550 clamp(1.8rem, 4vw, 2.65rem)/1.13 var(--serif); letter-spacing: -.035em; max-width: 36rem; }
+.ai-welcome > p { margin: 1rem 0 1.8rem; font-size: 1.12rem; color: var(--muted); }
+.ai-examples { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
+.ai-examples button { display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: .8rem; color: var(--ink); text-align: left; font: 400 1rem/1.55 var(--sans); padding: 1.1rem; }
+.ai-examples span { margin-bottom: .7rem; font-weight: 650; color: var(--accent-text); }
+.ai-examples span svg:last-child { margin-left: auto; }
+.ai-layout button:not(:disabled):hover { background: var(--tint); border-color: var(--accent); color: var(--accent-text); }
+.ai-layout article { padding: 1.8rem 0 .6rem; scroll-margin-top: 1rem; }
+.ai-layout article h2 { font: 500 1.1rem/1.55 var(--sans); background: #e4eeea; border-radius: 1rem 1rem .25rem 1rem; width: fit-content; max-width: 85%; padding: .75rem 1.05rem; margin: 0 0 1.4rem auto; white-space: pre-line; }
+.ai-finding { max-width: 51rem; }
+.ai-next { display: flex; gap: .6rem; flex-wrap: wrap; }
+.ai-next button { background: transparent; color: var(--accent-text); border: 1px solid var(--rule); border-radius: 1.2rem; padding: .6rem .9rem; text-align: left; font: 550 .96rem/1.4 var(--sans); margin-top: .7rem; }
+.ai-next svg { flex-shrink: 0; }
+.ai-baseline { background: var(--tint); border-radius: .6rem; padding: .8rem; margin: .75rem 0; font: 500 .96rem/1.5 var(--sans); font-variant-numeric: tabular-nums; }
+.ai-byline { font-weight: 700; color: var(--accent-text); display: flex; gap: 1rem; align-items: center; }
+.ai-byline::before, .ai-progress::before { content: ''; display: inline-block; width: .7rem; height: .7rem; background: var(--accent); transform: rotate(45deg); }
+.ai-byline span { color: #804812; }
+.ai-answer { font-size: 1.13rem; line-height: 1.62; white-space: pre-line; }
+.ai-answer[lang='zh'] { font: 400 1.04rem/1.85 var(--sans); }
+.ai-answer p { margin: .7rem 0; }
+.ai-answer .ai-scroll th { text-transform: none; }
+.ai-answer .ai-scroll td { font-variant-numeric: tabular-nums; }
+.ai-assumptions { margin: 1rem 0; padding-left: .75rem; border-left: 2px solid var(--accent); }
+.ai-figure, .wx-study, .ai-scroll {
+  --chart-tint: color-mix(in srgb, var(--chart-ink) 8%, var(--surface));
+}
+.ai-figure {
+  border-radius: var(--radius); padding: 1rem; margin: 1rem 0; background: var(--surface);
+  border: 1px solid var(--rule); border-top: 2px solid var(--chart-ink);
+}
+.ai-figure figcaption { display: grid; margin-bottom: .8rem; gap: .2rem; }
+.ai-figure svg { width: 100%; text-anchor: middle; font: 600 14px var(--sans); fill: var(--ink); }
+.ai-plot { overflow-x: auto; }
+.ai-groups { max-height: 34rem; overflow: auto; }
+.ai-groups:has(> div:nth-child(2):last-of-type) { max-height: none; }
+.ai-groups h4 { margin: .4rem 0; }
+.ai-groups > div { border-top: 1px solid var(--rule); padding: .35rem 0 .85rem; }
+.ai-stack { display: flex; height: 1rem; overflow: hidden; border-radius: .25rem; background: #e1e6e6; }
+.ai-parts, .ai-parts > div { display: flex; align-items: baseline; gap: .3rem .6rem; }
+.ai-parts { margin-top: .55rem; flex-wrap: wrap; column-gap: 1.2rem; }
+.ai-parts i { display: inline-block; width: .7rem; height: .7rem; border-radius: .2rem; margin-right: .35rem; }
+.ai-figure b { font-variant-numeric: tabular-nums; }
+.ai-figure small { margin-top: .6rem; display: block; color: var(--muted); }
+.ai-bars, .ai-bars > div { display: grid; gap: .6rem; }
+.ai-bars { max-height: 20rem; overflow: auto; }
+.ai-bars > div { grid-template-columns: minmax(5rem, 29%) 1fr 5.5rem; align-items: center; }
+.ai-bars i { display: block; height: .85rem; border-radius: .15rem; background: var(--chart-ink); }
+.ai-bars b { text-align: right; }
+.ai-layout details { border-top: 1px solid var(--rule); padding: .55rem 0; }
+.ai-layout summary { cursor: pointer; font-weight: 600; }
+.ai-scope p { white-space: pre-line; }
+.ai-layout .ai-comparison :is(td, th):first-child, .ai-layout .ai-comparison th, .ai-layout .wx-overview th { white-space: normal; }
+.ai-layout .ai-comparison th { min-width: 5.3rem; text-transform: none; }
+.ai-layout .ai-comparison .ai-scroll td:first-child { min-width: 5.5rem; max-width: 12rem; }
+.ai-layout .ai-sources button { margin-top: .6rem; color: var(--accent-text); }
+.ai-layout .ai-comparison :is(td, th) { padding: .32rem .35rem; }
+.ai-layout .ai-comparison .ai-subtotal { font-weight: 700; color: var(--chart-ink); }
+.ai-layout :is(.wx-overview, .ai-comparison) .ai-scroll { max-height: none; }
+.ai-layout .wx-overview :is(td, th) { padding: .23rem .4rem; }
+.ai-layout .wx-overview th { text-transform: none; }
+.ai-layout details p, .ai-layout details h3 { margin: .55rem 0; }
+.ai-links { flex-wrap: wrap; padding-block: .8rem; }
+.ai-transit { --chart-ink: var(--accent); overflow-wrap: anywhere; }
+.ai-transit h3 { font-size: 1rem; }
+.ai-transit p, .ai-transit ol { margin-block: .4rem; color: var(--muted); font-size: .93rem; }
+.ai-transit .ai-trip { padding-block: .7rem; border-top: 1px solid var(--rule); }
+.ai-transit .ai-trip ol { padding-inline-start: 1.4rem; }
+.ai-transit .ai-trip li { margin-bottom: .5rem; }
+.ai-transit .ai-scroll td:first-child { white-space: normal; min-width: min(10rem, 42vw); max-width: 14rem; }
+.ai-scroll { overflow: auto; max-height: 19rem; }
+.ai-layout table { width: 100%; border-collapse: collapse; text-align: left; font-size: .96rem; }
+.ai-layout :is(td,th) { white-space: nowrap; padding: .42rem .7rem; border-bottom: 1px solid var(--rule); }
+.ai-layout .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ai-layout mark {
+  background: color-mix(in srgb, var(--chart-ink, var(--accent)) 15%, var(--surface));
+  color: var(--ink); padding: .15rem .2rem; border-radius: .2rem; font-weight: 650;
+}
+.ai-layout .ai-scroll { max-width: 100%; }
+.ai-layout .ai-scroll td:first-child { position: sticky; left: 0; background: var(--surface); }
+.ai-layout .ai-scroll th { z-index: 1; }
+.ai-layout th { position: sticky; top: 0; background: var(--chart-tint, var(--tint)); text-transform: capitalize; }
+.ai-progress { color: var(--accent-text); font-weight: 600; }
+.ai-progress::before { margin-right: 1rem; }
+.ai-progress small { font-variant-numeric: tabular-nums; color: var(--muted); margin-left: .5rem; }
+.ai-dock { padding-block: .5rem calc(.55rem + env(safe-area-inset-bottom, 0px)); }
+.ai-dock form {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .35rem .6rem;
+  border: 1px solid var(--control-rule); border-radius: 1rem; padding: .65rem;
+  background: var(--surface); box-shadow: 0 .2rem .9rem #1734280a;
+}
+.ai-profile { flex-direction: row; min-width: 0; gap: .65rem; align-items: center; color: var(--muted); font-size: .9rem; }
+.ai-profile select { min-width: 0; width: auto; font: 600 1rem var(--sans); color: var(--accent-text); background: var(--surface); border-radius: 1.5rem; padding: .45rem .65rem; text-overflow: ellipsis; }
+.ai-dock form:focus-within { outline: 2px solid var(--accent); }
+.ai-dock textarea {
+  grid-column: 1 / -1; min-width: 0; width: 100%; field-sizing: content; resize: none;
+  min-height: 2.4rem; max-height: min(8rem, 18cqh); overflow-y: auto;
+  padding: .3rem; border: none; outline: none; font: 1.06rem/1.5 var(--sans); color: var(--ink);
+}
+.ai-dock button { background: var(--accent-text); color: white; border-radius: 2rem; border: 1px solid var(--accent); padding: .5rem 1rem; }
+.ai-mode { margin-top: .35rem; font-size: .83rem; }
+@media (max-width: 54rem) {
+  .app-shell:has(.ai-layout) .primary-nav ul { display: flex; flex-wrap: nowrap; overflow: auto; white-space: nowrap; gap: 0; }
+  .app-shell:has(.ai-layout) .primary-nav a { padding-inline: .35rem; font-size: .93rem; }
+  .ai-examples { grid-template-columns: 1fr; gap: .6rem; }
+  .ai-examples button { padding: .7rem; }
+  .ai-examples span { margin-bottom: .15rem; }
+  .ai-heading { gap: .6rem; padding-block: .45rem; }
+  .ai-heading button { padding-inline: .75rem; }
+  .ai-heading p { font-size: .85rem; }
+  .ai-welcome { padding: 1.25rem 0 .4rem; }
+  .ai-welcome > p { margin: .6rem 0 .8rem; }
+  .ai-figure { padding: .65rem; }
+  .ai-bars > div { grid-template-columns: minmax(4rem, 35%) 1fr 4.3rem; gap: .2rem; }
+  .ai-bars span { font-size: .83rem; }
+  .ai-mode { font-size: .76rem; }
+  .ai-figure svg { font-size: 18px; }
+  .ai-parts { display: grid; font-size: .9rem; }
+  .ai-parts > div { justify-content: space-between; }
+  .ai-dock form { padding: .6rem; }
+  .ai-layout article h2 { max-width: 96%; }
+}
+@container assistant (max-width: 40rem) {
+  .ai-heading button span, .ai-profile span { display: none; }
+  .ai-dock form { padding: .4rem; }
+  .ai-dock button { padding-inline: .65rem; }
+  .app-shell:has(.ai-layout) .primary-nav a:not([aria-current]) { font-size: 0; gap: 0; min-width: 2.5rem; justify-content: center; }
+  .app-shell:has(.ai-layout) .primary-nav a[aria-current] { font-size: .86rem; padding-inline: .25rem; }
+  .app-shell:has(.ai-layout) .primary-nav a[aria-current] svg { display: none; }
+}
+@container assistant (max-width: 23rem) {
+  .ai-profile select { font-size: .87rem; padding-inline: .32rem; }
+  .ai-dock button svg { display: none; }
+  .ai-dock form { column-gap: .4rem; }
+}
+/* The soft keyboard can leave less than half of a portrait screen. Keep the
+   navigation, privacy disclosure and controls reachable even in that state. */
+@container assistant (max-height: 34rem) {
+  .masthead .masthead-row, .ai-heading p, .ai-profile span { display: none; }
+  .ai-heading { padding-block: .15rem; }
+  .ai-dock textarea { max-height: 3.8rem; }
+  .ai-dock { padding-top: .2rem; }
+  .ai-dock form { padding: .25rem; gap: .2rem; }
+  .ai-mode { font-size: .75rem; line-height: 1.2; }
+}
+@container assistant (max-height: 22rem) {
+  .ai-heading, .ai-mode span { display: none; }
+  .ai-dock textarea { max-height: 2.4rem; }
+}
+
+.ai-inspector { margin-top: .85rem; }
+.ai-inspector[open] > summary { margin-bottom: .7rem; }
+.ai-inspector > summary { width: fit-content; }
+.ai-inspector > details { margin-left: .75rem; }
+.ai-next .ai-choice { background: var(--tint); margin-top: .3rem; }
+.ai-events { padding-left: 1.25rem; }
+.ai-events code { font-size: .85em; }
+.ai-layout .ai-journeys { --chart-ink: var(--accent); }
+.ai-layout .ai-journeys td:first-child { max-width: 14rem; white-space: normal; }
+.ai-layout .ai-history[open] { border: none; padding: 0; }
+.ai-history[open] > summary { display: none; }
+.ai-weather .ai-next { align-items: baseline; }
+.ai-weather .ai-next button { font-size: .88rem; }
+/* Never let the sticky identity column cover the numeric columns on a phone. */
+.ai-layout .ai-figure:not(.ai-transit) .ai-scroll td:first-child,
+.ai-layout .ai-answer .ai-scroll td:first-child {
+  white-space: normal; min-width: min(7rem, 32vw); max-width: min(15rem, 40vw);
+}
+.ai-layout .hpd-figure .ai-scroll th {
+  white-space: normal; min-width: 5rem; max-width: 11rem; text-transform: none;
+}
+.ai-layout .hpd-figure .ai-scroll :is(td, th) { font-size: .93rem; padding: .4rem; }
+.ai-layout .hpd-figure .ai-scroll th[scope="row"] {
+  top: auto; left: 0; min-width: min(7.5rem, 38vw); z-index: auto;
+}
+.ai-layout .hpd-figure .ai-scroll thead th:first-child { left: 0; z-index: 2; }
+.ai-layout .ai-journeys .ai-scroll td:first-child { min-width: min(9rem, 36vw); }
+.ai-layout .ai-journeys .ai-scroll td:nth-child(2) { min-width: 6rem; white-space: normal; }
+.ai-print-note { display: none; }
+@media print {
+  .ai-finding[data-local-only] > :not(.ai-print-note) { display: none !important; }
+  .ai-print-note { display: block; }
+  .app-shell:has(.ai-layout), .workspace:has(.ai-layout), .ai-layout, .ai-thread {
+    container-type: normal; display: block; height: auto; width: auto;
+    max-height: none; overflow: visible; padding: 0; margin: 0;
+  }
+  .app-shell:has(.ai-layout) :is(.masthead, .primary-nav, .ai-dock, .ai-heading, .ai-next, .ai-inspector, .ai-progress),
+  .ai-layout :is(button:not(.acs-composition button, .ai-parts button, .intel-bars button), select, a[href] svg, details:not([open])),
+  .ai-layout .hpd-figure .ai-parts button { display: none; }
+  .ai-layout :is(.ai-scroll, .ai-bars, .ai-plot, .ai-groups, .area-decision .ai-scroll) { max-height: none; overflow: visible; }
+  .ai-layout .ai-scroll :is(td, th) { white-space: normal; position: static !important; font-size: 9pt; padding: .15rem; min-width: 0 !important; }
+  .ai-layout tr, .ai-layout svg { break-inside: avoid; }
+  .ai-layout figcaption, .ai-layout h2 { break-after: avoid; }
+  .ai-layout .ai-finding { max-width: none; }
+  .ai-layout .ai-figure { padding: .5rem; }
+  .ai-layout .ai-figure, .ai-layout .ai-bars { print-color-adjust: exact; }
+}

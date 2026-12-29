@@ -1,0 +1,29 @@
+.research-shell .technical-menu { position: relative; color: var(--accent-text); }
+.technical-menu summary, .technical-menu a { display: flex; align-items: center; gap: .4rem; min-height: 2.25rem; cursor: pointer; }
+.technical-menu summary { list-style: none; font-weight: 600; padding: 0 .4rem; }
+.technical-menu summary::-webkit-details-marker { display: none; }
+.technical-menu nav { position: absolute; z-index: 100; min-width: 11rem; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: .3rem; box-shadow: 0 .4rem 1.2rem #173b3014; }
+.technical-menu a { padding-inline: .6rem; color: var(--ink); text-decoration: none; }
+.technical-menu a:is(:hover, [aria-current]), .technical-menu[open] summary { background: var(--tint); }
+@media (max-width: 50rem) {
+  .research-shell .masthead-row { gap: .35rem; }
+  .research-shell .connection { gap: .35rem; }
+  .technical-menu nav { right: -5rem; }
+  .technical-menu summary { gap: .2rem; padding: 0; }
+  .technical-menu summary span { display: none; }
+}
+/* Override the retired six-item compressed navigation, including when a
+   conversation is retained offscreen after an analytical hand-off. */
+@media (max-width: 43rem) {
+  .app-shell.research-shell .masthead .primary-nav ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .app-shell.research-shell .masthead .primary-nav li a:is([aria-current], :not([aria-current])) {
+    font-size: clamp(.78rem, 3.55vw, .94rem); min-width: 0; padding-inline: 0; white-space: normal;
+    line-height: 1.12; text-align: center; min-height: 2.6rem;
+  }
+  .app-shell.research-shell .masthead .primary-nav a svg { display: none; }
+}
+@media (max-width: 23rem) {
+  .research-shell .masthead-row .brand { font-size: 1.25rem; gap: .25rem; }
+  .research-shell .masthead-row .brand svg { width: 1.2rem; }
+  .research-shell .connection .language-select { padding-inline: .2rem; }
+}

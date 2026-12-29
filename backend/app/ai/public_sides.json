@@ -1,0 +1,161 @@
+{
+  "district_sha256": "0f93d99d447aa471c9849cdddbc7d4444a0bc72a96b1b83ae571339092fa66c5",
+  "index_sha256": "43c0b56e96572e6b3cc59529b7d1701f15e95e15779fc0e165f477b5eadf867c",
+  "sides": {
+    "atlas:Central Park": [
+      108,
+      107
+    ],
+    "atlas:Prospect Park": [
+      307,
+      306,
+      309
+    ],
+    "atlas:Flushing Meadows Corona Park": [
+      407,
+      408,
+      404,
+      403
+    ],
+    "atlas:Van Cortlandt Park": [
+      208,
+      212
+    ],
+    "atlas:Forest Park": [
+      409,
+      405,
+      406
+    ],
+    "oti:692:Brooklyn Museum Of Art": [
+      308,
+      309,
+      306
+    ],
+    "oti:3385:Prospect Park Zoo": [
+      309,
+      308,
+      306
+    ],
+    "oti:3483:Pelham Bay Park Rice Stadium": [
+      210
+    ],
+    "oti:5403:Metropolitan Museum Of Art": [
+      108,
+      107
+    ],
+    "oti:5998:Bartow Pell Mansion Museum": [
+      210
+    ],
+    "oti:6299:Louis Armstrong Stadium": [
+      404,
+      407,
+      403
+    ],
+    "oti:7322:Bronx Zoo": [
+      206,
+      211
+    ],
+    "oti:7398:Tisch Childrens Zoo": [
+      108,
+      105,
+      106,
+      107,
+      104
+    ],
+    "oti:7591:Queens Museum": [
+      404,
+      406,
+      408,
+      403,
+      407
+    ],
+    "oti:9539:Arthur Ashe Stadium": [
+      404,
+      403,
+      407
+    ],
+    "oti:13693:Van Cortlandt House Museum": [
+      208
+    ],
+    "oti:1002138:Queens Zoo": [
+      404,
+      406,
+      403,
+      408
+    ],
+    "oti:1002335:Bronx Zoo Childrens Zoo": [
+      206,
+      211
+    ],
+    "oti:1011236:Central Park Zoo": [
+      108,
+      105,
+      106,
+      107,
+      104
+    ],
+    "oti:1012784:Citi Field": [
+      407,
+      403,
+      404
+    ],
+    "oti:1034085:Usta Grandstand Stadium": [
+      404,
+      403,
+      407,
+      406
+    ],
+    "mta:8:5 Av/59 St": [
+      105,
+      108,
+      106,
+      104,
+      107
+    ],
+    "mta:156:103 St": [
+      107,
+      110,
+      109,
+      111
+    ],
+    "mta:157:96 St": [
+      107,
+      108,
+      111
+    ],
+    "mta:158:86 St": [
+      107,
+      108
+    ],
+    "mta:159:81 St-Museum of Natural History": [
+      107,
+      108
+    ],
+    "mta:160:72 St": [
+      107,
+      108,
+      104,
+      105
+    ],
+    "mta:198:Howard Beach-JFK Airport": [
+      410
+    ],
+    "mta:340:Grand Army Plaza": [
+      306,
+      308,
+      302,
+      309
+    ],
+    "mta:341:Eastern Pkwy-Brooklyn Museum": [
+      308,
+      309,
+      306,
+      302
+    ],
+    "mta:448:Mets-Willets Point": [
+      407,
+      403,
+      404
+    ]
+  }
+}

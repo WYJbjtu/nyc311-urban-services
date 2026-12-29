@@ -1,0 +1,111 @@
+.urban-atlas { --transit-ink: #244e69; --transit-tint: #eaf2f6; }
+.urban-atlas .transit-plate .plate-field { background-color: #e9eeea; }
+.transit-plate .plate-ink :is(.borough-type,.district-type) { pointer-events: all; cursor: pointer; }
+.urban-atlas .atlas-jump label { white-space: nowrap; }
+.urban-atlas .atlas-jump button { flex-shrink: 0; }
+.transit-plate .hub-label { font-size: 11px; font-weight: 600; paint-order: stroke; stroke: #fffefa; stroke-width: 3px; fill: #244e69; pointer-events: none; }
+.transit-views { display: flex; clear: both; flex-wrap: wrap; gap: .15rem; margin-bottom: .45rem; }
+.transit-views button { min-width: 0; padding: .4rem .8rem; font-size: .94rem; font-weight: 600; color: var(--transit-ink); background: none; border-color: transparent; }
+.transit-views button:hover { background: #fff; }
+.transit-views button[aria-pressed=true] { background: var(--transit-ink); color: white; }
+.urban-atlas .transit-browser { padding-block: .55rem .72rem; border-top-color: var(--transit-ink); }
+.transit-browser > small, .transit-list button small { display: block; margin: .22rem 0 0; font-size: .82rem; line-height: 1.4; }
+.transit-browser > :is(input,label) { margin-top: .6rem; }
+.transit-browser .transit-expand { width: 100%; padding: .35rem 0; border: 0; color: var(--transit-ink); font-weight: 650; text-align: start; display:flex; justify-content: space-between; gap: .5rem; }
+.transit-expand b { flex: 0 0 auto; }
+.transit-pages { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; gap: .4rem; }
+.transit-pages button { font-size: .86rem; padding: .3rem .55rem; }
+.transit-key > small { display: block; padding-top: .3rem; }
+.urban-atlas .transit-key .atlas-instruction { font-size: .94rem; font-weight: 600; color: var(--transit-ink); }
+.atlas-street .atlas-pin.pin-station span.station-demand, .atlas-street .atlas-pin.pin-interchange span.station-demand { background-color: #237a83db; border: 1px solid #084954; }
+.atlas-street .atlas-pin.pin-interchange span.station-demand:after { display: none; }
+.atlas-inspection { min-width: 0; display: grid; gap: .8rem; grid-template-columns: minmax(0,1fr); }
+.urban-atlas .atlas-sources button { padding-inline: .85rem; }
+.urban-atlas .transit-filters { grid-template-columns: 1fr 1.15fr 1fr 1.75fr auto; }
+.urban-atlas .atlas-filters + .transit-filters { margin-top: .48rem; border-color: #b6cbd6; background: #f8fbfc; }
+.transit-filters form { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: .35rem; }
+.transit-filters form button, .transit-toggle { color: var(--transit-ink); padding: .35rem .65rem; min-height: 2.5rem; font-weight: 600; font-size: .9rem; }
+.transit-toggle { min-height: 2.3rem; }
+.transit-toggle[aria-pressed=true], :is(.transit-nearby,.transit-list,.transit-options,.transit-services) button[aria-pressed=true] { background: var(--transit-tint); border-color: var(--transit-ink); color: var(--transit-ink); box-shadow: inset 3px 0 var(--transit-ink); }
+.transit-heading, .transit-nearby header { display: flex; gap: .5rem; align-items: center; justify-content: space-between; }
+.transit-heading button, .transit-nearby header button { padding: .4rem; min-width: 2.15rem; min-height: 2.15rem; border-color: var(--rule); }
+.transit-heading :is(h2,h3) { margin-block: 0; }
+.transit-nearby { margin-top: .4rem; padding: .45rem .75rem; background: white; font-size: .92rem; border: 1px solid var(--rule); border-radius: var(--radius); }
+.transit-nearby > div { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,14rem),1fr)); gap: .25rem; margin-top: .4rem; max-height: 11rem; overflow-y: auto; }
+:is(.transit-nearby > div,.transit-list,.transit-options) button { font-size: .95rem; display: block; text-align: left; padding: .42rem .55rem; width: 100%; overflow-wrap: anywhere; border-color: var(--rule); }
+:is(.transit-nearby,.transit-list,.transit-options) button:focus-visible { outline-offset: -3px; }
+:is(.transit-nearby,.transit-list,.transit-itinerary,.journey-form) small { margin: .1rem 0 0; color: var(--muted); font-size: .84rem; }
+.transit-key { margin-bottom: .4rem; }
+.transit-key > small { font-size: .82rem; color: var(--muted); }
+.urban-atlas .transit-key i { border: 0; height: .62rem; width: .62rem; border-radius: 50%; }
+.transit-key b { width: 1.1rem; border-top: 2.5px dotted #213a35; }
+.transit-key b.approximate { width: 1.8rem; border-top: 3px dashed #305897; }
+.urban-atlas .journey-jump { display: none; }
+.urban-atlas .segment-link { font-size: .88rem; min-height: 2rem; padding-inline: 0; }
+@media (min-width: 45.01rem) {
+  .atlas-workbench:has(.transit-itinerary) .atlas-stage { position: sticky; top: .5rem; }
+}
+.atlas-summary.transit-station { --source-ink: var(--transit-ink); padding-block: .75rem .3rem; }
+.transit-station :is(p,small) { margin-top: .35rem; }
+.transit-services,.transit-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin: .65rem 0; }
+:is(.transit-actions,.transit-services) button { min-height: 2.15rem; font-size: .9rem; padding: .3rem .55rem; }
+.transit-services button { font-weight: 650; color: var(--transit-ink); }
+:is(.transit-station,.transit-planner) > a { display: block; margin-bottom: .65rem; font-size: .96rem; font-weight: 600; }
+.transit-list { max-height: 16rem; overflow-y: auto; margin-top: .45rem; }
+.transit-list button { border-width: 0 0 1px; border-radius: 0; }
+.journey-form, .transit-options { display: grid; grid-template-columns: minmax(0,1fr); gap: .55rem; }
+.journey-form { margin-bottom: .6rem; }
+.journey-form > button[type=submit] { background: var(--transit-ink); color: #fff; font-weight: 600; }
+.journey-form > button[type=submit]:hover { background: #143744; }
+.journey-form > button[type=submit]:disabled { opacity: .6; cursor: progress; }
+.urban-atlas .journey-form details { border: 0; }
+.urban-atlas .journey-form summary { padding-block: .28rem; }
+.journey-pair { display: grid; gap: .45rem; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); }
+.urban-atlas .journey-form input[type=checkbox] { min-height: 1rem; width: 1rem; height: 1rem; accent-color: var(--transit-ink); }
+.journey-form :is(.journey-check,.journey-modes label) { flex-direction: row; align-items: center; gap: .5rem; padding-block: .3rem; font-weight: 450; font-size: .94rem; }
+.journey-form .journey-check { margin-top: .4rem; }
+.journey-modes { margin-bottom: .45rem; }
+.transit-itinerary { margin-bottom: .85rem; padding: .8rem 0; border-block: 1px solid var(--rule); font-size: .96rem; }
+.transit-itinerary .transit-heading + p { margin-block: .4rem; }
+.transit-itinerary ol { padding: 0; list-style: none; }
+.transit-itinerary li { border-left: 3px solid; padding-left: .6rem; margin-top: .55rem; }
+.transit-itinerary li p { margin: 0; }
+.atlas-street .atlas-pin:is(.pin-station,.pin-interchange,.pin-bus,.pin-entrance,.pin-endpoint) span {
+  display: grid; place-items: center; min-width: 0; width: 14px; height: 14px; padding: 0; border: 3px solid var(--pin);
+  background: white; border-radius: 50%; box-shadow: 0 0 0 1px #ffffffdd, 0 1px 3px #172f4026;
+}
+.atlas-street .atlas-pin.pin-endpoint span { width: 26px; height: 26px; color: white; background: var(--pin); }
+.atlas-street .atlas-pin.pin-interchange span { width: 18px; height: 18px; }
+.atlas-street .atlas-pin.pin-interchange span:after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--pin); }
+.atlas-street .atlas-pin.pin-bus span { width: 12px; height: 12px; border-radius: 3px; }
+.atlas-street .atlas-pin.pin-entrance span { width: 10px; height: 10px; border-radius: 1px; transform: rotate(45deg); border-width: 2px; }
+.atlas-street .atlas-pin:is(.pin-station,.pin-interchange,.pin-bus,.pin-entrance):is(:hover,.current,:focus-visible) span { box-shadow: 0 0 0 2px white, 0 0 0 4px #143744; }
+.urban-atlas .transit-point:is(:hover,:focus-visible) { stroke: #182a2e; stroke-width: 3.5px; }
+@media(max-width: 67rem) {
+  .urban-atlas .atlas-sources button { padding-inline: .5rem; font-size: .92rem; }
+  .urban-atlas .atlas-sources button svg { display: none; }
+  .urban-atlas .atlas-filters.transit-filters { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr); }
+  .transit-filters form:last-of-type { grid-column: span 2; }
+  .urban-atlas .atlas-filters.transit-filters .atlas-reset { justify-self: end; }
+}
+@media(max-width: 48rem) {
+  .urban-atlas .atlas-sources > div { display: none; }
+  .urban-atlas .atlas-sources > label { display: flex; flex-direction: row; align-items: center; gap: .4rem; }
+  .urban-atlas .atlas-sources select { width: auto; }
+}
+@media(max-width: 34rem) {
+  .transit-views { display: grid; grid-template-columns: 1fr 1fr; }
+  .transit-views button { padding-inline: .35rem; }
+}
+@media(max-width: 45rem) {
+  .research-shell .urban-atlas .atlas-filters.transit-filters { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .transit-filters form:first-of-type { grid-column: 1 / -1; grid-row: 2; margin-right: 3.8rem; }
+  .transit-filters .atlas-reset { grid-column: 2; grid-row: 2; }
+  .urban-atlas .journey-jump { display: inline-flex; min-height: 2.35rem; font-size: .9rem; padding-inline: .45rem; }
+  .urban-atlas .transit-itinerary .journey-jump { margin-top: .65rem; }
+  .transit-filters form:last-of-type { grid-column: 1 / -1; }
+  .urban-atlas .transit-filters form button { padding-inline: .35rem; }
+  .urban-atlas .atlas-jump { flex-wrap: wrap; }
+  .urban-atlas .atlas-jump:has(label + label) :is(.transit-toggle,.journey-jump) { flex-basis: 100%; }
+  .transit-nearby > div { max-height: 9rem; }
+}

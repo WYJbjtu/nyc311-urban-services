@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { numberLabel, t } from '../i18n';
 import { getJson, isObject } from './client';
 import { useQuery } from './useQuery';
 
@@ -59,9 +60,9 @@ export interface Options {
   agencies: string[];
 }
 export type Params = Record<string, string>;
-export const format = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
-export const text = (v: string | null | undefined) => v ?? 'Not reported';
-export const wall = (v: string | null | undefined) => v?.replace('T', ' ') ?? 'Not recorded';
+export const format = (v: number) => numberLabel(v);
+export const text = (v: string | null | undefined) => v ?? t('Not reported');
+export const wall = (v: string | null | undefined) => v?.replace('T', ' ') ?? t('Not recorded');
 export function useApi<T>(route: string, params: Params, decode: (v: unknown) => T) {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '')).toString();
   return useQuery(

@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { useStreetMap } from './useStreetMap';
 import { interior, type Atlas, type Area } from '../analysis/cartography';
-import { boroughs, href, type Scope } from '../analysis/scope';
-import { format, groupRows, text, useApi, type Params, type Region } from '../api/atlas';
+import { href, type Scope } from '../analysis/scope';
+import { categoryLabel, t, useLanguage } from '../i18n';
+import { format, groupRows, useApi, type Params, type Region } from '../api/atlas';
 import { QueryResult } from './QueryResult';
 
 function DistrictCard({ row, v, p, close }: { row: Region; v: Scope; p: Params; close: () => void }) {
@@ -26,39 +27,39 @@ function DistrictCard({ row, v, p, close }: { row: Region; v: Scope; p: Params; 
     return () => document.removeEventListener('keydown', escape, true);
   }, [close]);
   return (
-    <section role="dialog" aria-label="District summary" className="district-card">
+    <section role="dialog" aria-label={t('District summary')} className="district-card">
       <div className="section-head">
-        <small>Reported area · district total</small>
-        <button ref={dismiss} onClick={close} aria-label="Close district summary">
+        <small>{t('Reported area · district total')}</small>
+        <button ref={dismiss} onClick={close} aria-label={t('Close district summary')}>
           ×
         </button>
       </div>
       <h3>
-        {boroughs.find((b) => b.toUpperCase() === v.borough)} · District {row.district! % 100}
+        {t(v.borough)} · {t('District {number}', { number: row.district! % 100 })}
       </h3>
       <strong className="card-total">
-        {format(row.count)} <small>requests</small>
+        {format(row.count)} <small>{t('requests')}</small>
       </strong>
       <QueryResult query={q}>
         {(rows) => (
           <p>
-            Top problem · <strong>{text(rows[0]?.label)}</strong>
+            {t('Top problem')} · <strong>{categoryLabel(rows[0]?.label)}</strong>
           </p>
         )}
       </QueryResult>
       <dl>
         <div>
-          <dt>Currently closed</dt>
+          <dt>{t('Currently closed')}</dt>
           <dd>{row.closed_percent === null ? '—' : format(row.closed_percent) + '%'}</dd>
         </div>
         <div>
-          <dt>Median closure</dt>
-          <dd>{row.hours === null ? '—' : format(row.hours) + ' h'}</dd>
+          <dt>{t('Median closure')}</dt>
+          <dd>{row.hours === null ? '—' : t('{hours} h', { hours: format(row.hours) })}</dd>
         </div>
       </dl>
       <div className="card-actions">
-        <a href={href('detailed-search', scope)}>View requests</a>
-        <a href={href('quick-analysis', scope)}>Open in Quick Analysis</a>
+        <a href={href('detailed-search', scope)}>{t('View requests')}</a>
+        <a href={href('quick-analysis', scope)}>{t('Open in Quick Analysis')}</a>
       </div>
     </section>
   );
@@ -78,6 +79,7 @@ export function LocalMap({
   fill: (f: Area) => string;
   choose: (b: string, d: string) => void;
 }) {
+  const language = useLanguage();
   const trigger = useRef<HTMLElement | null>(null);
   const [card, open] = useState<number | null>(null);
   const selected = geo.features.find(
@@ -93,7 +95,7 @@ export function LocalMap({
       const { borough, district } = f.properties;
       if (borough !== v.borough || district === null) continue;
       const active = String(district) === v.district,
-        name = `District ${district % 100}`;
+        name = t('District {number}', { number: district % 100 });
       const poly = L.geoJSON(f, {
         style: {
           color: active ? '#244c42' : '#84968d',
@@ -109,9 +111,10 @@ export function LocalMap({
       const [lng, lat] = interior(f);
       const badge = document.createElement('span');
       badge.textContent = format(row.count);
+      const title = t('{name}: {count} requests', { name, count: format(row.count) });
       const marker = L.marker([lat, lng], {
         keyboard: true,
-        title: `${name}: ${format(row.count)} requests`,
+        title,
         zIndexOffset: active ? 500 : 0,
         icon: L.divIcon({
           className: 'district-count' + (active ? ' current' : ''),
@@ -122,7 +125,7 @@ export function LocalMap({
       }).addTo(g);
       marker
         .getElement()
-        ?.setAttribute('aria-label', `${name}: ${format(row.count)} requests. Open district summary`);
+        ?.setAttribute('aria-label', `${title}. ${t('Open district summary')}`);
       const activate = () => {
         trigger.current = marker.getElement() ?? null;
         open(district);
@@ -140,19 +143,19 @@ export function LocalMap({
     return () => {
       g.remove();
     };
-  }, [geo, selected, v.borough, v.district, fill, choose, rows]);
+  }, [geo, selected, v.borough, v.district, fill, choose, rows, language]);
   // Unmapped board groups also carry null. Null card means closed, not an unmapped area.
   const row = card === null ? undefined : rows?.find((r) => r.district === card);
   return (
     <>
       <div className="local-sheet">
         <header>
-          <span className="plate-number">Plate 03</span>
-          <strong>Street context</strong>
-          <small>District totals</small>
+          <span className="plate-number">{t('Plate 03')}</span>
+          <strong>{t('Street context')}</strong>
+          <small>{t('District totals')}</small>
         </header>
         <div className="local-field">
-          <div ref={ref} className="atlas-map" aria-label="Street map with district summary markers" />
+          <div ref={ref} className="atlas-map" aria-label={t('Street map with district summary markers')} />
           {row && (
             <DistrictCard
               row={row}
@@ -167,12 +170,11 @@ export function LocalMap({
         </div>
       </div>
       <small className="map-key">
-        Numbered labels are whole reported districts, not incident clusters. Select a number for its
-        summary.
+        {t('Numbered labels are whole reported districts, not incident clusters. Select a number for its summary.')}
       </small>
       {tileError && (
         <small role="status">
-          Some street tiles are unavailable. District boundaries are independent of street tiles.
+          {t('Some street tiles are unavailable. District boundaries are independent of street tiles.')}
         </small>
       )}
     </>

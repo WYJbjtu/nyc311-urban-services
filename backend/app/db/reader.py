@@ -7,6 +7,7 @@ from subprocess import SubprocessError
 import psycopg
 import sqlalchemy as sa
 
+from backend.app.db import edition
 from backend.app.db.config import database_url
 from backend.app.db.migration_target import project_cluster
 
@@ -19,7 +20,7 @@ class DatabaseUnavailable(Exception):
 
 
 class QueryTimeout(DatabaseUnavailable):
-    """PostgreSQL canceled a read inside the fixed budget."""
+    """The active reader interrupted a query at the fixed deadline."""
 
 
 class SchemaUnavailable(Exception):
@@ -27,6 +28,10 @@ class SchemaUnavailable(Exception):
 
 
 def create_pool() -> sa.Engine:
+    if edition.research():
+        from backend.app.db.research import pool
+
+        return pool()
     url = database_url()
     if url.port != 15439 or not url.password:
         raise ValueError("The API requires the approved local endpoint")
@@ -81,6 +86,14 @@ class Reader:
         if self.engine is None:
             raise DatabaseUnavailable
         try:
+            if self.engine.url.drivername == "duckdb":
+                from backend.app.db.research import snapshot
+
+                with snapshot(self.engine) as conn:
+                    yield conn
+                return
+            if edition.research():
+                raise DatabaseUnavailable  # No academic fallback in the research profile.
             with self.engine.begin() as conn:
                 # Parameter selectivity varies by months and reported region. Re-plan
                 # prepared reads with their actual values (no forced access method).

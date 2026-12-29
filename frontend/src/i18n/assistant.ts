@@ -1,0 +1,122 @@
+import { labelsFor, currentLanguage } from '../i18n';
+import historyNotes from './historyNotes';
+
+// Assistant cards are receipts, not an open Live Service view. Translate only
+// known structured status labels, never provider content or model prose.
+export function transitNote(note: string, language = currentLanguage()) {
+  const { t } = labelsFor(language);
+  if (language === 'en') return note;
+  // Historical notes may combine multiple published sentences in one key.
+  const translated = Object.entries(historyNotes).reduce((text, [source, label]) =>
+    source.endsWith('.') ? text.replace(source, label) : text, note);
+  return translated.split(/(?<=[.。]) /).map(sentence => {
+    const radius = sentence.match(/^Within (\d+) m straight-line distance, not walking distance\.$/);
+    if (radius) return `直线距离 ${radius[1]} 米以内，非步行距离。`;
+    if (/^(?:trips|alerts|outages|equipment): /.test(sentence)) {
+      return sentence.split(', ').map(pair => pair.split(': ').map(key => t(key)).join('：')).join('、');
+    }
+    return t(sentence);
+  }).join(' ');
+}
+
+export default {
+  'No verified walking access from this origin.': '未找到从该起点接入公共交通网络的可核实步行路径。',
+  'No verified walking access to this destination.': '未找到从公共交通网络到该目的地的可核实步行路径。',
+  'No matching scheduled service for this date and time.': '该日期和时间无符合条件的计划班次。',
+  'No access within 1 km. Checked walking connections up to 2.5 km per end.': '1 公里内无法接驳，已将两端各自的步行接驳范围扩大至 2.5 公里。',
+  'Evidence & run details': '查看依据与运行记录',
+  'Periods compared': '时段对比', 'Different stations across periods': '各时段采用了不同的观测站',
+  'Previous page': '上一页', 'Next page': '下一页', 'More options': '更多选项',
+  'Walking': '步行', 'Riding': '乘车', 'Waiting': '等待',
+  'Fastest option per destination': '各目的地最快方案',
+  'Journey options': '行程方案', 'Line and direction': '线路及方向',
+  'Trip details': '行程详情', 'Scope & priorities': '范围与优先级',
+  'Local market comparison omitted from print.': '含本地市场资料的回答仅限本机查看，打印时已省略。',
+  'Meet the boroughs': '认识纽约五区',
+  'Change in requests': '请求量变化', 'Change in rate': '标准化数值变化', 'Relative change (%)': '相对变化（%）',
+  'Rank by change in requests': '请求增量排名', 'Rank by change in rate': '标准化增量排名',
+  'Raw rank gain over time': '按总量较上期上升名次', 'Rate rank gain over time': '按标准化数值较上期上升名次',
+  'Rank gain after normalizing changes': '增量标准化后上升的名次',
+  'Rank gain after normalization': '标准化后上升名次', 'Rank by increase: raw → rate': '增量排名：总量 → 标准化',
+  'Change in requests vs change in rate': '请求量与标准化数值的变化',
+  'Later minus earlier, using one survey base. Rank 1 is the largest signed change, not the highest level.': '后期减前期，分母采用同一版调查估计值。按增量从高到低排名，不按绝对值或本期总量排名。',
+  'I’m new to NYC. What stands out about the mix of 311 requests in each borough?': '我刚来纽约，各行政区的 311 请求主要集中在哪些问题上？',
+  'Subway reliability': '地铁运营可靠性',
+  'How has the 7 train performed over the past year? Compare journey times and major incidents.': '过去一年地铁 7 号线的运营表现怎么样？请比较行程时间和重大事件。',
+  'Before signing a lease': '租房前先比较',
+  'I have $2,000 a month for rent and want a commute of at most 40 minutes to Columbia University. Compare noise, heat and transit reliability.': '每月租房预算 2,000 美元，希望到哥伦比亚大学通勤不超过 40 分钟，请比较噪音、供暖和交通可靠性。',
+  'Fast · Flash': '快速 · Flash', 'Thinking · Flash High': '思考 · Flash 高强度',
+  'Deep Analysis · V4 Pro High': '深度分析 · V4 Pro 高强度', 'Adaptive · Experimental': '自适应 · 实验性',
+  'Aligning both periods and checking the net change…': '正在对齐两个时段的分组，核对净变化…',
+  'Looking up public places and checking nearby areas…': '正在查找公共地点，核对周边区域…',
+  'Checking station coverage and observation dates…': '正在核对气象站覆盖范围和观测日期…',
+  'Checking survey estimates and statistical universes…': '正在核对人口、住房估计与统计口径…',
+  'Checking HPD housing violations and buildings…': '正在汇总 HPD 住房违规和楼栋数据…',
+  'Checking transit services in New York…': '正在核对纽约公共交通信息…',
+  'Checking rent measures, periods and costs…': '正在核对租金口径、时段与费用…',
+  'Checking earlier findings…': '正在核对上次的发现…', 'Calculating differences…': '正在计算差异…',
+  'Rechecking scope and evidence…': '正在核对分析范围与证据…', 'Examining the results…': '正在分析汇总结果…',
+  'Checking cited values…': '正在核对引用的数据…', 'Reading your question…': '正在阅读你的问题…',
+  'Aggregating historical requests · {groups}…': '正在汇总历史请求 · {groups}…',
+  'Received {n} verified result sets': '已核实 {n} 组结果',
+  'Coverage not yet verified': '数据覆盖范围尚未核验', '{first} to {last}': '{first} 至 {last}',
+  '311 · Complete months: {span}': '311 · 完整月份：{span}', 'Partial: {months}': '不完整月份：{months}',
+  'Conversation expired. Start a new conversation.': '对话已过期，请新建对话。',
+  'No complete response was received.': '未收到完整答复。',
+  'Assistant disabled: {reason}.': '助手未启用：{reason}。', 'configuration unavailable': '配置不可用',
+  'NYC 311 · Transit · Rents · HPD · Weather · ACS 2020–24 & 2025': '纽约 311 · 公共交通 · 租金 · HPD · 天气 · ACS 2020–24 和 2025',
+  'Dataset coverage': '数据覆盖范围', 'New conversation': '新建对话', 'Conversation': '对话',
+  'What do you want to understand about New York?': '你想了解纽约的哪些情况？',
+  'Compare commutes, rents and housing violations using published statistics, not live listings. Use public place names, not home addresses.': '用已发布的统计数据比较通勤、租金和住房违规，不提供实时房源。请使用公共地名，不要输入住址。',
+  'Retry': '重试', 'Explain simply': '简单解释', '{seconds}s': '{seconds} 秒',
+  'Could you explain what matters most in simpler terms, with fewer numbers?': '能少列些数字，简单解释最重要的区别吗？',
+  'Clarify your question': '补充问题信息', 'Ask a follow-up': '继续追问', 'Your question': '你的问题',
+  'Ask a follow-up or change the scope…': '继续追问，或更改分析范围…', 'Ask in English or Chinese…': '用中文或英文提问…',
+  'Model': '模型', 'Server default': '服务器默认设置', 'Cancel': '取消', 'Send': '发送',
+  observe: '观察模式', disabled: '关闭', low: '低', high: '高', max: '最高', 'thinking {effort}': '思考强度：{effort}',
+  'Adaptive: may switch to Thinking or Deep Analysis for complex or stalled work': '自适应：复杂任务或执行受阻时可能切换至思考或深度分析',
+  'Paid calls send your question, analysis context and public aggregates. Public venue names may go to NYC GeoSearch. Don’t enter private data.': '付费调用会发送你的问题、分析上下文和公开汇总数据。公共场所名称可能会发送给 NYC GeoSearch。请勿输入隐私信息。',
+  'Select itinerary': '选择行程', 'Schematic. Dotted walks, dashed approximations, no indoor paths.': '行程示意。点线表示步行，虚线表示近似走向，室内通道未绘出。',
+  'Drawing itinerary…': '正在绘制行程…', 'Map could not be verified. Check the edition in Explore.': '无法按原时刻表复现地图，请在探索地图中核对版本。',
+  'min': '分钟', 'm': '米', 'km': '公里', 'Scheduled legs': '分段时刻', 'towards': '往',
+  'Walk {walk} · wait {wait} · ride {ride} min · {transfers} transfer': '步行 {walk} · 等候 {wait} · 乘车 {ride} 分钟 · 换乘 {transfers} 次',
+  'Walk {walk} · wait {wait} · ride {ride} min · {transfers} transfers': '步行 {walk} · 等候 {wait} · 乘车 {ride} 分钟 · 换乘 {transfers} 次',
+  'wait before boarding': '上车前等候', 'View this journey in Explore': '在探索地图中查看此行程',
+  '{n} public anchors checked · ✓ all three departures within {limit} min. Open an anchor to plan the first sample.': '已筛查 {n} 个公共参考点。✓ 表示三个出发时刻均可在 {limit} 分钟内到达。选择参考点查看第一个时刻的行程。',
+  'Transit table': '交通对比', 'Area · anchor': '地区 · 参考点', 'Name': '名称', 'Stops': '站点', 'Routes': '线路', 'Trips': '班次',
+  'Median min': '中位数（分钟）', 'Depart +0 / 15 / 30 min': '出发 +0 / 15 / 30 分钟', 'All services · max transfers': '各样本线路 · 最多换乘次数',
+  'Local median asking rent': '当地挂牌月租中位数', 'District HPD / 100 buildings': '辖区 HPD 违规数 / 百栋', 'Mode · services': '方式 · 线路',
+  'Straight-line': '直线距离', 'Studio': '开间', 'All': '全部', '{n} BR': '{n} 卧', 'CD {district}': '社区辖区 {district}',
+  'selected violations': '所选违规', 'requests': '请求数', 'District context, not a building score.': '仅供了解辖区情况，不代表楼栋评级。',
+  'Scheduled transit': '计划班次', 'Not live': '非实时', 'No result with these constraints and coverage.': '在所选条件和数据范围内未找到结果。',
+  'Edition & coverage': '版本与覆盖范围',
+  'Public transit reference point; district context, not a catchment.': '公共交通参考点；反映辖区情况，不表示服务半径。',
+  'Scheduled only, not live.': '仅为计划班次，非实时。',
+  'GTFS record counts, including platforms.': 'GTFS 记录数，包括站台。',
+  'Regular and supplemented subway are alternatives, not simultaneous service.': '地铁常规和补充时刻表择一使用，不是同时运行的班次。',
+  'Date spans are not daily service.': '有效期内不一定每天有班次。',
+  'Straight-line proximity only, not walking distance.': '仅表示直线距离，不是步行距离。', 'Scheduled, not live.': '计划班次，非实时。',
+  'Showing the first rows only, not summary totals.': '仅显示前几行，不代表全部汇总值。',
+  'New York snapshot only.': '仅为查询时的纽约交通快照。', 'Not guaranteed accurate, complete or timely.': '无法保证信息准确、完整或及时。',
+  'Line alerts need not affect this stop.': '线路提醒不一定影响本站。', 'Equipment publication time unverified.': '设备信息的发布时间未经核实。',
+  'Unsupported service.': '暂不支持该服务。',
+  'Matched months': '可比月份数', 'Scheduled trips': '计划班次数', 'Reported passenger trips': '报告的乘客人次',
+  'All periods': '全部时段',
+  'trips': '班次', 'alerts': '服务提醒', 'equipment': '设备', 'outages': '设备停运',
+  'unchecked': '尚未查询', 'current': '查询时有效', 'stale': '已过期', 'untimed': '时间未核实',
+  'unavailable': '暂无数据', 'invalid': '无法解析', 'rate_limited': '请求受限', 'key_required': '需要访问密钥',
+  'missing_key': '未配置访问密钥', 'invalid_model': '模型配置无效', 'invalid_reasoning': '思考强度配置无效',
+  'approval': '未获授权', 'authentication': '身份验证失败', 'missing_meter': '未配置用量记录',
+  'Historical ridership': '历史客流', 'Historical reliability': '历史运营表现', 'Service snapshot': '服务快照',
+  'Checked {time} · New York time. Refresh in Live Service for current information.': '查询于 {time}（纽约时间）。请在实时服务中刷新查看最新情况。',
+  'Service or location': '线路或地点', 'Direction': '方向', 'Predicted arrival': '预计到达', 'Predicted departure': '预计出发',
+  'Feed time': '来源更新时间', 'Predictions': '预计到发', 'Service alerts': '运营通知', 'Cancellations': '已取消班次', 'Equipment outages': '设备停运',
+  'Time not reported': '未报告时间', 'Weekday': '工作日', 'Weekend': '周末', 'Peak': '高峰', 'Off-peak': '非高峰',
+  'Passenger demand': '客流人次', 'Transfer entries': '换乘人次', 'Mean per observed day': '有记录日期的日均值', 'Observed days': '观测天数', 'Hour (NYC)': '小时（纽约时间）',
+  'Previous year': '上年同期', 'YoY change': '同比变化', 'Customer journey time performance': '乘客行程准时率', 'Terminal on-time performance': '列车终点到达准时率',
+  'Additional waiting (min)': '额外等候（分钟）', 'Additional travel (min)': '额外乘车（分钟）', 'Additional journey (min)': '额外行程（分钟）',
+  'Delay-causing incidents': '导致延误的事件', 'Major incidents': '重大事件',
+  'Period or location': '时段或地点', 'Service or category': '线路或类别',
+  'Demand counts rides, not unique passengers or crowding. Transfers are not added to ridership.': '客流以人次计，不代表独立乘客人数或拥挤程度。换乘人次不另加到客流中。',
+  'Historical route metrics are not predictions for an individual journey.': '历史线路指标不能预测某次行程的实际表现。',
+};

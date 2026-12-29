@@ -1,0 +1,17 @@
+[
+  {"id":"hu01","thread":"board","question":"请把布朗克斯第二区在2025年8月收到的各类公共服务请求按数量排序，列出前三类。"},
+  {"id":"hu02","thread":"board","question":"换成六月呢？"},
+  {"id":"hu03","thread":"board","question":"同一时期，这个区有多少条请求？不分类。"},
+  {"id":"hu04","question":"Between March 9 and March 17, 2025, inclusive, what was the volume of 311 reports in Staten Island?"},
+  {"id":"hu05","question":"2025年2月，曼哈顿与皇后区各有多少投诉？请对比一下。"},
+  {"id":"hu06","question":"Which four agencies fielded the most requests across New York City during May 2025?"},
+  {"id":"hu07","question":"从2025年4月28日到5月3日，布鲁克林每天收到多少条请求？"},
+  {"id":"hu08","question":"For community board 6 in Queens, what was the median time to close a request filed in April 2025?"},
+  {"id":"hu09","thread":"filter","question":"2025年3月，曼哈顿有多少条违章停车投诉？"},
+  {"id":"hu10","thread":"filter","question":"Keep the period and problem, but switch to the Bronx."},
+  {"id":"hu11","question":"2025年8月，皇后区的噪声投诉总共有几条？"},
+  {"id":"hu12","question":"How many 311 reports came from Community District 3 during May 2025?"},
+  {"id":"hu13","question":"全市从2024年12月30日到2025年1月2日一共接到多少条请求？数据完整吗？"},
+  {"id":"hu14","question":"What was the citywide request tally for the first week of January 2026 (Jan 1–7)?"},
+  {"id":"hu15","question":"帮我查一下2025年6月布鲁克林的平均房价。"}
+]

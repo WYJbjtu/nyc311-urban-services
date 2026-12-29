@@ -1,4 +1,5 @@
 import { getJson, isObject, Unavailable } from '../api/client';
+import { categoryLabel } from '../i18n';
 
 export interface ProblemFacet { total: number; counts: Map<string, number> }
 
@@ -34,6 +35,7 @@ export function rankedOptions(facet: ProblemFacet, selected: string, search: str
   const options = new Map(facet.counts);
   if (selected && !options.has(selected)) options.set(selected, 0);
   const term = search.trim().toLocaleLowerCase('en-US');
-  return [...options].filter(([label]) => label === selected || label.toLocaleLowerCase('en-US').includes(term))
+  return [...options].filter(([label]) => label === selected || label.toLocaleLowerCase('en-US').includes(term) ||
+    categoryLabel(label).toLocaleLowerCase('en-US').includes(term))
     .sort(([a, ac], [b, bc]) => bc - ac || alphabetical.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0));
 }

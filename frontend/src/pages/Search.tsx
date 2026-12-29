@@ -6,7 +6,9 @@ import type { Snapshot } from '../api/snapshot';
 import { cohortCaption, Filters } from '../components/Filters';
 import { Table } from '../components/Report';
 import { QueryResult } from '../components/QueryResult';
-const detailText = (r: RequestRow) => (r.detail_withheld ? 'Not released' : text(r.problem_detail));
+import { categoryLabel, t } from '../i18n';
+
+const detailText = (r: RequestRow) => t(r.detail_withheld ? 'Not released' : text(r.problem_detail));
 function Detail({ id, close }: { id: string; close: () => void }) {
   const q = useApi(`requests/${id}`, {}, record);
   const ref = useRef<HTMLDialogElement>(null);
@@ -18,8 +20,8 @@ function Detail({ id, close }: { id: string; close: () => void }) {
   return (
     <dialog ref={ref} onCancel={close} aria-labelledby="detail-heading" className="detail-dialog">
       <div className="section-head">
-        <h2 id="detail-heading">Request details</h2>
-        <button onClick={close} aria-label="Close details">
+        <h2 id="detail-heading">{t('Request details')}</h2>
+        <button onClick={close} aria-label={t('Close details')}>
           <X size={16} />
         </button>
       </div>
@@ -40,8 +42,10 @@ function Detail({ id, close }: { id: string; close: () => void }) {
               'Submission channel': r.submission_channel,
             }).map(([k, val]) => (
               <div key={k}>
-                <dt>{k}</dt>
-                <dd>{text(val)}</dd>
+                <dt>{t(k)}</dt>
+                <dd>{k === 'Problem category' ? categoryLabel(val) : k === 'Request identifier' && val ? val : t(text(val))}
+                  {k === 'Problem category' && val && val !== categoryLabel(val) && <small> · {val}</small>}
+                </dd>
               </div>
             ))}
           </dl>
@@ -55,18 +59,19 @@ function Results({ p }: { p: Params }) {
   const [id, select] = useState('');
   const q = useApi('requests', { ...p, limit: '25', cursor: cursors.at(-1)! }, page);
   return (
-    <section className="sheet report-sheet">
+    <section className="sheet report-sheet request-results">
       <div className="section-head">
-        <h2>Service requests</h2>
-        <small>Newest creation first</small>
+        <h2>{t('Service requests')}</h2>
+        <small>{t('Newest first · fixed order across pages')}</small>
       </div>
       <QueryResult query={q}>
         {(r) => (
           <>
             {!r.items.length ? (
-              <p>No matching records in the available data.</p>
+              <p role="status">{t('No matching records in the available data.')}</p>
             ) : (
               <Table
+                key={cursors.length}
                 caption="Select an identifier for details"
                 columns={[
                   'Request identifier',
@@ -82,30 +87,30 @@ function Results({ p }: { p: Params }) {
                     {row.external_request_id}
                   </button>,
                   <>
-                    {text(row.category_label)}
+                    {categoryLabel(row.category_label)}
                     <small>{detailText(row)}</small>
                   </>,
-                  text(row.administrative_area),
-                  text(row.agency_display_name ?? row.agency_code),
-                  wall(row.created_at),
-                  text(row.status),
-                  wall(row.closed_at),
+                  t(text(row.administrative_area)),
+                  t(text(row.agency_display_name ?? row.agency_code)),
+                  t(wall(row.created_at)),
+                  t(text(row.status)),
+                  t(wall(row.closed_at)),
                 ])}
               />
             )}
             <div className="pager">
               <button disabled={cursors.length === 1} onClick={() => set(cursors.slice(0, -1))}>
                 <ChevronLeft size={15} />
-                Previous
+                {t('Previous')}
               </button>
-              <span>
-                Page {cursors.length} · {r.items.length} shown
+              <span role="status">
+                {t('Page {page} · {count} shown', { page: cursors.length, count: r.items.length })}
               </span>
               <button
                 disabled={!r.next_cursor}
                 onClick={() => r.next_cursor && set([...cursors, r.next_cursor])}
               >
-                Next
+                {t('Next')}
                 <ChevronRight size={15} />
               </button>
             </div>
@@ -113,7 +118,7 @@ function Results({ p }: { p: Params }) {
         )}
       </QueryResult>
       {q.state.kind === 'error' && cursors.length > 1 && (
-        <button onClick={() => set([''])}>Restart from first page</button>
+        <button onClick={() => set([''])}>{t('Restart from first page')}</button>
       )}
       {id && <Detail id={id} close={() => select('')} />}
     </section>
@@ -134,7 +139,7 @@ export function SearchPage({ v, snapshot }: { v: Scope; snapshot: Snapshot }) {
       />
       {p && (
         <>
-          <p className="scope-note">Applied · {cohortCaption(v)}</p>
+          <p className="scope-note">{t('Applied')} · {cohortCaption(v)}</p>
           <Results key={JSON.stringify(p)} p={p} />
         </>
       )}

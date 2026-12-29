@@ -38,7 +38,7 @@ The last command is the exact **foreground start command** for both platforms. T
 uv run --locked python -m scripts.cityquery stop
 ```
 
-Stop uses a private per-instance file under `.local/cityquery-server/` to signal the owning server and waits for acknowledgement. No HTTP shutdown endpoint, PID killing, port-owner killing, or Docker stop command. It does not stop the database or the development servers. After an unclean exit, inspect port ownership; a new start can supersede a stale control record **only after acquiring the listener**. For an update: close any tunnel, stop the app, rebuild, start again, repeat local checks. Assets are snapshotted at startup; don't edit a live build expecting hot reload. Original Vite development commands on 5173/8000 remain in the [README](../README.md).
+Stop uses a private per-instance file under `.local/cityquery-server/` to signal the owning server and waits for acknowledgement. No HTTP shutdown endpoint, PID killing, port-owner killing, or Docker stop command. It does not stop the database or the development servers. After an unclean exit, inspect port ownership; a new start can supersede a stale control record **only after acquiring the listener**. For an update: close any tunnel, stop the app, rebuild, start again, repeat local checks. Assets are snapshotted at startup; don't edit a live build expecting hot reload. Original Vite development commands on 5173/8000 remain in the [README](https://github.com/WYJbjtu/nyc311-urban-services/blob/f15d73158f6913f96117943d42e1f007f7923b7c/README.md).
 
 ## Security boundary
 

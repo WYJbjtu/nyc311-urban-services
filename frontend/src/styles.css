@@ -1136,3 +1136,45 @@ summary {
     gap: 0.65rem;
   }
 }
+
+/* The application frame belongs to the city, not to any one analytical layer. */
+.research-shell {
+  --canvas: #f3f4f1;
+  --ink: #1e3734;
+  --rule: #d2dad6;
+  --accent-text: #20695c;
+  background: var(--canvas);
+}
+.research-shell .masthead { border-color: #22675c; }
+.research-shell .masthead-row { min-height: 3.35rem; }
+.research-shell .edition { color: var(--muted); font-weight: 500; }
+.research-shell .brand { font-size: 1.7rem; }
+.research-shell .primary-nav ul { flex-wrap: wrap; gap: 0 clamp(.35rem, 1.8vw, 1.8rem); }
+.research-shell .primary-nav a { min-height: 2.65rem; white-space: nowrap; }
+.research-shell .primary-nav [aria-current] { color: #14584e; }
+.research-shell .workspace { padding-block: 1.15rem 2.2rem; }
+.research-shell .workspace > h1 { font-size: 1.85rem; margin-bottom: .85rem; }
+.research-shell .workspace:focus { outline: none; }
+.research-shell .workspace:focus-visible > h1 { text-decoration: underline 2px var(--accent); text-underline-offset: .2em; }
+.research-shell .skip-link { z-index: 1200; }
+.research-shell .workspace :is(select, input) { max-width: 100%; min-width: 0; }
+.research-shell .workspace :is(select, input, .picker > summary) { border-color: #889b93; border-radius: 4px; }
+@media (max-width: 63rem) {
+  .research-shell .primary-nav ul { justify-content: space-between; gap: 0; }
+  .research-shell .primary-nav a { gap: .3rem; padding-inline: .2rem; font-size: .9rem; }
+}
+@media (max-width: 50rem) {
+  .research-shell:not(:has(.ai-layout)) .primary-nav a svg { display: none; }
+}
+@media (max-width: 43rem) {
+  .research-shell .primary-nav ul { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .research-shell .primary-nav a { min-height: 2.25rem; font-size: clamp(.79rem,3.5vw,.92rem); justify-content: center; }
+  .research-shell:not(:has(.ai-layout)) .primary-nav li:last-child { margin: 0; }
+  .research-shell .workspace { padding-block: .85rem 1.4rem; }
+  .research-shell .workspace > h1 { font-size: 1.55rem; }
+  .research-shell .edition { display: none; }
+  .research-shell .brand { font-size: 1.45rem; }
+  .research-shell .masthead-row { min-height: 3rem; }
+  .research-shell .connection { font-size: .8rem; }
+  .research-shell button.refresh { min-width: 2.2rem; min-height: 2.2rem; }
+}

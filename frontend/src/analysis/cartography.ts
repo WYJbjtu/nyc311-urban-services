@@ -1,6 +1,8 @@
 import type { Feature, FeatureCollection, MultiPolygon, Polygon, Position } from 'geojson';
 
-export type Area = Feature<MultiPolygon | Polygon, { borough: string; district: number | null }>;
+// Native code names the rendered geometry. A district number can be a navigation
+// anchor for a reviewed CDTA crosswalk; it is never its statistical join key.
+export type Area = Feature<MultiPolygon | Polygon, { borough: string; district: number | null; native?: string; name?: string }>;
 export type Atlas = FeatureCollection<Area['geometry'], Area['properties']>;
 export type XY = [number, number];
 const polygons = (f: Area) =>

@@ -1,0 +1,26 @@
+.atlas-summary { min-width: 0; padding: 1.05rem 1.2rem .65rem; background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--source-ink); border-radius: var(--radius); overflow-wrap: anywhere; }
+.atlas-eyebrow { font-size: .78rem; font-weight: 650; letter-spacing: .075em; color: var(--source-ink); text-transform: uppercase; }
+.atlas-summary h2 { margin: .25rem 0; font-size: 1.5rem; line-height: 1.16; }
+.atlas-measure { margin: .65rem 0; line-height: 1.22; }
+.atlas-measure strong { display: inline-block; font-weight: 600; color: var(--source-ink); font-size: clamp(1.7rem,2.5vw,2.18rem); margin-right: .5rem; letter-spacing: -.025em; }
+.atlas-measure small, .atlas-summary header small { display: block; margin-top: .28rem; }
+.atlas-summary .atlas-context { border-left: 2px solid var(--source-ink); padding-left: .6rem; margin-block: .75rem; }
+.atlas-lookup { margin: .9rem 0; }
+.atlas-lookup p { margin: .3rem 0; }
+.atlas-summary .card-actions { gap: .45rem; margin: .85rem 0; }
+.atlas-summary .card-actions a { padding: .42rem .68rem; font-size: .91rem; display: inline-flex; align-items: center; gap: .4rem; }
+.atlas-ranking { border-top: 1px solid var(--rule); padding: .8rem 0; }
+.atlas-ranking h3 { margin: 0 0 .4rem; font-size: 1rem; font-weight: 600; justify-content: space-between; }
+.atlas-ranking h3 small { font-weight: 400; text-align: right; }
+.atlas-ranking label { margin: .6rem 0; }
+.atlas-index-list { max-height: 17.5rem; overflow: auto; }
+.atlas-index-list button { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(1rem,1fr) minmax(3.8rem,auto) .9rem; width: 100%; text-align: left; border: 0; border-radius: 0; border-bottom: 1px solid #e6ebe8; min-height: 2.6rem; font-size: .93rem; padding: .4rem .25rem; }
+.atlas-index-list button b { font-weight: 600; text-align: right; }
+.atlas-index-list button:focus-visible { outline-offset: -3px; }
+.atlas-index-list button:is(.active,[aria-current]) { background: color-mix(in srgb,var(--source-ink) 7%, white); box-shadow: inset 3px 0 var(--source-ink); padding-left: .52rem; }
+.atlas-meter { display: block; height: .5rem; background: #f1f3f1; }
+.atlas-meter i { display: block; height: 100%; box-shadow: inset 0 0 0 1px #18372e20; }
+.atlas-summary details { border-top: 1px solid var(--rule); font-size: .91rem; }
+.atlas-summary details summary { padding-block: .65rem; color: var(--accent-text); font-weight: 600; }
+.atlas-summary details p { margin-block: .45rem; }
+.atlas-summary details .bar-row { grid-template-columns: minmax(0,1.6fr) 1fr auto; }

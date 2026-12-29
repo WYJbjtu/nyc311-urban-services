@@ -66,35 +66,24 @@
   stroke-width: 1.05;
   stroke-linejoin: round;
   cursor: pointer;
-  transition:
-    filter 0.14s,
-    transform 0.14s,
-    opacity 0.14s,
-    stroke 0.14s;
+  transition: stroke 120ms, fill-opacity 120ms;
 }
-.schematic:has(.plate-region:is(:hover, :focus-visible)) .plate-region:not(:hover, :focus-visible) {
-  opacity: 0.83;
-}
-.plate-region:is(:hover, :focus-visible) {
-  stroke: #345d4d;
-  stroke-width: 1.8;
-  filter: drop-shadow(0 1px 1px #294e3f44) brightness(1.035);
-  outline: 0;
-  transform: translateY(-1px);
-}
-.plate-region:active {
-  stroke: #244b3d;
+/* SVG's native outline follows its rectangular bounding box, not the shoreline.
+   Keep the actual path fixed under the pointer; draw focus along its contour. */
+.schematic :is(.plate-region,.station-point):focus { outline: none; }
+.plate-region:is(:hover,:active), .station-point:hover {
+  stroke: #172f40;
   stroke-width: 2;
-  transform: translateY(-2px);
-  filter: drop-shadow(0 2px 1.5px #294e3f55);
+  fill-opacity: .86;
 }
-@media (prefers-reduced-motion: reduce) {
-  .plate-region,
-  .plate-region:is(:hover, :focus-visible, :active) {
-    transition: none;
-    transform: none;
-  }
+.schematic :is(.plate-region,.station-point):focus-visible {
+  stroke: #063b78;
+  stroke-width: 4;
+  stroke-dasharray: 6 3;
 }
+.schematic:has(.plate-region:focus-visible) .plate-halo { display: none; }
+.station-point { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .plate-region { transition: none; } }
 .plate-ink,
 .plate-ink * {
   pointer-events: none;

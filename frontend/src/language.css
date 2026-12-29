@@ -1,0 +1,17 @@
+html:lang(zh-CN) {
+  --sans: 'Source Sans 3', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif;
+  --serif: 'Source Serif 4', 'Songti SC', 'Noto Serif CJK SC', 'Microsoft YaHei', 'WenQuanYi Zen Hei', serif;
+}
+html:lang(zh-CN) .workspace :is(h1,h2,h3) { letter-spacing: .01em; line-height: 1.36; }
+html:lang(zh-CN) .workspace :is(button,summary,label) { letter-spacing: normal; }
+.masthead .connection .language-select {
+  font: 600 .9rem/1.35 var(--sans); background: var(--surface); color: var(--accent-text);
+  border: 1px solid var(--rule); border-radius: .32rem; padding: .22rem .36rem;
+  width: auto; min-height: 2.05rem; cursor: pointer; margin-inline-end: .35rem;
+}
+.masthead .connection .language-select:hover { border-color: var(--accent); }
+@media (max-width: 28rem) {
+  .masthead .connection span[role=status] { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .masthead .connection .language-select { margin: 0; font-size: .83rem; }
+  .masthead .edition { display: none; }
+}

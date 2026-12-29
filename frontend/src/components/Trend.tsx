@@ -4,12 +4,13 @@ import type { Scope } from '../analysis/scope';
 import type { Snapshot } from '../api/snapshot';
 import { groupRows, format, useApi, type Params } from '../api/atlas';
 import { QueryResult } from './QueryResult';
+import { locale, t } from '../i18n';
 const shortDate = (s: string) =>
-  new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+  new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
     new Date(s + 'T00:00:00Z'),
   );
 const tick = (n: number) =>
-  new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 export function LineChart({
   series,
   grain,
@@ -31,7 +32,7 @@ export function LineChart({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  if (!series.length) return <p>No dated buckets.</p>;
+  if (!series.length) return <p>{t('No dated buckets.')}</p>;
   const h = compact ? 96 : 146,
     left = 40,
     right = w - 16,
@@ -61,17 +62,14 @@ export function LineChart({
   const b = series[idx];
   const period =
     b.from === b.through ? shortDate(b.from) : `${shortDate(b.from)} – ${shortDate(b.through)}`;
-  const readout = `${period} · ${b.count === null ? 'unavailable' : format(b.count) + ' requests'}${b.partial ? ' · partial' : ''}`;
+  const value = b.count === null ? t('unavailable') : t('{count} requests', { count: format(b.count) });
+  const readout = `${period} · ${value}${b.partial ? ` · ${t('partial')}` : ''}`;
   return (
-    <figure ref={box} className="time-line" aria-label={label}>
+    <figure ref={box} className="time-line" aria-label={t(label)}>
       <figcaption>
         <span>
-          {grain === 'weekly'
-            ? 'Weekly · Monday start'
-            : grain === 'monthly'
-              ? 'Calendar month'
-              : 'Daily'}{' '}
-          requests
+          {t(grain === 'weekly' ? 'Weekly requests · Monday start'
+            : grain === 'monthly' ? 'Calendar month requests' : 'Daily requests')}
         </span>
         <strong>{readout}</strong>
       </figcaption>
@@ -79,7 +77,7 @@ export function LineChart({
         viewBox={`0 0 ${w} ${h}`}
         role="slider"
         tabIndex={0}
-        aria-label={`${label}: inspect period`}
+        aria-label={t('{label}: inspect period', { label: t(label) })}
         aria-valuemin={1}
         aria-valuemax={series.length}
         aria-valuenow={idx + 1}
@@ -153,7 +151,7 @@ export function LineChart({
             }
           >
             {grain === 'monthly'
-              ? new Intl.DateTimeFormat('en-US', {
+              ? new Intl.DateTimeFormat(locale(), {
                   month: 'short',
                   year: '2-digit',
                   timeZone: 'UTC',
@@ -162,7 +160,7 @@ export function LineChart({
           </text>
         ))}
       </svg>
-      {series.some((r) => r.partial) && <small>Open dot: partial period. Gaps: unavailable.</small>}
+      {series.some((r) => r.partial) && <small>{t('Open dot: partial period. Gaps: unavailable.')}</small>}
     </figure>
   );
 }
@@ -180,13 +178,13 @@ export function TrendSnapshot({
   const [selected, set] = useState<'daily' | 'weekly'>(preferredGrain(v));
   const grain = panel ? preferredGrain(v) : selected;
   const q = useApi(`atlas/groups/${grain}`, p, groupRows);
-  const title = panel ? 'Recent trend' : 'Trend snapshot';
+  const title = t(panel ? 'Recent trend' : 'Trend snapshot');
   return (
     <section className={'trend-snapshot ' + (panel ? 'panel-trend' : 'wide-trend')} aria-label={title}>
       <div className="section-head">
         <h3>{title}</h3>
         {!panel && (
-          <div className="toggle" role="group" aria-label="Trend interval">
+          <div className="toggle" role="group" aria-label={t('Trend interval')}>
             {(['daily', 'weekly'] as const).map((k) => (
               <button
                 key={k}
@@ -194,7 +192,7 @@ export function TrendSnapshot({
                 disabled={k === 'weekly' && spanDays(v) < 7}
                 onClick={() => set(k)}
               >
-                {k === 'daily' ? 'Daily' : 'Weekly'}
+                {t(k === 'daily' ? 'Daily' : 'Weekly')}
               </button>
             ))}
           </div>

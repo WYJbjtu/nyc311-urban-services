@@ -1,4 +1,4 @@
-import { validDay, type Coverage } from '../analysis/dates';
+import { RESEARCH_DAYS, validDay, type Coverage } from '../analysis/dates';
 import { getJson, isObject } from './client';
 
 export interface Snapshot {
@@ -49,6 +49,9 @@ export function decodeSnapshot(body: unknown): Snapshot {
       )
     )
       throw new Error('Invalid coverage receipt.');
+    if (c.status === 'verified' && new Set([...c.complete_months, ...c.partial_months]).size > 12) {
+      result.coverage = { first, last, maxDays: RESEARCH_DAYS };
+    }
     result.edition = {
       verified: c.status === 'verified',
       months: c.complete_months,

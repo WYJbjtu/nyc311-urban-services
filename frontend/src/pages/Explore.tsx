@@ -6,71 +6,35 @@ import {
   format,
   groupRows,
   page,
-  profile,
   regions,
-  text,
   useApi,
   type Params,
   type Stats,
 } from '../api/atlas';
-import { LineChart, TrendSnapshot } from '../components/Trend';
-import { buckets } from '../analysis/timeSeries';
+import { TrendSnapshot } from '../components/Trend';
 import { AtlasMap, Legend, type Layer } from '../components/AtlasMap';
 import { Filters, SelectField } from '../components/Filters';
 import { QueryResult } from '../components/QueryResult';
-import { Bars } from '../components/Report';
+import { Profile } from '../components/RegionalProfile';
+export { Profile };
+import { categoryLabel, t } from '../i18n';
 function Preview({ p }: { p: Params }) {
   const q = useApi('requests', { ...p, limit: '3' }, page);
   return (
     <QueryResult query={q}>
       {(v) => (
         <>
-          <h3>Matching requests</h3>
+          <h3>{t('Matching requests')}</h3>
           {v.items.length ? (
             v.items.map((r) => (
               <p className="micro-row" key={r.request_id}>
-                <span>{text(r.category_label)}</span>
+                <span title={r.category_label ?? undefined}>{categoryLabel(r.category_label)}</span>
                 <time>{r.created_at?.slice(0, 10)}</time>
               </p>
             ))
           ) : (
-            <p>No matching records.</p>
+            <p>{t('No matching records.')}</p>
           )}
-        </>
-      )}
-    </QueryResult>
-  );
-}
-function Profile({ p, v, snapshot }: { p: Params; v: Scope; snapshot: Snapshot }) {
-  const q = useApi('atlas/profile', p, profile);
-  return (
-    <QueryResult query={q}>
-      {(r) => (
-        <>
-          {(['problems', 'agencies', 'trends'] as const).map((k, i) => (
-            <section key={k}>
-              <h3>{['Most reported problems', 'Responsible agencies', 'Monthly request volume'][i]}</h3>
-              {k === 'trends' ? (
-                <LineChart
-                  label="Monthly request volume"
-                  grain="monthly"
-                  compact
-                  series={buckets(r.trends, 'monthly', v, snapshot)}
-                />
-              ) : r[k].length ? (
-                <Bars
-                  limit={3}
-                  unit="requests"
-                  rows={r[k].map((g) => ({
-                    name: text(g.secondary ?? g.label),
-                    value: g.count,
-                  }))}
-                />
-              ) : (
-                <p>No matching records.</p>
-              )}
-            </section>
-          ))}
         </>
       )}
     </QueryResult>
@@ -94,16 +58,16 @@ function Panel({
       {s ? (
         <>
           <dl className="region-stats">
-            <dt>Service requests</dt>
+            <dt>{t('Service requests')}</dt>
             <dd className="metric">{format(s.count)}</dd>
-            <dt>Share of {v.district ? 'borough' : 'citywide'} requests</dt>
+            <dt>{t(v.district ? 'Share of borough requests' : 'Share of citywide requests')}</dt>
             <dd>{denom ? format((s.count / denom) * 100) + '%' : '—'}</dd>
-            <dt>Currently closed</dt>
+            <dt>{t('Currently closed')}</dt>
             <dd>{s.closed_percent === null ? '—' : format(s.closed_percent) + '%'}</dd>
-            <dt>Median recorded closure</dt>
+            <dt>{t('Median recorded closure')}</dt>
             <dd>
-              {s.hours === null ? '—' : `${format(s.hours)} h`}{' '}
-              <small>{format(s.eligible)} eligible closed</small>
+              {s.hours === null ? '—' : t('{hours} h', { hours: format(s.hours) })}{' '}
+              <small>{t('{count} eligible closed', { count: format(s.eligible) })}</small>
             </dd>
           </dl>
           <TrendSnapshot {...{ p, v, snapshot }} panel />
@@ -111,10 +75,10 @@ function Panel({
           {v.district && <Preview p={p} />}
         </>
       ) : (
-        <p>No matching records in the available data.</p>
+        <p>{t('No matching records in the available data.')}</p>
       )}
       <a className="action-link" href={href('detailed-search', v)}>
-        View requests <ArrowRight size={16} />
+        {t('View requests')} <ArrowRight size={16} />
       </a>
     </>
   );
@@ -129,23 +93,23 @@ function MapWorkspace({ v, p, snapshot }: { v: Scope; p: Params; snapshot: Snaps
     <>
       <div className="map-toolbar">
         <span className="atlas-index">
-          NYC / {v.district ? 'Community district' : v.borough ? 'Borough' : 'Five boroughs'}
+          NYC / {t(v.district ? 'Community district' : v.borough ? 'Borough' : 'Five boroughs')}
         </span>
         {v.borough && (
           <button className="link-btn" onClick={() => choose(v.district ? v.borough : '', '')}>
             <ChevronLeft size={14} />
-            {v.district ? 'Back to borough' : 'All NYC'}
+            {t(v.district ? 'Back to borough' : 'All NYC')}
           </button>
         )}
         <SelectField name="Map layer" value={layer} onChange={(x) => setLayer(x as Layer)}>
           {['Request volume', 'Currently closed', 'Median closure'].map((x) => (
-            <option key={x}>{x}</option>
+            <option key={x} value={x}>{t(x)}</option>
           ))}
         </SelectField>
         <button
           onClick={() => show(!visible)}
           aria-expanded={visible}
-          aria-label="Regional statistics panel"
+          aria-label={t('Regional statistics panel')}
         >
           {visible ? <PanelRightClose size={17} /> : <PanelRightOpen size={17} />}
         </button>
@@ -219,35 +183,34 @@ function MapContent({
         <Legend layer={layer} items={rows} />
         <div className="map-nav">
           <SelectField name="Go to borough" value={v.borough} onChange={(x) => choose(x, '')}>
-            <option value="">All NYC</option>
+            <option value="">{t('All NYC')}</option>
             {boroughs.map((b) => (
               <option key={b} value={b.toUpperCase()}>
-                {b}
+                {t(b)}
               </option>
             ))}
           </SelectField>
           {v.borough && (
             <SelectField name="Go to district" value={v.district} onChange={(x) => choose(v.borough, x)}>
-              <option value="">Whole borough</option>
+              <option value="">{t('Whole borough')}</option>
               {districtCodes(v.borough).map((x) => (
                 <option key={x} value={x}>
-                  District {Number(x) % 100}
+                  {t('District {number}', { number: Number(x) % 100 })}
                 </option>
               ))}
             </SelectField>
           )}
         </div>
         <p className="footnote">
-          Reported areas, not incident locations. Counts are not population-adjusted. Special and
-          unmatched boards are included in borough totals, not district polygons.
+          {t('Reported areas, not incident locations. Counts are not population-adjusted. Special and unmatched boards are included in borough totals, not district polygons.')}
         </p>
       </section>
       {visible && (
         <aside className="regional sheet">
-          <div className="section-marker">Regional statistics</div>
+          <div className="section-marker">{t('Regional statistics')}</div>
           <h2 className="place">
-            {name}
-            {v.district && ` · District ${Number(v.district) % 100}`}
+            {t(name)}
+            {v.district && <> · {t('District {number}', { number: Number(v.district) % 100 })}</>}
           </h2>
           <QueryResult query={mapped}>
             {(r) => (

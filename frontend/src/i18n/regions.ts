@@ -1,0 +1,16 @@
+export default {
+  'NYC urban intelligence': '纽约城市分析', 'Research & maintenance': '研究与维护', 'Research': '研究',
+  'Regional overview': '地区概览', 'Analysis': '分析', 'Current service': '实时服务',
+  'Find a public place or stop': '搜索公共地点或车站', 'e.g. Flushing': '例如 Flushing',
+  'Choose a suggestion to see its verified area, not a radius around the point.': '选择搜索结果，查看已核实的所属地区统计，不代表地点周边一定半径内的数据。',
+  'District filter removed: this source uses a different geography.': '此来源使用不同的地理单元，已移除原社区区划筛选。',
+  'Only the borough is confirmed for this selection.': '此选择仅能确认所属行政区。',
+  'No verified NYC borough. The current area is unchanged.': '未核实所属的纽约市行政区，保留当前地区。',
+  'Unsupported regional selection.': '不支持此地区或筛选组合。',
+  'Unsupported neighborhood scope. Choose a district in Regional overview.': '不支持此街区范围。请在地区概览中选择社区区划。',
+  'Borough-level data, not a neighborhood estimate.': '仅提供行政区数据，不代表具体街区。',
+  'NYC reporting sites only.': '仅列出纽约市内的观测站。',
+  'Provider areas are separate series. Local display only; no export.': '各发布方的地区数据是独立序列。仅供本地查看，不可导出。',
+  'Select an NTA code': '选择街区统计区代码', 'Only released aggregates are available.': '仅显示允许披露的汇总数据。',
+  'Select a departure to compare it with other origins. A dash means no scheduled connection was found.': '选择出发时刻，与其他起点对比。横线表示未找到符合条件的计划班次。',
+};

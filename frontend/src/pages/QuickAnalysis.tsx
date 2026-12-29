@@ -5,6 +5,7 @@ import type { Snapshot } from '../api/snapshot';
 import type { Query } from '../api/useQuery';
 import { EmptyState, QueryResult } from '../components/QueryResult';
 import { ProblemFilter, ScopedProblemFilter } from '../components/ProblemFilter';
+import { t } from '../i18n';
 
 const boroughs = ['Bronx', 'Brooklyn', 'Manhattan', 'Queens', 'Staten Island'] as const;
 const views = ['Problems', 'Agencies', 'Areas', 'Closure time', 'Trends', 'Cross-tabulation'] as const;
@@ -35,44 +36,44 @@ export function QuickAnalysis({ snapshot }: { snapshot: Query<Snapshot> }) {
   const first = coverage?.first.slice(0, 10), last = coverage?.last.slice(0, 10);
 
   return <>
-    <fieldset className="sheet filter-sheet"><legend>Filters</legend>
+    <fieldset className="sheet filter-sheet"><legend>{t('Filters')}</legend>
       <div className="filter-grid">
-        <label>Borough<select value={borough} onChange={e => setBorough(e.target.value)}>
-          <option value="">All NYC</option>
-          {boroughs.map(b => <option key={b} value={b.toUpperCase()}>{b}</option>)}
+        <label>{t('Borough')}<select value={borough} onChange={e => setBorough(e.target.value)}>
+          <option value="">{t('All NYC')}</option>
+          {boroughs.map(b => <option key={b} value={b.toUpperCase()}>{t(b)}</option>)}
         </select></label>
         {bounds ? <ScopedProblemFilter selected={category} onSelect={setCategory} borough={borough} {...bounds} />
           : <ProblemFilter selected={category} onSelect={setCategory} note="A dated cohort is required for category counts." />}
-        <div><label>Date range<select disabled={!coverage} value={coverage ? period : ''}
+        <div><label>{t('Date range')}<select disabled={!coverage} value={coverage ? period : ''}
           onChange={e => {
             const value = e.target.value as Period;
             if (value === 'custom' && !custom.from && range) setCustom(range);
             setPeriod(value);
           }}>
-          {!coverage && <option value="">{snapshot.state.kind === 'ready' ? 'No dated coverage' : snapshot.state.kind === 'loading' ? 'Loading coverage…' : 'Coverage unavailable'}</option>}
-          <option value="7">Latest 7 calendar days</option><option value="30">Latest 30 calendar days</option>
-          <option value="custom">Custom dates</option>
+          {!coverage && <option value="">{t(snapshot.state.kind === 'ready' ? 'No dated coverage' : snapshot.state.kind === 'loading' ? 'Loading coverage…' : 'Coverage unavailable')}</option>}
+          <option value="7">{t('Latest 7 calendar days')}</option><option value="30">{t('Latest 30 calendar days')}</option>
+          <option value="custom">{t('Custom dates')}</option>
         </select></label>
-        {coverage && period !== 'custom' && range && <small>{range.from} through {range.through} · observed dates may be partial</small>}
+        {coverage && period !== 'custom' && range && <small>{range.from} {t('through')} {range.through} · {t('observed dates may be partial')}</small>}
         </div>
       </div>
       {coverage && period === 'custom' && <div className="custom-dates">
-        <label>From<input type="date" value={custom.from} min={first} max={last}
+        <label>{t('From')}<input type="date" value={custom.from} min={first} max={last}
           onChange={e => setCustom({ ...custom, from: e.target.value })} /></label>
-        <label>Through (inclusive)<input type="date" value={custom.through} min={first} max={last}
+        <label>{t('Through (inclusive)')}<input type="date" value={custom.through} min={first} max={last}
           onChange={e => setCustom({ ...custom, through: e.target.value })} /></label>
-        <small>Coverage: {first} through {last}. Observed dates may be partial.</small>
-        {!bounds && <p role="status">Choose an ordered range within coverage, at most 366 days.</p>}
+        <small>{t('Coverage: {first} through {last}. Observed dates may be partial.', { first, last })}</small>
+        {!bounds && <p role="status">{t('Choose an ordered range within the available dates.')}</p>}
       </div>}
     </fieldset>
-    <div className="view-switch" role="group" aria-label="Analysis view">
-      {views.map(v => <button type="button" key={v} aria-pressed={v === view} onClick={() => setView(v)}>{v}</button>)}
+    <div className="view-switch" role="group" aria-label={t('Analysis view')}>
+      {views.map(v => <button type="button" key={v} aria-pressed={v === view} onClick={() => setView(v)}>{t(v)}</button>)}
     </div>
-    <section className="sheet report-sheet" aria-labelledby="report-heading"><h2 id="report-heading">{view}</h2>
+    <section className="sheet report-sheet" aria-labelledby="report-heading"><h2 id="report-heading">{t(view)}</h2>
       <QueryResult query={snapshot}>{data => data.accepted === 0
         ? <EmptyState title="No accepted requests">The local snapshot is empty.</EmptyState>
         : !coverage ? <EmptyState title="No dated requests" />
-        : <p className="message">{bounds ? viewAvailability(view, borough, category) : 'A valid date range is required.'}</p>
+        : <p className="message">{t(bounds ? viewAvailability(view, borough, category) : 'A valid date range is required.')}</p>
       }</QueryResult>
     </section>
   </>;

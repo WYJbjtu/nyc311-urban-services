@@ -18,7 +18,7 @@ from backend.app.schemas.query import (
     Search,
     Window,
 )
-from backend.app.services import atlas, cohorts, cursors, evidence, queries
+from backend.app.services import atlas, cohorts, coverage, cursors, evidence, queries
 
 
 def unique_parameters(request: Request) -> None:
@@ -42,7 +42,7 @@ def readiness(response: Response, db: DB, _: NoQuery) -> out.Ready:
     try:
         with db.snapshot() as conn:
             loaded = conn.exec_driver_sql(
-                "SELECT EXISTS(SELECT FROM service_requests)"
+                "SELECT EXISTS(SELECT 1 FROM service_requests)"
             ).scalar_one()
         return out.Ready(
             database="reachable", schema_state="available", dataset="loaded" if loaded else "empty"
@@ -58,14 +58,7 @@ def readiness(response: Response, db: DB, _: NoQuery) -> out.Ready:
 @router.get("/dataset", response_model=out.Dataset)
 def dataset(db: DB, _: NoQuery) -> Any:
     with db.snapshot() as conn:
-        meta = dict(conn.exec_driver_sql(queries.DATASET_SQL).mappings().one())
-        try:
-            r = evidence.receipt("scale-ingestion-v1")
-        except HTTPException:
-            meta["coverage"] = {"status": "unverified"}
-        else:
-            meta["coverage"] = atlas.verified_coverage(conn, meta, r)
-        return meta
+        return coverage.dataset(conn)
 
 
 @router.get("/requests", response_model=out.SearchPage)
