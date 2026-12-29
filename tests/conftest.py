@@ -1,5 +1,6 @@
 import os
 from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
@@ -41,3 +42,13 @@ async def api(api_target: None) -> AsyncIterator[httpx.AsyncClient]:
         ) as client,
     ):
         yield client
+
+
+@pytest.fixture(autouse=True)
+def private_ai_journals(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Test doubles and failed requests must never append to a real ledger."""
+    from backend.app.ai import billing
+    from backend.app.api import ai
+
+    monkeypatch.setattr(billing, "LEDGER", tmp_path / "usage-v2.jsonl")
+    monkeypatch.setattr(ai, "LOG", tmp_path / "runs.jsonl")

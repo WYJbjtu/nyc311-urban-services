@@ -1,0 +1,31 @@
+.area-decision { min-width: 0; margin-top: .65rem; }
+.ai-transit .area-verdict { padding: .55rem .7rem; background: var(--tint); color: var(--ink); border-radius: .4rem; }
+.area-verdict span { display: block; }
+.area-choices { display: flex; align-items: end; flex-wrap: wrap; gap: .6rem; margin-block: .6rem; }
+.area-choices label { font-size: .9rem; min-width: 0; }
+.area-decision :is(select, button) { max-width: 100%; min-width: 0; font-size: .92rem; }
+.area-decision :is(button, a) { color: var(--accent-text); }
+.area-decision > a { display: inline-block; margin-block: .45rem; }
+.area-decision .ai-scroll { margin-block: .55rem; max-height: 27rem; }
+.area-decision .ai-scroll table { font-size: .9rem; font-variant-numeric: tabular-nums; }
+.area-decision .ai-scroll :is(th, td) { white-space: normal; vertical-align: top; padding: .45rem; min-width: 8rem; text-transform: none; }
+.area-decision .ai-scroll :is(th, td):first-child { min-width: 7rem; }
+.area-decision .ai-scroll small { margin: 0; font-size: .87rem; }
+.area-decision .ai-scroll td > strong { display: block; color: var(--accent-text); }
+.area-decision .ai-scroll details { padding-block: .3rem; border: 0; font-size: .87rem; }
+.area-decision .ai-scroll details p { font-size: .85rem; }
+.area-offer + .area-offer { margin-top: .5rem; border-top: 1px solid var(--rule); padding-top: .4rem; }
+@media (max-width: 43rem) {
+  .area-decision .ai-scroll { max-height: none; }
+  .area-decision .ai-scroll:has(tbody tr:nth-child(4)) { max-height: 32rem; }
+  .area-decision .ai-scroll table { display: block; }
+  .area-decision .ai-scroll thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .area-decision .ai-scroll tbody { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .area-decision .ai-scroll tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); border-block-start: 1px solid var(--rule); }
+  .area-decision .ai-scroll td { border: none; padding: .35rem .15rem; }
+  .ai-transit .area-decision .ai-scroll td:first-child { position: static; grid-column: 1 / -1; max-width: none; background: var(--tint); padding: .4rem; }
+  .area-decision .ai-scroll td[data-column]::before { display: block; content: attr(data-column); color: var(--muted); font-weight: 600; }
+}
+
+.area-change { border-left: 3px solid var(--measure, #22685f); padding: .4rem .8rem; margin: .75rem 0; background: #f1f7f5; }
+.area-change p { margin-block: .3rem; }

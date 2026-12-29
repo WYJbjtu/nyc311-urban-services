@@ -1,0 +1,26 @@
+.region-review { --paper: var(--surface); }
+.region-review .research-controls { margin-bottom: .5rem; }
+.region-review .transit-input { min-width: 0; flex: 2 1 17rem; }
+.region-review .atlas-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(10rem,100%),1fr)); gap: .55rem .75rem; align-items: end; }
+.region-review :is(label,.field) { font-size: .89rem; font-weight: 600; min-width: 0; gap: .22rem; }
+.region-review :is(select,input,.picker > summary) { width: 100%; min-width: 0; padding: .34rem .48rem; min-height: 2.5rem; font-size: .96rem; text-overflow: ellipsis; }
+.region-review .field { grid-template-columns: minmax(0,1fr); }
+.region-review .atlas-summary :is(p,small) { color: var(--muted); font-size: .91rem; }
+.region-review .atlas-ranking h3 { display: flex; gap: .5rem; }
+.region-review .atlas-summary { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 0 1.8rem; }
+.region-review .atlas-ranking { grid-column: 2; grid-row: 1 / 3; border: 0; padding-top: 0; }
+.region-review .atlas-summary > details { grid-column: 1 / -1; }
+.region-review .atlas-index-list button { gap: .5rem; }
+.region-review .atlas-summary .card-actions { align-self: end; }
+.region-review .research-source label { max-width: 20rem; margin-block: .6rem; }
+@media (max-width: 48rem) {
+  .region-review .atlas-summary { display: block; padding: .85rem; }
+  .region-review .atlas-filters { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .region-review .atlas-filters .field, .region-review .transit-input { grid-column: 1/-1; }
+  .region-review .picker-menu { width: 100%; }
+  .region-review :is(select,input,.picker > summary) { padding-inline: .24rem; font-size: .9rem; }
+}
+@media (max-width: 26rem) {
+  .region-review .atlas-filters, .region-review .research-controls { grid-template-columns: minmax(0,1fr); }
+  .region-review .atlas-index-list button { grid-template-columns: minmax(0,1fr) 15% auto .8rem; }
+}

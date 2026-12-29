@@ -1,0 +1,23 @@
+.hpd-figure figcaption { grid-template-columns: minmax(0, 1fr); }
+.hpd-figure label { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .45rem; }
+.hpd-figure select { width: auto; max-width: 100%; min-width: 0; padding: .4rem; border-radius: .45rem; }
+.hpd-figure .ai-parts { display: flex; margin-bottom: .6rem; }
+.hpd-figure i { background: var(--chart-ink); }
+.hpd-figure .hpd-request { background: var(--request-ink); border-radius: 0; }
+.hpd-bars { display: grid; grid-template-columns: minmax(0,1fr) auto; max-height: 23rem; overflow: auto; gap: .35rem .75rem; }
+/* Labels never compete with bars. All values share the same number column, even on mobile. */
+.hpd-bars > div, .hpd-bars > div > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }
+.hpd-bars span { grid-column: 1 / -1; color: var(--ink); }
+/* Show the full short monthly series; use the caption for the common area. */
+.hpd-months { grid-template-columns: auto minmax(0, 1fr) auto; max-height: none; }
+.hpd-months span { grid-column: 1; font-variant-numeric: tabular-nums; }
+.hpd-months > div > div { grid-column: 2 / -1; }
+.hpd-bars i { height: .65rem; border-radius: .2rem; }
+.hpd-bars b { text-align: right; font-size: .95rem; }
+.hpd-details .ai-scroll th { text-transform: none; }
+.hpd-details .ai-scroll th:first-child { left: 0; z-index: 2; }
+.hpd-details .ai-scroll td:first-child { white-space: normal; min-width: 6rem; max-width: 13rem; }
+@media (max-width: 45rem) {
+  .hpd-details .ai-scroll :is(th, td) { padding-inline: .4rem; font-size: .86rem; }
+  .hpd-details .ai-scroll td:first-child { max-width: 8rem; }
+}

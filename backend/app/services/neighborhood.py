@@ -1,12 +1,14 @@
 """All small-area surfaces use the same fixed partition and suppression decision."""
 
-from calendar import monthrange
-from datetime import date, timedelta
+import json
+from datetime import date
 
 from fastapi import HTTPException
 from sqlalchemy import Connection
 
-from backend.app.schemas.neighborhood import AreaWindow, Availability
+from backend.app.db.edition import research
+from backend.app.schemas.neighborhood import AreaWindow
+from backend.app.services.coverage import availability, dataset
 from backend.app.services.spatial_version import BOUNDARY, DATASET, METHOD, SPECIAL
 
 MINIMUM = 100
@@ -17,6 +19,18 @@ RENDER = (
 
 
 def edition(c: Connection) -> list[date]:
+    if research():
+        # Reader pins the immutable verified file, including the spatial schema.
+        meta = dataset(c)
+        coverage = meta["coverage"]
+        ready = c.exec_driver_sql(
+            "SELECT count(*)=1 AND bool_and(boundary=%(boundary)s AND method=%(method)s "
+            "AND assignments=%(count)s) FROM cq_spatial.edition",
+            {"boundary": BOUNDARY, "method": METHOD, "count": meta["accepted_count"]},
+        ).scalar_one()
+        if not ready or coverage.get("status") != "verified":
+            raise HTTPException(503, "spatial_edition_unavailable")
+        return [date.fromisoformat(m) for m in coverage["complete_months"]]
     row = c.exec_driver_sql(
         """SELECT ready AND dataset=%s AND boundary=%s AND method=%s AND
         (SELECT count(*)=4 FROM pg_trigger WHERE tgname='cq_spatial_dirty'
@@ -29,29 +43,6 @@ def edition(c: Connection) -> list[date]:
     if not row or not row.current:
         raise HTTPException(503, "spatial_edition_unavailable")
     return row.months
-
-
-def availability(c: Connection, months: list[date], q: AreaWindow) -> Availability:
-    start, end = q.start.date(), q.end.date()
-    covered = sum(
-        max(0, (min(end, m + timedelta(days=monthrange(m.year, m.month)[1])) - max(start, m)).days)
-        for m in months
-    )
-    if covered == (end - start).days:
-        return "complete"
-    # Outside verified months, a dated observation anywhere in the checked edition
-    # establishes partial availability, never completeness. Indexed existence probe;
-    # independent of this district's population, no individual data returned.
-    if (
-        covered
-        or c.exec_driver_sql(
-            "SELECT EXISTS(SELECT 1 FROM public.service_requests "
-            "WHERE created_at >= %s AND created_at < %s)",
-            (q.start, q.end),
-        ).scalar_one()
-    ):
-        return "partial"
-    return "unavailable"
 
 
 def release(counts: dict[str | None, int]) -> tuple[dict[str, int], dict]:
@@ -86,6 +77,9 @@ def binds(q: AreaWindow) -> dict:
 
 
 def partition(c: Connection, q: AreaWindow) -> tuple[dict[str, int], dict]:
+    # Longer city/district research queries do not widen the small-area disclosure policy.
+    if (q.end - q.start).days > 366:
+        raise HTTPException(422, "neighborhood_review_window_exceeded")
     state = availability(c, edition(c), q)
     counts = dict(c.exec_driver_sql(COUNT_SQL, binds(q)).all()) if state != "unavailable" else {}
     shown, coverage = release(counts)
@@ -96,6 +90,23 @@ def partition(c: Connection, q: AreaWindow) -> tuple[dict[str, int], dict]:
 
 def boundaries(c: Connection) -> dict:
     edition(c)
+    if research():
+        items = c.exec_driver_sql(
+            "SELECT code,name,anchor,outline FROM cq_spatial.area "
+            "WHERE kind='nta' AND outline IS NOT NULL ORDER BY name"
+        ).mappings()
+        return {
+            "items": [
+                dict(
+                    code=r["code"],
+                    name=r["name"],
+                    anchor=r["anchor"],
+                    geometry=json.loads(r["outline"]),
+                )
+                for r in items
+                if r["code"] not in SPECIAL
+            ]
+        }
     # Public register, independent of occupancy, disclosure, and selected dates.
     rows = c.exec_driver_sql(
         f"""SELECT code,name,{RENDER} AS geometry,
@@ -116,9 +127,9 @@ DETAIL_SQL = f"""WITH cohort AS MATERIALIZED (SELECT r.category_id,r.status,
         ranks AS (SELECT category_id,count(*) n,rank() OVER (ORDER BY count(*) DESC) rank
           FROM cohort GROUP BY category_id),
         s AS (SELECT count(*) n,count(*) FILTER(WHERE status='Closed') closed,
-         count(*) FILTER(WHERE status='Closed' AND duration>=interval '0') eligible,
+         count(*) FILTER(WHERE status='Closed' AND duration>=interval '0 seconds') eligible,
          percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM duration)/3600)
-         FILTER(WHERE status='Closed' AND duration>=interval '0') hours FROM cohort)
+         FILTER(WHERE status='Closed' AND duration>=interval '0 seconds') AS hours FROM cohort)
         SELECT a.code,a.name,n AS count, CASE WHEN closed >= %(k)s AND n-closed >= %(k)s
           THEN 5*round(20.0*closed/n) END closed_percent_band,
          CASE WHEN eligible >= %(k)s THEN round(hours::numeric,1) END median_hours,
@@ -136,7 +147,8 @@ def detail(c: Connection, q: AreaWindow, code: str) -> dict:
         raise HTTPException(404, "area_not_disclosed")
     row = dict(
         c.exec_driver_sql(
-            DETAIL_SQL,
+            # DuckDB's unqualified NUMERIC has only three fractional places.
+            DETAIL_SQL.replace("hours::numeric", "hours") if research() else DETAIL_SQL,
             dict(**binds(q), code=code, k=MINIMUM),
         )
         .mappings()
@@ -149,6 +161,20 @@ def detail(c: Connection, q: AreaWindow, code: str) -> dict:
 
 def context(c: Connection, q: AreaWindow) -> dict:
     edition(c)
+    if research():
+        outlines = (
+            c.exec_driver_sql(
+                "SELECT a.outline FROM cq_spatial.area a JOIN cq_spatial.context t "
+                "ON a.kind='tract' AND a.code=t.tract WHERE t.district=%(district)s "
+                "ORDER BY a.code LIMIT 257",
+                {"district": q.district},
+            )
+            .scalars()
+            .all()
+        )
+        if len(outlines) > 256:
+            raise HTTPException(503, "group_budget_exceeded")
+        return {"items": [json.loads(row) for row in outlines]}
     rows = (
         c.exec_driver_sql(
             f"""SELECT {RENDER} FROM cq_spatial.area a JOIN cq_spatial.area d

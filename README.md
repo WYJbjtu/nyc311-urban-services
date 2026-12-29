@@ -1,238 +1,108 @@
-# CityQuery
+# CityQuery AI
 
-CityQuery is a database-driven platform for exploring New York City's 311 service requests. Start with a place and a period: compare reported problems and responding agencies, then inspect the requests behind a district total. The maps, charts and search results use the same PostgreSQL data; no spreadsheet extracts or SQL knowledge are required.
+[中文使用指南](docs/research/guide.zh-CN.md) · [Architecture](docs/research/architecture.md) · [Data and permissions](docs/research/data.md) · [Evaluation](docs/research/evaluation.md) · [Original course project](https://github.com/WYJbjtu/nyc311-urban-services/tree/f15d73158f6913f96117943d42e1f007f7923b7c)
 
-## Project overview
+How much of a change in neighborhood complaints survives a change of denominator? Which commutes still work if you leave 15 minutes later? CityQuery AI brings New York City service requests, housing, weather, Census estimates and transportation into one bilingual research application. You can ask a question, inspect the calculations, change an assumption and check the result in a manual analysis view.
 
-CityQuery turns millions of records into comparable groups without hiding what each number counts. A district total uses the location reported to 311; a neighborhood count requires a verified spatial match. A closure-time median uses only requests with usable dates. Alongside the NYC atlas, reproducible experiments show how storage layout and indexing affect retrieval on the same records.
+This branch is an independent research extension of the City University of Hong Kong database systems project. The original team built CityQuery around NYC 311 and PostgreSQL/PostGIS. The research version adds an investigating assistant, multiple local analytical stores and a transportation engine. It runs on a trusted local machine and requires human review.
 
-## Key features
+**Start with the [source checks](#build-and-test-without-private-data).** You can build both frontend profiles and exercise the agent and route solver with synthetic examples. The full application requires separately authorized data and a server-side DeepSeek key. This repository does not supply a populated installation.
 
-| Workflow | Purpose | Key capabilities |
-| --- | --- | --- |
-| Explore | Follow requests from city to borough to community district. | Schematic borough and district maps, street-map context, regional statistics, detail cards and temporal trends. The trusted local profile adds neighborhood summaries within a district. |
-| Quick Analysis | Compare groups within a selected place and period. | Problem and agency rankings, area comparisons, median closure times, time series and cross-tabulation heatmaps. Export aggregate tables to CSV at supported scopes. |
-| Detailed Search | Inspect individual requests. | Combine dates, district, category, agency, status and channel. Browse newest-first with stable keyset pagination (25 records per page) and open record details. |
-| Database Lab | Review measured database performance. | Compare normalized and flat layouts, inspect candidate-index results and query plans, and see where measurements stopped. Viewing SQL does not execute it. |
+![English assistant home showing example investigations and the Fast setting](docs/research/images/assistant.png)
 
-The responsive interface carries place, problem and exact creation dates between district workflows. **District is the finest shared geography.** In trusted local review, **Custom Dates** applies an exact range of 1–366 calendar days to neighborhood counts and the selected card. The map keeps its place when dates change; a withheld result or a period without coverage is not shown as zero. Neither profile exposes complaint points. There is no neighborhood CSV or neighborhood record search.
+## Explore an investigation
 
-## System architecture
+1. **Ask** for a monthly chart of residential noise requests in Queens in 2025. Expand the evidence and check the category, creation dates and geographic scope.
+2. **Change the calculation.** Ask for requests per calendar day. Compare the new denominator and the ordering of the months. A presentation-only follow-up can reuse the same evidence. Changing the period or adding a measure may require new reads.
+3. **Verify manually.** In Quick Analysis choose a comparison or a trend. Use Detailed Search for supported record views and filters. Data Status shows coverage and gaps. Database Lab exposes query and quality evidence, including historical course benchmarks.
+4. **Explore geography.** Switch among NYC 311, HPD housing, ACS census, rental market and weather. Navigate the city, the selected borough and a district or Census tabulation area with street detail. Finer map detail does not create finer statistics. Check geography labels and withheld values before comparing areas.
 
-```mermaid
-flowchart TD
-    NYC[NYC 311 Open Data] --> Capture[Bounded acquisition] --> ETL[ETL and validation] --> Core[(PostgreSQL core tables)]
-    Core --> Match[Offline PostGIS matching]
-    DCP[Official NYC boundaries] --> Match
-    Match --> Areas[(Spatial associations)]
-    Core --> Queries[Read-only query services]
-    Areas --> Queries
-    Queries --> API[FastAPI] --> UI[React exploration workflows]
-    Bench[Benchmark scripts] --> Results[Validated results] --> Evidence[FastAPI evidence endpoint] --> Lab[React Database Lab]
+![Explore showing NYC 311 requests for November 2026 by borough](docs/research/images/explore.png)
+
+The screenshots show a clean session on the research build. The map uses NYC 311 aggregates and NYC Department of City Planning boundaries. The assistant's example budget is hypothetical. No commercial observations or private conversations are shown.
+
+### Trips and housing
+
+Use Assistant, Quick Analysis or Detailed Search for transportation. The local routing engine combines service calendars, departure times, rides, transfers and pedestrian network costs. Compare multiple departure times from public anchors. Review walking, waiting and each ride separately. Historical ridership and reliability describe past service. On-demand feeds can report current conditions when available. Explore has no transit map.
+
+Housing comparisons can apply household size, bedrooms, budget, commute constraints and neighborhood indicators. Commercial benchmarks and the resulting comparisons stay local. Public starting points cannot establish the journey from a particular home. Asking rents cannot establish availability or the price of a lease.
+
+### How answers are produced
+
+The React and TypeScript client uses relative paths to a FastAPI backend. DeepSeek can propose typed tool calls, ask for clarification, revise an approach after a failed read and resume an investigation. Python validates the proposal and executes bounded operations over read-only DuckDB, SQLite and geographic indexes. Deterministic code handles comparisons, arithmetic, spatial relationships and a C++ timetable scan. Evidence and scope checks inform answer composition and the choice of table, chart or journey card.
+
+The four settings are **Fast** (default Flash), **Thinking** (Flash with high reasoning), **Deep Analysis** (V4 Pro with high reasoning) and **Adaptive** (experimental escalation). The launcher uses **OBSERVE** mode. Resource tracking is not a spending cap. One question or follow-up can trigger several paid calls. Temporary investigation state is held in memory and expires. Restarting loses that state.
+
+See the [execution and storage architecture](docs/research/architecture.md) for the code paths. The [evaluation summary](docs/research/evaluation.md) separates browser checks and independent calculations from historical live-model comparisons. On one December 26 build, reviewers marked 27 of 29 repeated turns complete and 9 of 17 previously unseen turns complete. The sets differ, and later builds changed the execution loop. These small experiments do not predict current accuracy. Check dates, units, denominators, location matches, rankings and unfinished parts even when execution succeeds.
+
+## Build and test without private data
+
+Use Linux or WSL2 on x86-64 with Bash, Git, Python 3.12, uv, Node.js 24 and npm. Keep the checkout on a Linux filesystem with executable bits and symlinks intact. The native routing test and compiler use `g++` with C++20 support. Run commands from the repository root in a shell without provider keys or database overrides.
+
+```bash
+git clone --branch research/cityquery-ai --single-branch https://github.com/WYJbjtu/nyc311-urban-services.git cityquery-ai
+cd cityquery-ai
+./init-local
+uv run --locked pytest -q tests/test_health.py tests/test_autonomous_calculations.py tests/test_transit_router.py
 ```
 
-District statistics and record searches read the core tables directly. Neighborhood queries use persisted polygon assignments alongside the accepted facts. The API never ingests records, builds spatial tables or launches benchmarks. Database Lab serves hash-verified results even when the database is offline.
+`./init-local` runs `uv sync --locked` and `npm --prefix frontend ci --no-audit --no-fund`. It recreates frontend dependencies. The small test selection uses an in-process health check, scripted model proposals and a temporary timetable. With the compiler installed it checks, among other things, a five-minute transfer journey against a fifteen-minute direct journey.
 
-## Data pipeline
+Run the wider regression suite and build the research UI with the following commands.
 
-The loader pages through bounded creation intervals from NYC Open Data's [311 service request dataset](https://data.cityofnewyork.us/d/erm2-nwe9) (`erm2-nwe9`). It verifies page order, counts and SHA-256 digests against a manifest before landing raw rows. Transformation preserves source identifiers and wall times, validates coordinate pairs and resolves dictionary keys. The loader collapses identical duplicates, records conflicts without overwriting the fact, and ignores stale observations. Replaying an accepted page leaves requests unchanged.
-
-| Accepted historical edition | Distinct requests | Coverage by creation date |
-| --- | ---: | --- |
-| January–October 2025 | 3,018,653 | Ten complete months, reconciled against source counts, distinct keys and acceptance decisions |
-| December 2024 | 3,406 | Part of December 31 only; not a monthly total |
-| Total installed | 3,022,059 | One historical snapshot, not the current size of the NYC feed |
-
-The app verifies the installed edition before defaulting to October 2025, its latest complete month. Missing coverage is not zero demand. See the [population reconciliation](docs/member2-final-validation.md#completed-2025-campaign-v1).
-
-## Database design
-
-```mermaid
-erDiagram
-    data_sources ||--o{ agencies : scopes
-    data_sources ||..o{ service_requests : identifies
-    agencies |o..o{ service_requests : responds_to
-    categories |o..o{ service_requests : classifies
-    data_sources {
-        int source_id PK
-    }
-    agencies {
-        int source_id PK,FK
-        text agency_code PK
-    }
-    categories {
-        int category_id PK
-        text category_label UK
-    }
-    service_requests {
-        bigint request_id PK
-        int source_id FK
-        text external_request_id
-        text agency_code FK
-        int category_id FK
-    }
-```
-
-`(source_id, external_request_id)` identifies the published request; its internal `request_id` stays stable across corrections. The composite agency foreign key prevents cross-feed assignments. Category references share exact problem labels across agencies. Either reference can be absent without creating a fictitious “unknown” entry.
-
-A B-tree on `(created_at DESC, request_id DESC)` supports date windows and breaks pagination ties. A partial GiST index covers non-null positions. Alembic metadata and the derived `cq_spatial` schema are separate from the four business tables. Storing polygon matches by request ID and boundary edition preserves the reported district and avoids a new point-in-polygon join on each map interaction.
-
-## Performance and evaluation
-
-| Measurement | Result | Comparison or denominator |
-| --- | --- | --- |
-| [Baseline storage](docs/evidence/scale-1000000-v1.json) | 432 vs. 545 B/request; 20.7% less space with normalization | Tables and indexes for the same one million requests, normalized vs. flat |
-| Selective agency search | 2.950 → 0.096 ms | Newest 100 DCWP requests at the 1M tier; median server time, normalized baseline vs. agency-leading index |
-| [Neighborhood matching](docs/spatial-neighborhood-matching.md#full-population-reconciliation) | 2,977,346 unique matches | 99.980% of validated points; 98.52% of all accepted requests |
-| Spatial matching pass | 57.73 s | Offline matching over the installed population; excludes other build steps |
-| Exact-date neighborhood reads (trusted local review) | Map counts: 182.07 ms; selected card: 309.25 ms | Jan–Oct 2025, Manhattan district 12; median of 20 warm, serial loopback HTTP calls per path |
-
-The candidate index helped one selective query and was not retained in the application. The controlled **3M dual-layout trial stopped under swap pressure** without a completed comparison; the 3,022,059-request application database is a separate, populated edition. Neither server timings nor local HTTP measurements establish public internet latency or concurrent throughput.
-
-## Technology stack
-
-| Layer | Technology | Purpose |
-| --- | --- | --- |
-| Database | PostgreSQL 16, PostGIS 3.7 | Request facts, relational integrity and spatial matching |
-| Database access and migrations | SQLAlchemy, psycopg, Alembic | Checked connections, bound queries and explicit schema revisions |
-| Backend | Python 3.12, FastAPI, Uvicorn | Read-only HTTP API and production asset serving |
-| Frontend | React, TypeScript, Vite | Filter state, navigation and production build |
-| Mapping | Leaflet, NYC Planning boundaries, OpenStreetMap tiles | Local outlines and street context |
-| Visualization | SVG and HTML/CSS | Trend lines, ranked bars and numeric heatmaps |
-| Environment and dependencies | Docker Compose, WSL2, uv, npm | Dedicated database and locked builds |
-| Testing | pytest, Vitest, React Testing Library, Playwright Core | Query contracts, components and browser checks |
-
-## Getting started
-
-### Prerequisites and isolation
-
-Run commands from the repository root with Git, Python 3.12, uv (CI: 0.13.6) and Node 24 with npm. For database work use a local Docker engine with Compose v2+. On Windows, use WSL2 for the full Python suite, acquisition and spatial builds. Development commands also support PowerShell with a native checkout and Linux containers. Never share `.venv` or `node_modules` between Windows and WSL.
-
-Before starting services, check listeners with `ss -ltn` (WSL) or `Get-NetTCPConnection -State Listen` (PowerShell); check both hosts with WSL/Docker Desktop. For database work, use `docker context show`, `docker ps -a`, `docker network ls` and `docker volume ls` to confirm the local engine and project ownership. On an unexpected port, container or volume owner, stop setup. Do not switch database, Compose project/file or context.
-
-Install the locked dependencies:
-
-```sh
-uv sync --locked
-npm --prefix frontend ci
-```
-
-### Path A — Review the code and evidence
-
-Start with the [schema migration](migrations/versions/0001_nyc311_snapshot.py), [query services](backend/app/services/) and [benchmark artifacts](docs/evidence/). These checks need no request data or database:
-
-#### Validation
-
-```sh
+```bash
 uv run --locked pytest
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 npm --prefix frontend test
-npm --prefix frontend run build
+CITYQUERY_RESEARCH=1 npm --prefix frontend run build
 ```
 
-Live database tests are opt-in; see the [scratch database policy](docs/schema-handoff.md#run-and-verify). To browse [Database Lab](http://127.0.0.1:5173/#/database-lab), use the two development terminals in Path B with ports 8000 and 5173 free. Omit `--env-file .env` for a database-free API.
+The unflagged `npm --prefix frontend run build` builds the course profile. Database integrations and edition-specific checks have separate prerequisites and may skip. No paid experiment is needed for the default tests. The historical utilities under `evaluation/ai` support regression tests, and some standalone entry points can invoke paid services.
 
-### Path B — Run a local development instance
+## Run the full research application
 
-1. **Configure and start the dedicated database.** Check port 15439 before startup. For a fresh volume, the initializer creates a private, Git-ignored `.env` from `.env.example`. For an existing volume, keep the original `.env` and any local Compose override; stop if either required file is missing. Regenerating credentials does not rotate the database password. Avoid generic database URLs, conflicting shell overrides and expanded Compose output. Skip `up` for an already healthy project service.
+### Prepare a compatible store
 
-   ```sh
-   uv run --locked python scripts/init_env.py
-   docker compose config --quiet
-   docker compose up -d --wait --wait-timeout 120 db
-   docker compose ps db
-   docker compose port db 5432
-   ```
+The inspected research installation contained 7,559,695 NYC 311 requests from January 2025 through December 22, 2026, with December incomplete. Other sources have separate periods, including ACS 2020–24 and 2025, HPD notices, weather observations, monthly rental indicators, HUD standards, 12 static transportation feeds and 12 historical transit sources. Check the [coverage table, acquisition dependencies and refresh commands](docs/research/data.md) before choosing dates.
 
-   Expect project `nyc311-platform`, service `db`, volume `nyc311-platform_pgdata` and **only** `127.0.0.1:15439` for container port 5432. The migration and API check Compose ownership, mount, database `nyc311`, role and cluster identity; never point them at an unrelated PostgreSQL instance.
+On a new machine, follow the [private restore procedure](docs/research/data.md#starting-with-a-private-store) with a trusted, authorized backup. The launcher requires all accepted catalogue entries, including the commercial series, plus geographic, routing and historical assets. Initial reconstruction of 311 also needs the historical comparison snapshot. Without these inputs, use the source checks above. Startup does not acquire data. Every bulk 311 run needs an explicit acquisition budget.
 
-2. **Install the schema explicitly on a fresh database.** The migration registers the source, not any requests. An already migrated edition needs only verification (`current` and `check`); do not downgrade it.
+### Configure the backend and start
 
-   ```sh
-   uv run --locked --env-file .env alembic upgrade head
-   uv run --locked --env-file .env alembic current
-   uv run --locked --env-file .env alembic check
-   ```
+The [environment template](.env.example) lists placeholders. The AI launcher reads the backend process environment directly. It does not load the course `.env`. Keep provider credentials out of Vite, shell history, Git and browser code. Use a private shell or your secret manager. Optional Bus Time queries require `CITYQUERY_MTA_BUS_TIME_KEY`. Set `CITYQUERY_AI_GEOSEARCH=0` to disable NYC GeoSearch.
 
-3. **Start the API and client in separate terminals** with ports 8000 and 5173 free. Terminal 1:
-
-   ```sh
-   uv run --locked --env-file .env uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload --no-access-log
-   ```
-
-   Terminal 2:
-
-   ```sh
-   npm --prefix frontend run dev
-   ```
-
-   Open <http://127.0.0.1:5173>. Vite proxies the API to port 8000. `/health` checks process liveness only; `/api/v1/ready` checks database readiness and `/api/v1/dataset` describes the installed edition. Stop each dev server with Ctrl+C. If needed, `docker compose stop db` stops only the project database and retains its volume.
-
-### Path C — Use the populated application edition
-
-Git reproduces the software and empty schema, not the historical database. The full analytical workflows require a verified accepted edition; neighborhood review also requires its matching spatial build. The private captures, ledger and database volume are not on GitHub. A fresh download from a changing source cannot guarantee the same observations.
-
-#### Reproducing the data work
-
-Ingestion is **not a startup step**. Consult the [bounded ETL instructions](etl/README.md), [acquisition and reconciliation runbook](docs/scale-execution.md) and [spatial build procedure](docs/spatial-neighborhood-matching.md#ownership-version-and-refresh) before planning separate, authorized offline work. A new acquisition requires an explicit per-run budget and capacity checks. Never recreate a lost ledger, bypass a failed check or rebuild an installed edition just to view it. Keep bulk records in approved project-local storage and publish reviewed aggregates only.
-
-## Deployment
-
-Compose manages PostgreSQL/PostGIS on its dedicated volume. A separate FastAPI process serves the built React client and API on one HTTP origin. Run `npm --prefix frontend run build` first and verify the intended listener is free.
-
-**Standard profile · `127.0.0.1:18731`.** District-level access; no neighborhood routes. Start in the foreground:
-
-```sh
-uv run --locked --env-file .env python -m scripts.cityquery start
+```bash
+bash scripts/research.sh db
+bash scripts/research.sh data-status
+unset CITYQUERY_AI_URL
+read -rsp 'DeepSeek API key ' DEEPSEEK_API_KEY && echo
+export DEEPSEEK_API_KEY
+./start-local
+./status-local
+curl -fsS http://127.0.0.1:18733/health
+curl -fsS http://127.0.0.1:18733/api/v1/ready
 ```
 
-Stop with Ctrl+C or `uv run --locked python -m scripts.cityquery stop` from another terminal in the same checkout.
+Open [CityQuery AI](http://127.0.0.1:18733/) and choose English or 中文. The launcher verifies dependencies, checks the data, builds the research frontend when needed and serves it on loopback. `/health` reports liveness independently of any database. Readiness verifies the database, schema and loaded dataset. Status also checks the UI and model configuration without contacting DeepSeek.
 
-**Trusted neighborhood review · `127.0.0.1:18732`.** Start separately and stop with Ctrl+C in its own terminal:
+Questions, analysis context and selected public aggregates can go to the model. Public place names may go to NYC GeoSearch. Use public landmarks or stations. Never enter personal information, home addresses or commercial results. Live transportation and some flow queries can contact official providers.
 
-```sh
-uv run --locked --env-file .env python -m scripts.neighborhood_review
-```
+### Operate and recover
 
-Never forward the review listener, database or dev ports. Stopping the web server leaves the volume intact; never remove it to restart. See the [deployment guide](docs/deployment.md) for preflight and access controls.
-
-## Repository structure
-
-```text
-backend/app/   FastAPI routes, contracts, database access and query services
-frontend/      React client, geographic assets and UI tests
-etl/           Bounded acquisition, transformation and reconciliation
-benchmarks/    Paired layouts, SQL workloads and measurement tools
-migrations/    Alembic environment and schema revision
-scripts/       Local launchers, spatial builder and verification tools
-tests/         Backend, schema, pipeline and evidence tests
-docs/          Technical guides and reviewed aggregate evidence
-compose.yaml   Dedicated database service and persistent volume
-```
-
-## Documentation
-
-| Subject | Guides |
+| Task | Command and effect |
 | --- | --- |
-| Application | [User guide](docs/frontend-user-guide.md) · [API contract](docs/api-contract.md) · [Frontend architecture](docs/frontend-architecture.md) · [Design system](docs/design-system.md) |
-| Database and ingestion | [Database foundation and profiling evidence](docs/member1-database-foundation.md) · [Full ER diagram](docs/erd.md) · [Schema design](docs/schema-design.md) · [Migration and refresh contract](docs/schema-handoff.md) · [ETL and acquisition](#reproducing-the-data-work) |
-| Performance and geography | [Layout and index evaluation](docs/member3-performance-evaluation.md) · [Application query performance](docs/application-query-performance.md) · [Spatial matching](docs/spatial-neighborhood-matching.md) · [Map sources](docs/map-data-sources.md) · [Disclosure policy](docs/spatial-disclosure-policy.md) |
-| Deployment and reproduction | [Local environment](#prerequisites-and-isolation) · [Launch profiles](#deployment) · [Validation procedures](docs/final-integration-validation.md) |
+| Inspect | `./logs-local` or `./logs-local --errors` shows recent lifecycle events. |
+| Restart or stop | `./restart-local` validates the replacement before stopping the managed process. `./stop-local` leaves the course database alone. |
+| Develop | Run `./dev-local` in the configured backend shell. In a separate credential-free shell run `CITYQUERY_RESEARCH=1 npm --prefix frontend run dev`. Vite on port 5173 proxies the API on 8000. Stop each with Ctrl+C. |
+| Back up | Stop the app and other writers. `./backup-local --files-only` backs up research assets. `./backup-local` also requires the verified running course PostgreSQL service and includes its logical dump. Keep the full backup tree private and retain its manifest digest separately. |
+| Restore | `./restore-local "$digest" --target recovered1` verifies a new store without switching. With the app stopped and `CITYQUERY_DATA_DIR` unset, run `./data-local select recovered1`, then `./start-local` and `./status-local`. Keep the previous store for rollback. |
 
-## Limitations and future directions
+See [本机运行](docs/LOCAL_OPERATIONS.md) and [备份与恢复](docs/BACKUP_AND_RESTORE.md) for detailed procedures. The application has no public deployment or production reliability guarantee.
 
-NYC's service taxonomy and finite coverage limit comparisons. Some requests lack usable coordinates; Neighborhood Tabulation Areas are statistical boundaries, not definitive neighborhood identities. Closure medians use recorded wall-clock time for eligible, currently closed requests, not elapsed-time service guarantees. Street detail depends on external tiles. Suppression within a neighborhood query does not protect against comparing overlapping queries, hence the local-only restriction.
+## Source and attribution
 
-Future work could evaluate incremental refresh, mappings for additional cities, concurrent workloads and operational monitoring. Broader spatial access would need an audited disclosure policy and a separate deployment evaluation.
-
-## Contributors
-
-| Contributor | Area |
-| --- | --- |
-| HE Ying | Database design and relational modeling |
-| WANG Yucheng | Data acquisition and ETL engineering |
-| LI Ye | Database performance evaluation |
-| WANG Yijie | Full-stack application development, spatial database engineering and system integration |
-
-CityQuery was originally developed as a collaborative database systems project at City University of Hong Kong.
+- [Backend](backend/app) contains the API, schemas, readers, analytical services and [agent](backend/app/ai). [Frontend](frontend/src) contains the bilingual React views and API contracts.
+- [Scripts](scripts) manage acquisition, verification, lifecycle and backups. [Python tests](tests) and [frontend tests](frontend/tests) cover the implementation.
+- The original [academic delivery and contributors](https://github.com/WYJbjtu/nyc311-urban-services/blob/f15d73158f6913f96117943d42e1f007f7923b7c/README.md#contributors) are preserved. The course [ETL](etl), [migrations](migrations), [benchmarks](benchmarks) and earlier reports in `docs/` describe the separate PostgreSQL/PostGIS system. Do not initialize that database to run the research branch.
+- Respect the [provider terms and source credits](docs/research/data.md#attribution-and-distribution-boundaries) and [bundled notices](frontend/public/licenses). StreetEasy and Zillow Research · Data Provided by Zillow Group. Walking data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). No repository-wide software license has been selected. That decision remains with the rights holders.

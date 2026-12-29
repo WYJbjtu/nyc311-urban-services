@@ -1,0 +1,7 @@
+.transit-input { min-width: 0; position: relative; display: grid; grid-template-columns: minmax(0,1fr); gap: .23rem; }
+.transit-input input { min-width: 0; width: 100%; }
+.transit-input [role=listbox] { position: absolute; top: 100%; left: 0; z-index: 12; background: white; box-shadow: 0 3px 12px #23383626; border: 1px solid var(--rule); max-height: min(15rem,40vh); width: 100%; min-width: 0; overflow: auto; }
+.transit-input [role=option] { padding: .55rem; font-weight: 600; font-size: .94rem; overflow-wrap: anywhere; cursor: pointer; }
+.transit-input [role=option] + [role=option] { border-top: 1px solid var(--rule); }
+.transit-input [role=option]:is(:hover,[aria-selected=true]) { background: #e5f2ee; }
+.transit-input [role=option] small { display: block; font-weight: 400; color: var(--muted); font-size: .82rem; }

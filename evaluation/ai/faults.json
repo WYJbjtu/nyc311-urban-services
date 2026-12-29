@@ -1,0 +1,5 @@
+[
+  {"fault":"database_timeout", "question":"How many requests were created in Queens during October 2025?", "status":"database_timeout"},
+  {"fault":"failed_response", "question":"Show the top 3 agencies in Brooklyn in January 2025.", "status":"provider_failure"},
+  {"fault":"too_many_calls", "question":"Compare Brooklyn and the Bronx in February 2025.", "status":"budget_exhausted"}
+]

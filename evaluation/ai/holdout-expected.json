@@ -1,0 +1,17 @@
+{
+  "hu01":{"tool":"get_grouped_statistics","dates":["2025-08-01","2025-08-31"],"borough":"BRONX","district":202,"dimension":"problems","limit":3},
+  "hu02":{"tool":"get_grouped_statistics","dates":["2025-06-01","2025-06-30"],"borough":"BRONX","district":202,"dimension":"problems","limit":3},
+  "hu03":{"tool":"get_area_summary","dates":["2025-06-01","2025-06-30"],"borough":"BRONX","district":202},
+  "hu04":{"tool":"get_area_summary","dates":["2025-03-09","2025-03-17"],"borough":"STATEN ISLAND"},
+  "hu05":{"tool":"get_area_summary","dates":["2025-02-01","2025-02-28"],"compare":["MANHATTAN","QUEENS"]},
+  "hu06":{"tool":"get_grouped_statistics","dates":["2025-05-01","2025-05-31"],"dimension":"agencies","limit":4},
+  "hu07":{"tool":"get_request_trend","dates":["2025-04-28","2025-05-03"],"borough":"BROOKLYN","granularity":"daily"},
+  "hu08":{"tool":"get_closure_statistics","dates":["2025-04-01","2025-04-30"],"borough":"QUEENS","district":406},
+  "hu09":{"tool":"get_area_summary","dates":["2025-03-01","2025-03-31"],"borough":"MANHATTAN","category_label":"Illegal Parking","resolve":"illegal parking"},
+  "hu10":{"tool":"get_area_summary","dates":["2025-03-01","2025-03-31"],"borough":"BRONX","category_label":"Illegal Parking"},
+  "hu11":{"tool":"resolve_problem","name":"noise","status":"ambiguous_problem"},
+  "hu12":{"tool":"resolve_area","name":"district 3","status":"ambiguous_area","candidates":["103","203","303","403","503"]},
+  "hu13":{"tool":"get_area_summary","dates":["2024-12-30","2025-01-02"],"status":"partial"},
+  "hu14":{"tool":"get_area_summary","dates":["2026-01-01","2026-01-07"],"status":"unavailable"},
+  "hu15":{"status":"unsupported"}
+}

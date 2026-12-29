@@ -1,6 +1,6 @@
 # Using CityQuery
 
-Open `http://127.0.0.1:5173/` after starting the verified local API and frontend as in the [README](../README.md). **Explore** is the starting page. “API online” means process liveness, not that the database is loaded. Refresh in the masthead rechecks readiness and edition. Database Lab can display its evidence even when the database is offline, provided the API and public receipts are available.
+Open `http://127.0.0.1:5173/` after starting the verified local API and frontend as in the [README](https://github.com/WYJbjtu/nyc311-urban-services/blob/f15d73158f6913f96117943d42e1f007f7923b7c/README.md). **Explore** is the starting page. “API online” means process liveness, not that the database is loaded. Refresh in the masthead rechecks readiness and edition. Database Lab can display its evidence even when the database is offline, provided the API and public receipts are available.
 
 ## Start with a place
 

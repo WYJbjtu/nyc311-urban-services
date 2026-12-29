@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, useCallback, useEffect, useState } from 'react';
 import { boroughs, districtCodes, type Scope } from '../analysis/scope';
 import type { Area, Atlas } from '../analysis/cartography';
 import type { Params, Region } from '../api/atlas';
-import { NeighborhoodMap } from './NeighborhoodMap';
 import { SchematicMap } from './SchematicMap';
-import { LocalMap } from './LocalMap';
+import { locale, t } from '../i18n';
+const NeighborhoodMap = lazy(() => import('./NeighborhoodMap').then(m => ({ default: m.NeighborhoodMap })));
+const LocalMap = lazy(() => import('./LocalMap').then(m => ({ default: m.LocalMap })));
 
 export type Layer = 'Request volume' | 'Currently closed' | 'Median closure';
 const missing = '#b8b8b6';
@@ -34,8 +35,8 @@ function scale(layer: Layer, items?: Region[]) {
     '0',
     ...breaks.map((b, i) =>
       breaks[i + 1]
-        ? `${b.toLocaleString('en-US')}–${(breaks[i + 1] - 1).toLocaleString('en-US')}`
-        : b.toLocaleString('en-US') + '+',
+        ? `${b.toLocaleString(locale())}–${(breaks[i + 1] - 1).toLocaleString(locale())}`
+        : b.toLocaleString(locale()) + '+',
     ),
   ];
   return { breaks, labels, colors: ['#faf9f4', '#d6e2d5', '#a7c6ad', '#7aaa96', '#548777'] };
@@ -48,17 +49,17 @@ export function shade(layer: Layer, value: number | null, items?: Region[]) {
 export function Legend({ layer, items }: { layer: Layer; items?: Region[] }) {
   const s = scale(layer, items);
   return (
-    <div className="legend" aria-label={`${layer} legend`}>
+    <div className="legend" aria-label={t('{layer} legend', { layer: t(layer) })}>
       {[...s.labels, 'Unavailable'].map((label, i) => (
         <span key={label}>
           <i style={{ background: i === s.labels.length ? missing : s.colors[i] }} />
-          {label}
+          {t(label)}
         </span>
       ))}
     </div>
   );
 }
-async function shapes(signal: AbortSignal): Promise<Atlas> {
+export async function shapes(signal: AbortSignal): Promise<Atlas> {
   const r = await fetch('/geography/nyc-districts.geojson', { signal });
   if (!r.ok) throw Error();
   const atlas: Atlas = await r.json();
@@ -137,14 +138,14 @@ export function AtlasMap({
   if (error)
     return (
       <div className="sheet" role="alert">
-        Boundaries unavailable. Use the region selectors.{' '}
-        <button onClick={() => reload((i) => i + 1)}>Retry boundaries</button>
+        {t('Boundaries unavailable. Use the region selectors.')}{' '}
+        <button onClick={() => reload((i) => i + 1)}>{t('Retry boundaries')}</button>
       </div>
     );
   if (!geo)
     return (
       <div className="sheet" role="status">
-        Loading atlas boundaries…
+        {t('Loading atlas boundaries…')}
       </div>
     );
   return v.district ? (

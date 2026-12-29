@@ -1,4 +1,8 @@
-export interface Coverage { first: string; last: string }
+export interface Coverage { first: string; last: string; maxDays?: number }
+
+// The academic reader retains its one-year ceiling. Only verified multi-year
+// editions and the research aggregate endpoints admit a two-year window.
+export const RESEARCH_DAYS = 731;
 
 export interface DayRange { from: string; through: string }
 const DAY = 86_400_000;
@@ -19,9 +23,9 @@ export function preset(coverage: Coverage, days: 7 | 30): DayRange {
   return { from: dayString(start), through };
 }
 
-export function windowFor(range: DayRange, coverage?: Coverage): { start: string; end: string } | null {
+export function windowFor(range: DayRange, coverage?: Coverage, maxDays = coverage?.maxDays ?? 366): { start: string; end: string } | null {
   const first = dayNumber(range.from), last = dayNumber(range.through);
-  if (!Number.isFinite(first) || !Number.isFinite(last) || last < first || last - first >= 366 ||
+  if (!Number.isFinite(first) || !Number.isFinite(last) || last < first || last - first >= maxDays ||
       (coverage && (range.from < coverage.first.slice(0, 10) || range.through > coverage.last.slice(0, 10))) ||
       range.through === '9999-12-31') return null;
   return { start: range.from, end: dayString(last + 1) };

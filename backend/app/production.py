@@ -1,6 +1,7 @@
 """Local production profile. Only explicitly registered build artifacts are HTTP resources."""
 
 import hashlib
+import json
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -54,13 +55,34 @@ def public_bundle(dist: Path) -> dict[str, tuple[bytes, str]]:
         if len(matches) != 1:
             raise ValueError("Missing or ambiguous build entry; run a clean locked frontend build")
         names["assets/" + matches[0]] = mime
+    # Follow Vite's entry graph, NOT an assets/*.js glob. Unreferenced files, maps,
+    # the manifest itself and any path outside the hashed asset namespace stay private.
+    entry = set(names)
+    if (dist / ".vite/manifest.json").exists():
+        manifest = json.loads(checked(".vite/manifest.json").read_bytes())
+        if manifest["index.html"]["file"] not in entry:
+            raise ValueError("Build manifest does not match the entry")
+        pending = ["index.html"]
+        visited: set[str] = set()
+        while pending:
+            module = pending.pop()
+            if module in visited:
+                continue
+            visited.add(module)
+            spec = manifest[module]
+            for name in [spec["file"], *spec.get("css", [])]:
+                if not re.fullmatch(r"assets/[\w.-]+-[\w-]{8,}\.(js|css)", name, re.ASCII):
+                    raise ValueError("Unexpected build chunk")
+                names[name] = "text/javascript" if name.endswith(".js") else "text/css"
+            pending.extend(spec.get("imports", []))
+            pending.extend(spec.get("dynamicImports", []))
     bundle = {"/" + name: (checked(name).read_bytes(), mime) for name, mime in names.items()}
     if hashlib.sha256(bundle["/" + BOUNDARY][0]).hexdigest() != BOUNDARY_SHA256:
         raise ValueError("Unreviewed boundary asset")
     html = bundle["/index.html"][0]
     for path, (body, _) in bundle.items():
         if path.endswith((".js", ".css")):
-            if path.encode() not in html:
+            if path[1:] in entry and path.encode() not in html:
                 raise ValueError("Build index and assets do not match")
             if b"sourceMappingURL=" in body:
                 raise ValueError("Rebuild without source maps for the private deployment")

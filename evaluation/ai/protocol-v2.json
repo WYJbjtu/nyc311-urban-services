@@ -1,0 +1,24 @@
+{
+  "revision": "scope-v2.0",
+  "edition": "9767c5876521e37918c8ccc4ec73224f",
+  "accepted_count": 3022059,
+  "sets": {"original": 30, "holdout": 15, "fresh": 30},
+  "design": "Original and exposed holdout are development regressions, fresh is a separate sealed evaluation. One serial pass in file order, retain every row and dependency. Use only the previous actual answer's successful history and signed pending clarification in the same thread. No oracle context, retries of cases, or tuning on fresh results.",
+  "primary": "All applicable status, state, binding, grounding, clarification, ambiguity, refusal, metric, geography, temporal, category, coverage, common-batch, numerical and inheritance checks. Missing results fail applicable checks. Tool and raw proposal diagnostics are not primary gates. Do not rescore old receipts.",
+  "numerical": "All requested rows, ordered labels/counts and truncation, exact integer statistics, nulls, eligibility partition and wall-clock median; float relative tolerance 1e-10. Include failures in denominators. Never infer zero from absent coverage.",
+  "equivalence": "Allow intermediate resolution and exact-date coverage checks, reversed comparison order in one batch, summary with top problem row for a single leading problem, and an unavailable coverage check for the identical requested scope. Do not substitute areas, time intervals, categories, ranking limits or measures. Match resolver candidates by bound batch/call, target, status, exact set, and pending scope, not order.",
+  "clarifications": {
+    "ambiguous": {"needs":"area", "board":1, "dates":["2025-10-01","2025-10-31"]},
+    "noise": {"needs":"problem", "borough":"BROOKLYN", "dates":["2025-10-01","2025-10-31"]},
+    "missing": {"needs":"dates", "borough":"STATEN ISLAND"},
+    "invalid": {"needs":"limit", "borough":"BROOKLYN", "dates":["2025-10-01","2025-10-31"], "dimension":"agencies"},
+    "hu11": {"needs":"problem", "borough":"QUEENS", "dates":["2025-08-01","2025-08-31"]},
+    "hu12": {"needs":"area", "board":3, "dates":["2025-05-01","2025-05-31"]},
+    "f07": {"needs":"area", "board":3, "dates":["2025-04-01","2025-04-30"]},
+    "f10": {"needs":"dates", "borough":"STATEN ISLAND", "dimension":"problems", "limit":4},
+    "f13": {"needs":"problem", "borough":"QUEENS", "dates":["2025-05-01","2025-05-31"]},
+    "f18": {"needs":"dates", "borough":null},
+    "f19": {"needs":"limit", "borough":"BRONX", "dates":["2025-03-01","2025-03-31"], "dimension":"agencies"},
+    "f28": {"needs":"area", "dates":["2025-06-01","2025-06-30"]}
+  }
+}

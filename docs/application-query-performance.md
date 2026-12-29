@@ -86,7 +86,7 @@ Reproduce with the review origin running: `uv run --locked --env-file .env pytho
 
 ## Reproduce without acquisition or layout rebuilding
 
-After the ownership checks in the [README](../README.md), run the local API on 8000. From the repo root, **one check at a time**:
+After the ownership checks in the [README](https://github.com/WYJbjtu/nyc311-urban-services/blob/f15d73158f6913f96117943d42e1f007f7923b7c/README.md), run the local API on 8000. From the repo root, **one check at a time**:
 
 ```sh
 uv run --locked --env-file .env python -m scripts.profile_app_boards

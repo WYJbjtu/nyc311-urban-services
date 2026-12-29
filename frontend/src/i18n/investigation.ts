@@ -1,0 +1,15 @@
+export default {
+  'Comparison type': '比较方式', 'Baseline period': '基期',
+  'Compare': '比较', 'Weekly': '每周', 'Annual': '每年', 'Trends': '趋势',
+  'Same period last year': '上年同期', 'Two selected periods': '自选两个时段',
+  'Advanced filters': '高级筛选', 'Survey edition': '调查版本', 'Latest available ACS': '最新可用 ACS',
+  'Baseline from': '基期开始', 'Baseline through': '基期结束（含）',
+  'Select two fully covered periods.': '请选择两个覆盖完整的时段。',
+  'Periods differ in length. Totals reflect different exposure.': '两段时间长度不同，总量也受天数影响。',
+  'Change / day': '日均变化（件/天）', 'Change (pp)': '变化（百分点）', 'Change (hours)': '变化（小时）',
+  '{n} selected categories': '已选 {n} 类', 'Verified matches': '满足条件的地点', 'New matches': '新增符合条件',
+  'Within budget among returned anchors': '返回地点中符合预算', 'First choice by priority': '按优先项首选',
+  'The set of returned anchors also changed.': '本次返回地点范围也有变化。',
+  'Largest opposing change shown': '所列类别中最大反向变化', 'Months ahead': '表现更好的月数',
+  'Absolute gap, first → last': '绝对差距（首月 → 末月）', 'Monthly values and sources': '每月明细与来源',
+} satisfies Record<string,string>;

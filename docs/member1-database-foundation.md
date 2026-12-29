@@ -20,11 +20,11 @@ Member 1 designed and delivered the relational foundation for the NYC 311 snapsh
 
 ## Reviewer checks
 
-With the [locked project environment](../README.md#prerequisites-and-isolation), the following checks need neither a running database nor a fresh data acquisition:
+With the [locked project environment](https://github.com/WYJbjtu/nyc311-urban-services/blob/f15d73158f6913f96117943d42e1f007f7923b7c/README.md#prerequisites-and-isolation), the following checks need neither a running database nor a fresh data acquisition:
 
 ```sh
 uv run --locked alembic upgrade head --sql
 uv run --locked pytest tests/test_profile_nyc311.py tests/test_schema.py
 ```
 
-For DB-enabled migration verification, follow the [schema handoff](schema-handoff.md#run-and-verify) and the [README validation steps](../README.md#validation). The integration fixture creates and drops only its own new scratch database. Do not downgrade the project's `nyc311` database. No historical 311 rows are required for these schema checks.
+For DB-enabled migration verification, follow the [schema handoff](schema-handoff.md#run-and-verify) and the [README validation steps](https://github.com/WYJbjtu/nyc311-urban-services/blob/f15d73158f6913f96117943d42e1f007f7923b7c/README.md#validation). The integration fixture creates and drops only its own new scratch database. Do not downgrade the project's `nyc311` database. No historical 311 rows are required for these schema checks.

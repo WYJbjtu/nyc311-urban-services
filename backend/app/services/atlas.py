@@ -63,7 +63,7 @@ def groups(c: Connection, q: RegionWindow, view: View) -> list[dict]:
         **{
             k: (
                 f"date_trunc('{unit}',created_at) AS bucket",
-                "to_char(bucket,'YYYY-MM-DD')",
+                "CAST(CAST(bucket AS date) AS text)",
                 "NULL::text",
             )
             for k, unit in PERIODS.items()
@@ -129,7 +129,12 @@ def regions(c: Connection, q: RegionWindow) -> dict:
     )
 
 
-def verified_coverage(c: Connection, meta: dict[str, Any], receipt: dict) -> dict:
+PILOT_MONTH = "2024-12-01"
+
+
+def verified_coverage(
+    c: Connection, meta: dict[str, Any], receipt: dict, *, counts: dict[str, int] | None = None
+) -> dict:
     """Accept the reviewed immutable local edition only; never derive months from extent."""
     no = {"status": "unverified"}
     pop = receipt["months"][-1]["dq"]["population"]
@@ -158,19 +163,21 @@ def verified_coverage(c: Connection, meta: dict[str, Any], receipt: dict) -> dic
         for m in receipt["months"]
     ):
         return no
-    counts = dict(
-        c.exec_driver_sql(
-            "SELECT to_char(date_trunc('month',created_at),'YYYY-MM-DD'),count(*) "
-            "FROM service_requests GROUP BY date_trunc('month',created_at)"
-        ).all()
-    )
+    if counts is None:
+        counts = dict(
+            c.exec_driver_sql(
+                "SELECT to_char(date_trunc('month',created_at),'YYYY-MM-DD'),count(*) "
+                "FROM service_requests GROUP BY date_trunc('month',created_at)"
+            ).all()
+        )
     expected = {m["month"]: m["captured"] for m in receipt["months"]}
-    expected["2024-12-01"] = receipt["accepted_facts"] - receipt["accepted_in_target"]
-    if counts != expected:
+    expected[PILOT_MONTH] = receipt["accepted_facts"] - receipt["accepted_in_target"]
+    # Disjoint monthly filters must exhaust count(*), including any NULL or stray dates.
+    if counts != expected or sum(counts.values()) != meta["accepted_count"]:
         return no
     return {
         "status": "verified",
         "version": receipt["months"][-1]["population_digest"],
         "complete_months": receipt["complete_months"],
-        "partial_months": ["2024-12-01"],
+        "partial_months": [PILOT_MONTH],
     }

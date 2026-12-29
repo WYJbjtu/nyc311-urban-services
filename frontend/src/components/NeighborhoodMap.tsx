@@ -5,50 +5,21 @@ import { labelPositions, supportedFilters, tractZoom } from '../analysis/neighbo
 import { href, type Scope } from '../analysis/scope';
 import { format, useApi, type Params } from '../api/atlas';
 import {
-  areaDetail,
   areaRead,
   boundariesRead,
   tractRead,
-  type AreaDetail,
   type AreaRead,
   type Boundary,
 } from '../api/neighborhood';
 import { QueryResult } from './QueryResult';
+import { AreaSummary } from './AreaSummary';
+export { AreaSummary };
 import { useStreetMap } from './useStreetMap';
+import { categoryLabel, t, useLanguage } from '../i18n';
 
 type MapRef = RefObject<L.Map | null>;
 type Selection = { code: string; open: (code: string) => void };
 const unavailable = 'No verified coverage for this date range.';
-function AreaFacts({ data, title }: { data: AreaDetail; title: boolean }) {
-  return (
-    <>
-      {title && <h3>{data.name}</h3>}
-      <strong className="card-total">
-        {format(data.count)} <small>requests</small>
-      </strong>
-      <p>Leading problem · {data.leading_problem ?? 'Not disclosed'}</p>
-      <dl>
-        <div>
-          <dt>Currently closed</dt>
-          <dd>
-            {data.closed_percent_band === null ? 'Not disclosed' : `About ${data.closed_percent_band}%`}
-          </dd>
-        </div>
-        <div>
-          <dt title="Nonnegative recorded wall-clock time for eligible closed requests">
-            Median closure · wall hours
-          </dt>
-          <dd>{data.median_hours === null ? 'Not disclosed' : `${format(data.median_hours)} h`}</dd>
-        </div>
-      </dl>
-      {data.availability === 'partial' && <p>Partial coverage · observed records only.</p>}
-    </>
-  );
-}
-export function AreaSummary({ code, p, title = true }: { code: string; p: Params; title?: boolean }) {
-  const q = useApi(`neighborhood/areas/${code}`, p, areaDetail);
-  return <QueryResult query={q}>{(data) => <AreaFacts data={data} title={title} />}</QueryResult>;
-}
 function AreaCard({
   code,
   open,
@@ -74,14 +45,14 @@ function AreaCard({
     <section
       className="district-card"
       role="dialog"
-      aria-label="Neighborhood summary"
+      aria-label={t('Neighborhood summary')}
       onKeyDown={(e) => {
         if (e.key === 'Escape') close();
       }}
     >
       <div className="section-head">
-        <small>Neighborhood tabulation area · {code}</small>
-        <button ref={button} onClick={close} aria-label="Close neighborhood summary">
+        <small>{t('Neighborhood tabulation area')} · {code}</small>
+        <button ref={button} onClick={close} aria-label={t('Close neighborhood summary')}>
           ×
         </button>
       </div>
@@ -89,15 +60,15 @@ function AreaCard({
       {available ? (
         <AreaSummary code={code} p={p} title={false} />
       ) : (
-        <p>Neighborhood results require All problems.</p>
+        <p>{t('Neighborhood results require All problems.')}</p>
       )}
       <p>
-        {v.from} through {v.through} · {v.category_label || 'All problems'} · Reported district{' '}
-        {v.district} only. Unique spatial matches.
+        {v.from} {t('through')} {v.through} · {v.category_label ? categoryLabel(v.category_label) : t('All problems')} ·{' '}
+        {t('Reported district {district} only. Unique spatial matches.', { district: v.district })}
       </p>
       <div className="card-actions">
-        {available && <a href={`${href('quick-analysis', v)}&area=${code}`}>Open in Quick Analysis</a>}
-        <a href={href('detailed-search', v)}>View district requests</a>
+        {available && <a href={`${href('quick-analysis', v)}&area=${code}`}>{t('Open in Quick Analysis')}</a>}
+        <a href={href('detailed-search', v)}>{t('View district requests')}</a>
       </div>
     </section>
   );
@@ -123,7 +94,7 @@ function Tracts({ map, p }: { map: MapRef; p: Params }) {
   return (
     <QueryResult query={q}>
       {() => (
-        <small>Dashed lines: census tracts near the district. Context only; no tract counts.</small>
+        <small>{t('Dashed lines: census tracts near the district. Context only; no tract counts.')}</small>
       )}
     </QueryResult>
   );
@@ -172,6 +143,7 @@ function Markers({
   code,
   open,
 }: Selection & { items: Boundary[]; data: AreaRead; map: MapRef }) {
+  const language = useLanguage();
   const published = useMemo(() => {
     const counts = new Map(data.items.map((m) => [m.code, m.count]));
     return items.flatMap((a) => (counts.has(a.code) ? [{ ...a, count: counts.get(a.code)! }] : []));
@@ -193,7 +165,7 @@ function Markers({
       for (const { a, ll } of labelPositions(points)) {
         const badge = document.createElement('span');
         badge.textContent = format(a.count);
-        const title = `${a.name}: ${format(a.count)} requests`;
+        const title = t('{name}: {count} requests', { name: a.name, count: format(a.count) });
         const mark = L.marker(ll, {
           title,
           autoPanOnFocus: false,
@@ -223,16 +195,16 @@ function Markers({
       m.off('zoomend resize', draw);
       labels.remove();
     };
-  }, [map, published, code, open]);
+  }, [map, published, code, open, language]);
   const coverage = data.coverage;
   return (
     <div className="area-index">
       <label>
-        Neighborhood index{' '}
+        {t('Neighborhood index')}{' '}
         <select value={code} onChange={(e) => open(e.target.value)}>
-          <option value="">Select a published area ({published.length})</option>
+          <option value="">{t('Select a published area ({count})', { count: published.length })}</option>
           {code && !published.some((a) => a.code === code) && (
-            <option value={code}>{items.find((a) => a.code === code)?.name} · not disclosed</option>
+            <option value={code}>{items.find((a) => a.code === code)?.name} · {t('not disclosed')}</option>
           )}
           {published.map((a) => (
             <option key={a.code} value={a.code}>
@@ -243,22 +215,20 @@ function Markers({
       </label>
       <p>
         {coverage.availability === 'unavailable' ? (
-          unavailable
+          t(unavailable)
         ) : (
           <>
-            {coverage.availability === 'partial' && 'Partial coverage · observed records only. '}
+            {coverage.availability === 'partial' && t('Partial coverage · observed records only.')}{' '}
             {coverage.district_total === null
-              ? 'No observed district records; not a verified zero.'
-              : `${format(coverage.published!)} of ${format(coverage.district_total)} reported-district requests shown.`}
-            {coverage.not_located !== null &&
-              ` Without a unique match: ${format(coverage.not_located)}.`}
-            {!published.length && ' No publishable neighborhood counts.'}
+              ? t('No observed district records; not a verified zero.')
+              : t('{count} of {total} reported-district requests shown.', { count: format(coverage.published!), total: format(coverage.district_total) })}{' '}
+            {coverage.not_located !== null && t('Without a unique match: {count}.', { count: format(coverage.not_located) })}{' '}
+            {!published.length && t('No publishable neighborhood counts.')}
           </>
         )}
       </p>
       <small>
-        Missing, ambiguous, unmatched and withheld groups have no numeric marker. The index includes
-        published labels outside the viewport or hidden to avoid overlap.
+        {t('Missing, ambiguous, unmatched and withheld groups have no numeric marker. The index includes published labels outside the viewport or hidden to avoid overlap.')}
       </small>
     </div>
   );
@@ -300,11 +270,11 @@ export function NeighborhoodMap({
     <>
       <div className="local-sheet neighborhood-sheet">
         <header>
-          <span className="plate-number">Plate 03</span>
-          <strong>Neighborhoods</strong>
-          <small>Local review</small>
+          <span className="plate-number">{t('Plate 03')}</span>
+          <strong>{t('Neighborhoods')}</strong>
+          <small>{t('Local review')}</small>
         </header>
-        <div ref={ref} className="atlas-map" aria-label="Street map with neighborhood aggregates" />
+        <div ref={ref} className="atlas-map" aria-label={t('Street map with neighborhood aggregates')} />
         <QueryResult query={shapes}>
           {({ items }) => (
             <>
@@ -319,7 +289,7 @@ export function NeighborhoodMap({
                 <PublishedAreas {...{ items, map, code, open, p }} />
               ) : (
                 <p className="message">
-                  Neighborhood counts require All problems. District statistics retain your filters.
+                  {t('Neighborhood counts require All problems. District statistics retain your filters.')}
                 </p>
               )}
             </>
@@ -327,11 +297,10 @@ export function NeighborhoodMap({
         </QueryResult>
       </div>
       <small className="map-key">
-        Counts are for the selected reported district within each statistical neighborhood, not for the
-        street under its label. Boundaries: NYC Planning, 25D.
+        {t('Counts are for the selected reported district within each statistical neighborhood, not for the street under its label. Boundaries: NYC Planning, 25D.')}
       </small>
       {deep && available && <Tracts map={map} p={p} />}
-      {tileError && <small>Some street tiles are unavailable.</small>}
+      {tileError && <small>{t('Some street tiles are unavailable.')}</small>}
     </>
   );
 }

@@ -16,6 +16,7 @@ import { apiParams, href, type Scope } from '../analysis/scope';
 import { cohortCaption, Filters } from '../components/Filters';
 import { Bars, Definition, Export, MetricStrip, Table } from '../components/Report';
 import { QueryResult } from '../components/QueryResult';
+import { categoryLabel, t } from '../i18n';
 const views = {
   Problems: 'problems',
   Agencies: 'agencies',
@@ -54,13 +55,13 @@ function Cross({ rows, dimension }: { rows: Group[]; dimension: 'Agency' | 'Boro
     <>
       <div className="report-actions">
         <label>
-          Problem columns
+          {t('Problem columns')}
           <select value={offset} onChange={(e) => setOffset(+e.target.value)}>
             {cols
               .filter((_, i) => i % 4 === 0)
               .map((_, i) => (
                 <option key={i} value={i * 4}>
-                  {i * 4 + 1}–{Math.min(cols.length, i * 4 + 4)} of {cols.length}
+                  {t('{start}–{end} of {count}', { start: i * 4 + 1, end: Math.min(cols.length, i * 4 + 4), count: cols.length })}
                 </option>
               ))}
           </select>
@@ -72,14 +73,14 @@ function Cross({ rows, dimension }: { rows: Group[]; dimension: 'Agency' | 'Boro
         />
       </div>
       <Table
-        caption={`${dimension} by problem; totals include every problem`}
-        columns={[dimension, ...visible.map(text), 'Row total'].map((title, i) => ({
+        caption={t('{dimension} by problem; totals include every problem', { dimension: t(dimension) })}
+        columns={[dimension, ...visible.map(categoryLabel), 'Row total'].map((title, i) => ({
           title,
           num: i > 0,
         }))}
         rows={[
           ...agencies.map((a) => [
-            text(a),
+            t(text(a)),
             ...visible.map((c) => {
               const n = counts.get(JSON.stringify([a, c])) ?? 0;
               return (
@@ -93,7 +94,7 @@ function Cross({ rows, dimension }: { rows: Group[]; dimension: 'Agency' | 'Boro
             format(rows.reduce((n, r) => n + (r.label === a ? r.count : 0), 0)),
           ]),
           [
-            dimension === 'Agency' ? 'All agencies' : 'All boroughs',
+            t(dimension === 'Agency' ? 'All agencies' : 'All boroughs'),
             ...visible.map((c) =>
               format(rows.reduce((n, r) => n + (r.secondary === c ? r.count : 0), 0)),
             ),
@@ -106,11 +107,10 @@ function Cross({ rows, dimension }: { rows: Group[]; dimension: 'Agency' | 'Boro
         {[0, 1, 2, 3, 4].map((i) => (
           <i aria-hidden="true" className={`heat-${i}`} key={i} />
         ))}
-        <span>{format(maximum)} requests · square-root scale</span>
+        <span>{t('{count} requests · square-root scale', { count: format(maximum) })}</span>
       </div>
       <small>
-        Columns ranked by total requests. Row totals include hidden columns. Export includes all observed
-        pairs.
+        {t('Columns ranked by total requests. Row totals include hidden columns. Export includes all observed pairs.')}
       </small>
     </>
   );
@@ -152,7 +152,7 @@ function Closure({ p, v, chart }: { p: Params; v: Scope; chart: boolean }) {
               <Bars
                 rows={rows
                   .filter((r) => r.hours !== null)
-                  .map((r) => ({ name: text(r.label), value: r.hours! }))}
+                  .map((r) => ({ name: categoryLabel(r.label), value: r.hours! }))}
                 unit="Median recorded hours"
               />
             ) : (
@@ -172,12 +172,12 @@ function Closure({ p, v, chart }: { p: Params; v: Scope; chart: boolean }) {
                     r.other_status,
                   ][c];
                 }}
-                columns={headers.map((title, i) => ({ title, num: !!i }))}
+                columns={headers.map((title, i) => ({ title: title === 'Currently closed' ? 'Closed requests' : title, num: !!i }))}
                 rows={rows.map((r) => [
                   r.label ? (
-                    <a href={href('detailed-search', { ...v, category_label: r.label })}>{r.label}</a>
+                    <a title={r.label} href={href('detailed-search', { ...v, category_label: r.label })}>{categoryLabel(r.label)}</a>
                   ) : (
-                    text(null)
+                    t(text(null))
                   ),
                   format(r.count),
                   format(r.closed),
@@ -192,7 +192,7 @@ function Closure({ p, v, chart }: { p: Params; v: Scope; chart: boolean }) {
             )}
           </>
         ) : (
-          <p>No matching records.</p>
+          <p>{t('No matching records.')}</p>
         );
       }}
     </QueryResult>
@@ -242,8 +242,8 @@ function Trends({
           ]}
           rows={series.map((r) => [
             r.month.slice(0, 7),
-            r.n === null ? 'Unavailable' : format(r.n),
-            r.complete ? 'Complete' : 'Partial',
+            r.n === null ? t('Unavailable') : format(r.n),
+            t(r.complete ? 'Complete' : 'Partial'),
             r.change,
           ])}
         />
@@ -274,10 +274,10 @@ function Groups({
   return (
     <>
       {cross && !v.borough && (
-        <div className="toggle" role="group" aria-label="Heatmap rows">
+        <div className="toggle" role="group" aria-label={t('Heatmap rows')}>
           {(['Agency', 'Borough'] as const).map((d) => (
             <button key={d} aria-pressed={d === dimension} onClick={() => setDimension(d)}>
-              {d}
+              {t(d)}
             </button>
           ))}
         </div>
@@ -285,7 +285,7 @@ function Groups({
       <QueryResult query={q}>
         {(rows) => {
           if (view === 'Trends') return <Trends {...{ rows, v, chart, snapshot }} />;
-          if (!rows.length) return <p>No matching records in the available data.</p>;
+          if (!rows.length) return <p>{t('No matching records in the available data.')}</p>;
           if (cross) return <Cross key={dimension} rows={rows} dimension={dimension} />;
           const total = rows.reduce((a, r) => a + r.count, 0),
             title =
@@ -310,6 +310,14 @@ function Groups({
           }
           const label = (r: Group) =>
             view === 'Agencies' && r.secondary ? `${r.secondary} (${r.label})` : text(r.label);
+          // Sorting and CSV retain source labels; the UI may show a translated alias.
+          const display = (r: Group) => {
+            if (view === 'Problems') return categoryLabel(r.label);
+            if (view === 'Areas' && r.district && v.borough) {
+              return `${t(v.borough)} · ${t('District {number}', { number: r.district % 100 })}`;
+            }
+            return t(label(r));
+          };
           return (
             <>
               <Export
@@ -318,14 +326,14 @@ function Groups({
                 rows={rows.map((r) => [label(r), r.count, (r.count / total) * 100])}
               />
               {chart ? (
-                <Bars rows={rows.map((r) => ({ name: label(r), value: r.count }))} />
+                <Bars rows={rows.map((r) => ({ name: display(r), value: r.count }))} />
               ) : (
                 <Table
                   caption={view}
                   orderBy={(i, c) => (c === 0 ? label(rows[i]) : rows[i].count)}
                   columns={[{ title }, { title: 'Requests', num: true }, { title: 'Share', num: true }]}
                   rows={rows.map((r) => [
-                    link(r) ? <a href={link(r)!}>{label(r)}</a> : label(r),
+                    link(r) ? <a href={link(r)!} title={label(r)}>{display(r)}</a> : display(r),
                     format(r.count),
                     format((r.count / total) * 100) + '%',
                   ])}
@@ -354,24 +362,23 @@ export function Analysis({ snapshot, v }: { snapshot: Snapshot; v: Scope }) {
       />
       {p && (
         <>
-          <p className="scope-note">Applied · {cohortCaption(v)}</p>
+          <p className="scope-note">{t('Applied')} · {cohortCaption(v)}</p>
           <Summary p={p} />
-          <TrendSnapshot key={`${v.from}/${v.through}`} {...{ p, v, snapshot }} />
-          <div role="group" aria-label="Analysis view" className="view-switch">
+          <div role="group" aria-label={t('Analysis view')} className="view-switch">
             {(Object.keys(views) as View[]).map((k) => (
               <button aria-pressed={k === view} onClick={() => setView(k)} key={k}>
-                {k}
+                {t(k)}
               </button>
             ))}
           </div>
           <section className="report-sheet sheet">
             <div className="section-head">
-              <h2>{view}</h2>
+              <h2>{t(view === 'Trends' ? 'Monthly request volume' : view)}</h2>
               {view !== 'Cross-tabulation' && (
                 <div className="toggle">
                   {['Table', 'Chart'].map((k, i) => (
                     <button key={k} aria-pressed={chart === !!i} onClick={() => setChart(!!i)}>
-                      {k}
+                      {t(k)}
                     </button>
                   ))}
                 </div>
@@ -383,6 +390,7 @@ export function Analysis({ snapshot, v }: { snapshot: Snapshot; v: Scope }) {
               <Groups key={view + JSON.stringify(p)} {...{ view, v, p, chart, snapshot }} />
             )}
           </section>
+          <TrendSnapshot key={`${v.from}/${v.through}`} {...{ p, v, snapshot }} />
         </>
       )}
     </>

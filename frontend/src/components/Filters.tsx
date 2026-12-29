@@ -12,8 +12,9 @@ import {
   type Scope,
 } from '../analysis/scope';
 import { rankedOptions } from '../analysis/problemFacet';
+import { categoryLabel, t } from '../i18n';
 
-function ProblemPicker({ v, p, change }: { v: Scope; p: Params; change: (s: string) => void }) {
+export function ProblemPicker({ v, p, change }: { v: Scope; p: Params; change: (s: string) => void }) {
   const { state, reload } = useApi(
     'atlas/facets',
     {
@@ -28,6 +29,7 @@ function ProblemPicker({ v, p, change }: { v: Scope; p: Params; change: (s: stri
     groupRows,
   );
   const [term, setTerm] = useState('');
+  const current = v.category_label ? categoryLabel(v.category_label) : t('All problems');
   const ref = useRef<HTMLDetailsElement>(null);
   const facet =
     state.kind === 'ready'
@@ -53,7 +55,7 @@ function ProblemPicker({ v, p, change }: { v: Scope; p: Params; change: (s: stri
   }, []);
   return (
     <div className="field">
-      <span>Problem category</span>
+      <span>{t('Problem category')}</span>
       <details
         className="picker"
         ref={ref}
@@ -64,17 +66,17 @@ function ProblemPicker({ v, p, change }: { v: Scope; p: Params; change: (s: stri
           }
         }}
       >
-        <summary aria-label={`Problem category: ${v.category_label || 'All problems'}`}>
-          <span>{v.category_label || 'All problems'}</span>
+        <summary aria-label={t('Problem category: {name}', { name: current })}>
+          <span title={v.category_label || undefined}>{current}</span>
           <ChevronDown size={15} />
         </summary>
         <div className="picker-menu">
           <label>
-            Find category
+            {t('Find category')}
             <input type="search" value={term} onChange={(e) => setTerm(e.target.value)} />
           </label>
           <button type="button" onClick={() => choose('')}>
-            All problems <span>{facet ? format(facet.total) : '—'}</span>
+            {t('All problems')} <span>{facet ? format(facet.total) : '—'}</span>
           </button>
           {facet ? (
             rankedOptions(facet, v.category_label, term).map(([k, n]) => (
@@ -83,17 +85,18 @@ function ProblemPicker({ v, p, change }: { v: Scope; p: Params; change: (s: stri
                 type="button"
                 onClick={() => choose(k)}
                 aria-pressed={k === v.category_label}
+                title={k}
               >
-                {k}
+                {categoryLabel(k)}
                 <span>{format(n)}</span>
               </button>
             ))
           ) : (
             <p role="status">
-              {state.kind === 'loading' ? 'Loading counts…' : 'Counts unavailable.'}{' '}
+              {t(state.kind === 'loading' ? 'Loading counts…' : 'Counts unavailable.')}{' '}
               {state.kind !== 'loading' && (
                 <button type="button" onClick={reload}>
-                  Retry
+                  {t('Retry')}
                 </button>
               )}
             </p>
@@ -116,8 +119,8 @@ export function SelectField({
 }) {
   return (
     <label>
-      {name}
-      <select aria-label={name} value={value} onChange={(e) => onChange(e.target.value)}>
+      {t(name)}
+      <select aria-label={t(name)} value={value} onChange={(e) => onChange(e.target.value)}>
         {children}
       </select>
     </label>
@@ -148,18 +151,18 @@ function Extra({
             value={v[key]}
             onChange={(x) => update(key, x)}
           >
-            <option value="">All</option>
+            <option value="">{t('All')}</option>
             {[...new Set([...(v[key] ? [v[key]] : []), ...vals])].map((x) => (
-              <option key={x}>{x}</option>
+              <option key={x} value={x}>{key === 'agency_code' ? x : t(x)}</option>
             ))}
           </SelectField>
         );
       })}
       {q.state.kind !== 'ready' && (
         <p>
-          Filter values {q.state.kind === 'loading' ? 'loading…' : 'unavailable.'}{' '}
+          {t(q.state.kind === 'loading' ? 'Filter values loading…' : 'Filter values unavailable.')}{' '}
           <button type="button" onClick={q.reload}>
-            Retry
+            {t('Retry')}
           </button>
         </p>
       )}
@@ -182,13 +185,22 @@ export function Filters({
   const [more, setMore] = useState(!!(v.status || v.agency_code || v.channel || v.district));
   const base = defaults(snapshot),
     all = snapshot.edition?.months[0] ?? '';
+  const months = snapshot.edition?.months ?? [];
+  const years = [...new Set(months.map((m) => m.slice(0, 4)))];
+  const presets = [
+    { key: 'latest', label: `${t('Latest complete month')} · ${base.from.slice(0, 7)}`, from: base.from, through: base.through },
+    { key: 'all', label: t('All complete months'), from: all, through: base.through },
+    ...(years.length > 1 ? years.map((year) => {
+      const available = months.filter((m) => m.startsWith(year));
+      const from = available[0], through = lastDay(available.at(-1)!);
+      return { key: year, label: available.length === 12 ? `${t('Full year')} · ${year}` : `${from.slice(0, 7)} ${t('to')} ${through.slice(0, 7)}`, from, through };
+    }) : []),
+  ].filter((item) => !partial({ ...v, from: item.from, through: item.through }, snapshot));
   const [period, setPeriod] = useState(
-    v.from === base.from && v.through === base.through
-      ? 'latest'
-      : v.from === all && v.through === base.through
-        ? 'all'
-        : 'custom',
+    presets.find((item) => v.from === item.from && v.through === item.through)?.key ?? 'custom',
   );
+  const unrestricted = snapshot.localReview && v.district;
+  const bounds = unrestricted ? {} : { min: snapshot.coverage?.first.slice(0, 10), max: snapshot.coverage?.last.slice(0, 10) };
   function update(k: keyof Scope, val: string) {
     set((x) => ({ ...x, [k]: val, ...(k === 'borough' ? { district: '' } : {}) }));
   }
@@ -202,10 +214,10 @@ export function Filters({
     >
       <div className="toolbar">
         <SelectField name="Borough" value={v.borough} onChange={(x) => update('borough', x)}>
-          <option value="">All NYC</option>
+          <option value="">{t('All NYC')}</option>
           {boroughs.map((x) => (
             <option value={x.toUpperCase()} key={x}>
-              {x}
+              {t(x)}
             </option>
           ))}
         </SelectField>
@@ -213,8 +225,8 @@ export function Filters({
           <ProblemPicker v={v} p={p} change={(x) => update('category_label', x)} />
         ) : (
           <label>
-            Problem category
-            <input disabled value={v.category_label || 'All problems'} readOnly />
+            {t('Problem category')}
+            <input disabled value={v.category_label ? categoryLabel(v.category_label) : t('All problems')} readOnly />
           </label>
         )}
         <SelectField
@@ -222,17 +234,16 @@ export function Filters({
           value={period}
           onChange={(x) => {
             setPeriod(x);
-            if (x !== 'custom')
-              set({ ...v, from: x === 'latest' ? base.from : all, through: base.through });
+            const item = presets.find((item) => item.key === x);
+            if (item) set({ ...v, from: item.from, through: item.through });
           }}
         >
-          <option value="latest">Latest complete month · {base.from.slice(0, 7)}</option>
-          <option value="all">All complete months</option>
-          <option value="custom">Custom dates</option>
+          {presets.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+          <option value="custom">{t('Custom dates')}</option>
         </SelectField>
         <button className="apply" disabled={!p}>
           <Check size={16} />
-          Apply filters
+          {t('Apply filters')}
         </button>
         <button
           type="button"
@@ -243,51 +254,54 @@ export function Filters({
             apply(base);
           }}
         >
-          Reset
+          {t('Reset')}
         </button>
       </div>
       <div className="filter-meta">
         {period === 'custom' ? (
           <>
             <label>
-              From
-              <input type="date" value={v.from} onChange={(e) => update('from', e.target.value)} />
+              {t('From')}
+              <input type="date" {...bounds} value={v.from} onChange={(e) => update('from', e.target.value)} />
             </label>
             <label>
-              Through (inclusive)
-              <input type="date" value={v.through} onChange={(e) => update('through', e.target.value)} />
+              {t('Through (inclusive)')}
+              <input type="date" {...bounds} value={v.through} onChange={(e) => update('through', e.target.value)} />
             </label>
           </>
         ) : (
           <span>
-            {v.from} through {v.through}
+            {v.from} {t('through')} {v.through}
           </span>
         )}
         <details className="coverage-note">
-          <summary>Dataset coverage</summary>
+          <summary>{t('Dataset coverage')}</summary>
           <p>
-            {format(snapshot.accepted)} accepted requests. Complete: {all} through {base.through}.
-            Partial pilot: {snapshot.edition?.partial.map((m) => m.slice(0, 7)).join(', ')}. Observed
-            creation bounds: {snapshot.coverage?.first.replace('T', ' ')} to{' '}
-            {snapshot.coverage?.last.replace('T', ' ')} (source wall time). An unobserved period is not
-            zero.
+            {t('{count} accepted requests. Complete: {complete}. Partial months: {partial}.', {
+              count: format(snapshot.accepted),
+              complete: presets.some((x) => x.key === 'all') ? `${all} ${t('through')} ${base.through}` : months.map((m) => m.slice(0, 7)).join(', '),
+              partial: snapshot.edition?.partial.map((m) => m.slice(0, 7)).join(', ') || t('none'),
+            })}{' '}
+            {t('Observed creation bounds: {start} to {end} (source wall time). An unobserved period is not zero.', {
+              start: snapshot.coverage?.first.replace('T', ' ') ?? '—', end: snapshot.coverage?.last.replace('T', ' ') ?? '—',
+            })}
           </p>
         </details>
         {search && (
           <button className="link-btn" type="button" aria-expanded={more} onClick={() => setMore(!more)}>
             <SlidersHorizontal size={14} />
-            More filters
+            {t('More filters')}
           </button>
         )}
-        {JSON.stringify(applied) !== JSON.stringify(v) && <em>Changes not applied</em>}
+        {JSON.stringify(applied) !== JSON.stringify(v) && <em>{t('Changes not applied')}</em>}
       </div>
       {!p && (
         <p role="alert">
-          Choose valid dates (at most 366 days){snapshot.localReview && v.district ? '' : ' within the observed range'} and a district in its matching borough.
+          {t(unrestricted ? 'Choose ordered dates and a district in its matching borough.' : 'Choose ordered dates within the observed range and a district in its matching borough.')}
         </p>
       )}
       {p && partial(v, snapshot) && (
-        <p className="footnote">Not fully covered. Counts describe observed records only; an unobserved period is not zero.</p>
+        <p className="footnote">{t('Not fully covered. Counts describe observed records only; an unobserved period is not zero.')}</p>
       )}
       {search && (
         <div className="more-filters">
@@ -298,10 +312,10 @@ export function Filters({
               value={v.district}
               onChange={(x) => update('district', x)}
             >
-              <option value="">{v.borough ? 'All districts' : 'Select a borough first'}</option>
+              <option value="">{t(v.borough ? 'All districts' : 'Select a borough first')}</option>
               {districtCodes(v.borough).map((x) => (
                 <option key={x} value={x}>
-                  District {Number(x) % 100}
+                  {t('District {number}', { number: Number(x) % 100 })}
                 </option>
               ))}
             </SelectField>
@@ -312,14 +326,12 @@ export function Filters({
   );
 }
 export function cohortCaption(v: Scope) {
-  return `${v.borough || 'All NYC'}${v.district ? ` · District ${Number(v.district) % 100}` : ''} · ${v.from} – ${v.through}${[
-    v.category_label,
-    v.status,
-    v.agency_code,
-    v.channel,
-  ]
-    .filter(Boolean)
-    .map((x) => ` · ${x}`)
-    .join('')}`;
+  return [
+    t(v.borough || 'All NYC'),
+    v.district && t('District {number}', { number: Number(v.district) % 100 }),
+    `${v.from} – ${v.through}`,
+    v.category_label && categoryLabel(v.category_label),
+    t(v.status), v.agency_code, t(v.channel),
+  ].filter(Boolean).join(' · ');
 }
 export { lastDay };

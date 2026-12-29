@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Download } from 'lucide-react';
 import { format, type Stats } from '../api/atlas';
+import { t } from '../i18n';
 export interface Column {
   title: string;
   num?: boolean;
@@ -31,9 +32,9 @@ export function Table({
       );
     });
   return (
-    <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}>
+    <div className="table-scroll" role="region" aria-label={t(caption)} tabIndex={0}>
       <table className="data-table">
-        <caption className="sr-only">{caption}</caption>
+        <caption className="sr-only">{t(caption)}</caption>
         <thead>
           <tr>
             {columns.map((c, i) => (
@@ -50,11 +51,11 @@ export function Table({
                     className="sort-heading"
                     onClick={() => setSort({ col: i, asc: sort?.col === i ? !sort.asc : !c.num })}
                   >
-                    {c.title}{' '}
+                    {t(c.title)}{' '}
                     <span aria-hidden="true">{sort?.col === i ? (sort.asc ? '↑' : '↓') : '↕'}</span>
                   </button>
                 ) : (
-                  c.title
+                  t(c.title)
                 )}
               </th>
             ))}
@@ -64,7 +65,7 @@ export function Table({
           {indices.map((i) => (
             <tr key={i}>
               {rows[i].map((cell, j) => (
-                <td key={j} className={columns[j]?.num ? 'number' : ''}>
+                <td key={j} data-column={columns[j] && t(columns[j].title)} className={columns[j]?.num ? 'number' : ''}>
                   {cell}
                 </td>
               ))}
@@ -107,7 +108,7 @@ export function Export({
   return (
     <button className="link-btn" onClick={download}>
       <Download size={15} />
-      Export CSV
+      {t('Export CSV')}
     </button>
   );
 }
@@ -124,8 +125,8 @@ export function Bars({
   return (
     <figure className="bars">
       <figcaption>
-        {rows.length > limit ? `First ${limit} of ${rows.length} groups · ` : ''}
-        {unit}
+        {rows.length > limit && <>{t('First {limit} of {count} groups', { limit, count: rows.length })} · </>}
+        {t(unit)}
       </figcaption>
       {rows.slice(0, limit).map((r, i) => (
         <div className="bar-row" key={i}>
@@ -143,16 +144,16 @@ export function MetricStrip({ v }: { v: Stats }) {
   return (
     <dl className="metric-strip">
       <div>
-        <dt>Matching requests</dt>
+        <dt>{t('Matching requests')}</dt>
         <dd>{format(v.count)}</dd>
       </div>
       <div>
-        <dt>Currently closed</dt>
+        <dt>{t('Currently closed')}</dt>
         <dd>{v.closed_percent === null ? '—' : format(v.closed_percent) + '%'}</dd>
       </div>
       <div>
-        <dt>Median closure</dt>
-        <dd>{v.hours === null ? '—' : `${format(v.hours)} h`}</dd>
+        <dt>{t('Median closure')}</dt>
+        <dd>{v.hours === null ? '—' : t('{hours} h', { hours: format(v.hours) })}</dd>
       </div>
     </dl>
   );
@@ -160,13 +161,15 @@ export function MetricStrip({ v }: { v: Stats }) {
 export function Definition({ v }: { v: Stats }) {
   return (
     <details className="definition">
-      <summary>How closure is measured</summary>
+      <summary>{t('How closure is measured')}</summary>
       <p>
-        Recorded wall-clock hours, not exact elapsed time. Median among {format(v.eligible)} currently
-        closed requests with a nonnegative interval. Of {format(v.closed)} closed,{' '}
-        {format(v.missing_close)} have no close date and {format(v.negative)} have a reversed interval.{' '}
-        {format(v.other_status)} are not currently Closed. {format(v.over_year)} eligible intervals
-        exceed a year.
+        {t('Recorded wall-clock hours, not exact elapsed time. Median among {count} currently closed requests with a nonnegative interval.', { count: format(v.eligible) })}{' '}
+        {t('Of {closed} closed, {missing} have no close date and {negative} have a reversed interval.', {
+          closed: format(v.closed), missing: format(v.missing_close), negative: format(v.negative),
+        })}{' '}
+        {t('{other} are not currently Closed. {long} eligible intervals exceed a year.', {
+          other: format(v.other_status), long: format(v.over_year),
+        })}
       </p>
     </details>
   );

@@ -1,5 +1,6 @@
 """Production HTTP surface, independent of Docker, npm, or an installed live dataset."""
 
+import json
 from pathlib import Path
 
 import httpx
@@ -76,6 +77,32 @@ async def test_build_origin_and_api(bundle: Path) -> None:
             assert r.status_code == 404 and r.json() == {"detail": "Not Found"}
         assert (await c.post("/")).status_code == 405
         assert (await c.get("/", headers={"Host": "unapproved.invalid"})).status_code == 400
+
+
+def test_only_reachable_manifest_chunks_are_exposed(bundle: Path) -> None:
+    (bundle / ".vite").mkdir()
+    manifest = bundle / ".vite/manifest.json"
+    graph = {
+        "index.html": {"file": "assets/index-abcd1234.js", "dynamicImports": ["map"]},
+        "map": {
+            "file": "assets/map-aaaa1111.js",
+            "css": ["assets/map-aaaa1111.css"],
+            "imports": ["ui"],
+        },
+        "ui": {"file": "assets/ui-bbbb2222.js", "imports": ["map"]},
+        "unrelated": {"file": "assets/report-cccc3333.js"},
+    }
+    for name in ["map-aaaa1111.js", "map-aaaa1111.css", "ui-bbbb2222.js", "report-cccc3333.js"]:
+        (bundle / "assets" / name).write_bytes(b"chunk")
+    manifest.write_text(json.dumps(graph))
+    actual = production.public_bundle(bundle)
+    assert actual["/assets/map-aaaa1111.css"] == (b"chunk", "text/css")
+    assert actual["/assets/ui-bbbb2222.js"] == (b"chunk", "text/javascript")
+    assert "/assets/report-cccc3333.js" not in actual and "/.vite/manifest.json" not in actual
+    graph["map"]["file"] = "assets/../report-cccc3333.js"
+    manifest.write_text(json.dumps(graph))
+    with pytest.raises(ValueError, match="Unexpected build chunk"):
+        production.public_bundle(bundle)
 
 
 def test_reject_missing_or_unreviewed_build(bundle: Path) -> None:

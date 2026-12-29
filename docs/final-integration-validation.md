@@ -50,7 +50,7 @@ npm --prefix frontend run build
 git diff --check
 ```
 
-Start the two loopback servers from the [README](../README.md) with no access log. If the API was already running without reload before a backend change, restart **that owned process only**. To reproduce browser checks with an installed compatible Chromium:
+Start the two loopback servers from the [README](https://github.com/WYJbjtu/nyc311-urban-services/blob/f15d73158f6913f96117943d42e1f007f7923b7c/README.md) with no access log. If the API was already running without reload before a backend change, restart **that owned process only**. To reproduce browser checks with an installed compatible Chromium:
 
 ```sh
 CITYQUERY_BROWSER_PATH=/absolute/path/to/chrome node frontend/scripts/inspect.mjs

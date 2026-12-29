@@ -1,16 +1,11 @@
 """Mounted only on the separately launched local review origin."""
 
-import asyncio
-from collections.abc import Callable
-from threading import Lock
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
-from sqlalchemy import Connection
-from starlette.concurrency import run_in_threadpool
+from fastapi import APIRouter, Depends, Path, Query, Request
 
+from backend.app.api.reads import read
 from backend.app.api.v1 import DB, unique_parameters
-from backend.app.db.reader import Reader
 from backend.app.schemas.neighborhood import (
     AreaDetail,
     AreaMap,
@@ -23,47 +18,6 @@ from backend.app.services import neighborhood
 
 router = APIRouter(prefix="/api/v1/neighborhood", dependencies=[Depends(unique_parameters)])
 Window = Annotated[AreaWindow, Query()]
-
-
-async def read(request: Request, db: Reader, work: Callable[[Connection], dict]) -> dict:
-    # Never cancel a connection after checkout has returned it to another reader.
-    lock = Lock()
-    active = None
-    stopped = False
-
-    def worker() -> dict:
-        nonlocal active
-        with db.snapshot() as c:
-            with lock:
-                if stopped:
-                    raise HTTPException(499, "client_disconnected")
-                active = c.connection.driver_connection
-            try:
-                return work(c)
-            finally:
-                with lock:
-                    active = None
-
-    def cancel() -> None:
-        nonlocal stopped
-        with lock:
-            stopped = True
-            if active is not None:
-                active.cancel()
-
-    task = asyncio.create_task(run_in_threadpool(worker))
-    try:
-        while not task.done():
-            await asyncio.wait([task], timeout=0.1)
-            if not task.done() and await request.is_disconnected():
-                raise HTTPException(499, "client_disconnected")
-        return task.result()
-    finally:
-        if not task.done():
-            try:
-                await asyncio.to_thread(cancel)
-            finally:
-                await asyncio.gather(task, return_exceptions=True)
 
 
 @router.get("/boundaries", response_model=Boundaries)

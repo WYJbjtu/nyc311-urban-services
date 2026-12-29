@@ -1,0 +1,68 @@
+.transit-research { --measure: var(--accent); min-width: 0; overflow-wrap: anywhere; }
+.transit-research .research-controls > .transit-input,
+.transit-research .research-controls > .transit-wide { flex: 2 1 14rem; }
+.transit-research .transit-input label { font-size: .89rem; }
+.transit-research .transit-run {
+  color: var(--surface);
+  background: var(--accent-text);
+  border-color: var(--accent-text);
+  font-weight: 600;
+  min-height: 2.5rem;
+  padding: .4rem 1rem;
+}
+.transit-research .transit-run:disabled { background: var(--muted); cursor: default; }
+.transit-research .transit-run:enabled:hover { background: var(--ink); }
+.transit-research .research-values h2 { margin: .7rem 0 .3rem; }
+.transit-research .research-values h2 time { white-space: nowrap; }
+.transit-research .research-values td { vertical-align: top; }
+@media (min-width: 45.01rem) {
+  .transit-research .research-values :is(td, th) { overflow-wrap: normal; }
+  .transit-research .research-values [data-column="Range (min)"] { white-space: nowrap; }
+}
+.transit-research .research-values td small { font-weight: 400; color: var(--muted); }
+.transit-research .transit-links { display: flex; flex-wrap: wrap; gap: .15rem .9rem; }
+.transit-research .transit-links > * { white-space: nowrap; }
+.transit-options { margin-bottom: .75rem; }
+.transit-options > summary { color: var(--accent-text); font-weight: 600; padding-block: .55rem; width: fit-content; }
+.transit-housing { border-block: 1px solid var(--rule); margin-top: .85rem; }
+.transit-shortlist { background: var(--canvas); padding: .75rem; margin-block: .65rem 1rem; }
+.transit-shortlist li { margin-bottom: .5rem; }
+.transit-shortlist > details > summary { padding-block: .45rem; color: var(--accent-text); font-weight: 600; }
+.transit-research .view-switch button { white-space: normal; text-wrap: balance; line-height: 1.3; }
+.transit-research .transit-options + .transit-options { margin-top: -.35rem; }
+.transit-research .research-coverage button:disabled { color: var(--muted); cursor: default; }
+.transit-research .transit-options > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.transit-shortlist ol { padding-inline-start: 1.4rem; }
+.transit-shortlist .research-controls label { flex: 1 1 17rem; max-width: 28rem; min-width: 0; }
+.transit-shortlist select { max-width: 100%; }
+.transit-research .transit-checks { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin: .6rem 0; }
+.transit-research .transit-checks label { flex-direction: row; align-items: center; gap: .45rem; font-size: .92rem; font-weight: 500; min-height: 2.35rem; }
+.transit-research .transit-checks input { width: 1rem; min-height: 1rem; accent-color: var(--accent); }
+.transit-origins { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); margin-top: .7rem; }
+.transit-origins > div { display: flex; gap: .25rem; align-items: end; min-width: 0; }
+.transit-origins .transit-input { flex: 1; }
+.transit-origins button { min-width: 2.7rem; }
+.transit-samples {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin: .3rem 0 1rem;
+  background: var(--canvas);
+  padding: .8rem;
+}
+.transit-samples svg { width: 100%; max-height: 22rem; }
+.transit-samples circle { cursor: pointer; }
+.transit-samples circle:hover { stroke: var(--ink); stroke-width: 2; }
+.transit-samples figcaption { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; font-size: .94rem; }
+.transit-samples figcaption small { color: var(--muted); }
+@media (max-width: 45rem) {
+  .transit-samples { grid-template-columns: minmax(0, 1fr); gap: .4rem; padding: .5rem; }
+  .transit-research .view-switch button { flex: 1; min-width: 0; font-size: .95rem; padding-inline: .25rem; }
+  .transit-research .research-controls > :is(.transit-input, .transit-wide, .transit-run),
+  .transit-research .transit-housing .research-controls > label { grid-column: 1 / -1; }
+  .transit-research .transit-links a { display: flex; align-items: center; min-height: 2.35rem; }
+  .transit-research .research-values td:has(.transit-links) { grid-column: 1 / -1; }
+  .transit-research .transit-run { width: 100%; }
+  .transit-research .transit-checks { gap: .1rem .65rem; }
+}

@@ -1,7 +1,8 @@
 import { apiParams, href, type Scope } from '../analysis/scope';
 import { supportedFilters } from '../analysis/neighborhood';
 import type { Snapshot } from '../api/snapshot';
-import { AreaSummary } from '../components/NeighborhoodMap';
+import { AreaSummary } from '../components/AreaSummary';
+import { t } from '../i18n';
 
 export function NeighborhoodAnalysis({
   v,
@@ -30,23 +31,22 @@ export function NeighborhoodAnalysis({
     params.has('through');
   return (
     <section className="sheet area-analysis">
-      <div className="section-marker">Neighborhood review · {code}</div>
+      <div className="section-marker">{t('Neighborhood review')} · {code}</div>
       <p>
-        {v.borough} · Reported district {v.district} · {v.from} through {v.through}
+        {t(v.borough)} · {t('Reported district')} {v.district} · {v.from} {t('through')} {v.through}
       </p>
       {p && ok ? (
         <>
-          <p>All problems · Only requests uniquely matched to this NTA.</p>
+          <p>{t('All problems · Only requests uniquely matched to this NTA.')}</p>
           <AreaSummary code={code} p={p} />
         </>
       ) : (
-        <p role="alert">Unsupported neighborhood scope. Select an area from Explore.</p>
+        <p role="alert">{t('Unsupported neighborhood scope. Choose a district in Regional overview.')}</p>
       )}
       <p>
-        Problem, agency, area, closure, trend and cross-tabulation reports, individual records and CSV
-        are unavailable at neighborhood level. Primary navigation returns to district scope.
+        {t('Problem, agency, area, closure, trend and cross-tabulation reports, individual records and CSV are unavailable at neighborhood level. Primary navigation returns to district scope.')}
       </p>
-      <a href={href('quick-analysis', v)}>Analyze the whole reported district instead</a>
+      <a href={href('quick-analysis', v)}>{t('Analyze the whole reported district instead')}</a>
     </section>
   );
 }

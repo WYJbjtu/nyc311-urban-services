@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ArrowRight, Copy } from 'lucide-react';
 import { format, object, useApi } from '../api/atlas';
 import { SelectField } from '../components/Filters';
 import { QueryResult } from '../components/QueryResult';
 import { Table } from '../components/Report';
+import { t } from '../i18n';
 interface Measure {
   rows: number;
   layout: string;
@@ -74,14 +75,14 @@ const model = [
     'FK source_id; (source_id, agency_code); category_id',
   ],
 ];
-const caption = (x: string) => x.replaceAll('_', ' ');
+const caption = (x: string) => t(x.replaceAll('_', ' '));
 function SQL({ data }: { data: Evidence }) {
   const [i, set] = useState('0'),
     [msg, say] = useState('');
   const q = data.contracts[Number(i)];
   return (
-    <section className="lab-section">
-      <h2>SQL contracts</h2>
+    <>
+      <h2>{t('SQL contracts')}</h2>
       <SelectField
         name="Query definition"
         value={i}
@@ -96,9 +97,9 @@ function SQL({ data }: { data: Evidence }) {
           </option>
         ))}
       </SelectField>
-      <p>{q.purpose}</p>
+      <p>{t(q.purpose)}</p>
       <div className="code-toolbar">
-        <span>PostgreSQL · parameterized definition</span>
+        <span>{t('PostgreSQL · parameterized definition')}</span>
         <button
           onClick={async () => {
             try {
@@ -109,9 +110,9 @@ function SQL({ data }: { data: Evidence }) {
             }
           }}
         >
-          <Copy size={14} /> Copy SQL
+          <Copy size={14} /> {t('Copy SQL')}
         </button>
-        <span role="status">{msg}</span>
+        <span role="status">{t(msg)}</span>
       </div>
       <pre tabIndex={0}>
         <code>
@@ -122,7 +123,7 @@ function SQL({ data }: { data: Evidence }) {
             .map((s, j) => (j % 2 ? <b key={j}>{s}</b> : s))}
         </code>
       </pre>
-    </section>
+    </>
   );
 }
 function Experiments({ d }: { d: Evidence }) {
@@ -142,12 +143,9 @@ function Experiments({ d }: { d: Evidence }) {
       </option>
     ));
   return (
-    <section className="lab-section">
-      <h2>Storage and query performance</h2>
-      <p>
-        Matched temporary relations; table bytes include TOAST. Dimension bytes are already included in
-        totals. Pilot and campaign use different distributions and selection orders.
-      </p>
+    <>
+      <h2>{t('Storage and query performance')}</h2>
+      <p>{t('Matched temporary relations; table bytes include TOAST. Dimension bytes are already included in totals. Pilot and campaign use different distributions and selection orders.')}</p>
       <Table
         caption="Baseline storage by cohort and layout"
         columns={[
@@ -160,8 +158,8 @@ function Experiments({ d }: { d: Evidence }) {
           'Dimensions (bytes)',
         ].map((title, i) => ({ title, num: i >= 2 }))}
         rows={base.map((r) => [
-          `${r.series} · ${format(r.rows)}`,
-          r.layout,
+          `${t(r.series)} · ${format(r.rows)}`,
+          t(r.layout),
           ...[r.table_bytes, r.index_bytes, r.total_bytes, r.bytes_per_request, r.dimension_bytes].map(
             format,
           ),
@@ -186,13 +184,11 @@ function Experiments({ d }: { d: Evidence }) {
         </SelectField>
       </div>
       <p>
-        {m.series} · {m.measured_at.slice(0, 10)} UTC · {m.selection} · PostgreSQL 16.16 / PostGIS 3.7.
-        Warm, alternating layouts after answer parity. Client time includes round trip and result
-        transfer, not browser rendering.
+        {t(m.series)} · {m.measured_at.slice(0, 10)} UTC · {m.selection} · PostgreSQL 16.16 / PostGIS 3.7.
+        {' '}{t('Warm, alternating layouts after answer parity. Client time includes round trip and result transfer, not browser rendering.')}
       </p>
       <p>
-        {format(q.matched)} matching facts{q.agency && ` · Agency ${q.agency}`} · {q.repetitions}{' '}
-        measured reads
+        {t('{n} matching facts', { n: format(q.matched) })}{q.agency && ` · ${t('Agency')} ${q.agency}`} · {t('{n} measured reads', { n: q.repetitions })}
       </p>
       <Table
         caption="Read trial timings"
@@ -204,19 +200,18 @@ function Experiments({ d }: { d: Evidence }) {
           ['PostgreSQL execution', q.server_ms],
           ['Client latency', q.client_ms],
         ].map(([title, val]) => [
-          title as string,
+          t(title as string),
           ...(['median', 'min', 'max'] as const).map((k) => format((val as Spread)[k])),
         ])}
       />
       <p>
-        Selected layout: {format(m.total_bytes)} bytes · 1,000-key upsert probe {format(m.upsert_ms)} ms{' '}
-        ({m.write_repetitions} trial{m.write_repetitions !== 1 ? 's' : ''})
-        {m.build_ms !== null && ` · index build ${format(m.build_ms)} ms`}
-        {m.load_ms !== null && ` · layout insert ${format(m.load_ms)} ms`}. Server plan and client timer
-        are separate executions.
+        {t('Selected layout: {bytes} bytes · 1,000-key upsert probe {time} ms', { bytes: format(m.total_bytes), time: format(m.upsert_ms) })}
+        {' '}({t(m.write_repetitions === 1 ? '1 trial' : '{n} trials', { n: m.write_repetitions })})
+        {m.build_ms !== null && ` · ${t('index build')} ${format(m.build_ms)} ms`}
+        {m.load_ms !== null && ` · ${t('layout insert')} ${format(m.load_ms)} ms`}. {t('Server plan and client timer are separate executions.')}
       </p>
       <details>
-        <summary>Representative plan and buffers</summary>
+        <summary>{t('Representative plan and buffers')}</summary>
         <Table
           caption="Median server run, redacted plan tree order"
           columns={[
@@ -241,82 +236,69 @@ function Experiments({ d }: { d: Evidence }) {
           ])}
         />
       </details>
-      <h3>Index decision</h3>
-      <p>
-        At 1M the temporary (agency_code, created_at DESC, request_id DESC) index reduced selective DCWP
-        normalized server median from 2.950 to 0.096 ms, but cost 40,583,168 additional bytes and did not
-        speed broad NYPD search. It needs additional storage and maintenance. Keep the time-page and
-        partial spatial indexes; no permanent agency candidate.
-      </p>
-    </section>
+      <h3>{t('Index decision')}</h3>
+      <p>{t('At 1M the temporary (agency_code, created_at DESC, request_id DESC) index reduced selective DCWP normalized server median from 2.950 to 0.096 ms, but cost 40,583,168 additional bytes and did not speed broad NYPD search. It needs additional storage and maintenance. Keep the time-page and partial spatial indexes; no permanent agency candidate.')}</p>
+    </>
   );
 }
-export function LabPage() {
+function EvidenceSection({ archive, label, children }: { archive: boolean; label: string; children: ReactNode }) {
+  const content = <section className="lab-section">{children}</section>;
+  if (!archive) return content;
+  return (
+    <details className="lab-evidence">
+      <summary>{t(label)}</summary>
+      {content}
+    </details>
+  );
+}
+export function LabPage({ archive = false }: { archive?: boolean }) {
   const q = useApi('lab', {}, decode);
   return (
     <div className="lab">
-      <section className="lab-section">
-        <h2>Application architecture</h2>
+      <EvidenceSection archive={archive} label="Application architecture & relational model">
+        <h2>{t('Application architecture')}</h2>
         <ol className="pipeline">
           {stages.map(([k, v], i) => (
             <li key={k}>
               <strong>{k}</strong>
-              <span>{v}</span>
+              <span>{t(v)}</span>
               {i < 4 && <ArrowRight size={15} />}
             </li>
           ))}
         </ol>
-        <h2>Relational model</h2>
+        <h2>{t('Relational model')}</h2>
         <Table
           caption="Four related tables"
           columns={['Relation', 'Primary key', 'Constraint', 'Relationship'].map((title) => ({ title }))}
-          rows={model.map(([a, ...rest]) => [<code>{a}</code>, ...rest])}
+          rows={model.map(([a, ...rest]) => [<code>{a}</code>, ...rest.map(s => t(s))])}
         />
-        <small>
-          Requests are unique within a feed. Categories share an exact global label. Reported names
-          remain on requests, not last-seen replacements for agency names.
-        </small>
-      </section>
+        <small>{t('Requests are unique within a feed. Categories share an exact global label. Reported names remain on requests, not last-seen replacements for agency names.')}</small>
+      </EvidenceSection>
       <QueryResult query={q}>
         {(d) => (
           <>
-            <section className="lab-section">
-              <h2>Data engineering</h2>
+            <EvidenceSection archive={archive} label="Data engineering & campaign checks">
+              <h2>{t('Data engineering')}</h2>
               <p>
-                <strong>{format(d.accepted)} accepted requests.</strong> {d.months.length} complete
-                months (Jan–Oct 2025), plus a partial December 2024 pilot. {format(d.disposition.insert)}{' '}
-                campaign inserts and {format(d.disposition.update)} updates. Zero rejections or conflicts
-                in the accepted campaign.
+                <strong>{t('{n} accepted requests.', { n: format(d.accepted) })}</strong>{' '}
+                {t('{months} complete months (Jan–Oct 2025), plus a partial December 2024 pilot. {insert} campaign inserts and {update} updates. Zero rejections or conflicts in the accepted campaign.',
+                  { months: d.months.length, insert: format(d.disposition.insert), update: format(d.disposition.update) })}
               </p>
-              <p>
-                Checksummed keyset pages preserve observation times. Atomic part and fact checkpoints
-                permit replay without duplicate keys. Conflicting or stale observations cannot silently
-                overwrite a newer fact. WGS84 validation compares both source representations;{' '}
-                {format(d.missing_points)} accepted requests lack a point. No incident coordinates are
-                published.
-              </p>
-            </section>
-            <SQL data={d} />
-            <Experiments d={d} />
-            <section className="lab-section">
-              <h2>Full-population application check</h2>
-              <p>
-                After a scoped board query and transaction-local custom planning, {d.routes_passed}/
-                {d.routes_tested} original API cases passed on the accepted database. Bronx:{' '}
-                {format(d.board_matches)} matching requests; median in-process client latency{' '}
-                {format(d.board_client_ms.median)} ms (range {format(d.board_client_ms.min)}–
-                {format(d.board_client_ms.max)} ms). The original run recorded one five-second
-                cancellation. These are separate runs, not a guarantee against future timeouts. The
-                ten-month citywide median-by-region query remains expensive.
-              </p>
-              <h2>Experiment limits</h2>
-              <p>
-                1k/5k pilot and 100k/1M campaign comparisons completed. The 3M dual-layout comparison
-                stopped: {d.stop_reason}. No 3M timing is available. Full-application API validation is a
-                separate workload. Upstream reads were not transactionally frozen, closure durations
-                follow recorded wall time, and cross-city portability is untested.
-              </p>
-            </section>
+              <p>{t('Checksummed keyset pages preserve observation times. Atomic part and fact checkpoints permit replay without duplicate keys. Conflicting or stale observations cannot silently overwrite a newer fact. WGS84 validation compares both source representations; {n} accepted requests lack a point. No incident coordinates are published.', { n: format(d.missing_points) })}</p>
+            </EvidenceSection>
+            <EvidenceSection archive={archive} label="SQL contracts & query definitions">
+              <SQL data={d} />
+            </EvidenceSection>
+            <EvidenceSection archive={archive} label="Storage, index trials & query optimization">
+              <Experiments d={d} />
+            </EvidenceSection>
+            <EvidenceSection archive={archive} label="Full-population validation & experiment limits">
+              <h2>{t('Full-population application check')}</h2>
+              <p>{t('After a scoped board query and transaction-local custom planning, {passed}/{tested} original API cases passed on the accepted database. Bronx: {matched} matching requests; median in-process client latency {median} ms (range {min}–{max} ms). The original run recorded one five-second cancellation. These are separate runs, not a guarantee against future timeouts. The ten-month citywide median-by-region query remains expensive.',
+                { passed: d.routes_passed, tested: d.routes_tested, matched: format(d.board_matches), median: format(d.board_client_ms.median), min: format(d.board_client_ms.min), max: format(d.board_client_ms.max) })}</p>
+              <h2>{t('Experiment limits')}</h2>
+              <p>{t('1k/5k pilot and 100k/1M campaign comparisons completed. The 3M dual-layout comparison stopped: {reason}. No 3M timing is available. Full-application API validation is a separate workload. Upstream reads were not transactionally frozen, closure durations follow recorded wall time, and cross-city portability is untested.', { reason: t(d.stop_reason) })}</p>
+            </EvidenceSection>
           </>
         )}
       </QueryResult>

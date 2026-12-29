@@ -90,13 +90,22 @@ def monthly(conn: Connection, window: CategoryWindow) -> dict[str, Any]:
     return report
 
 
-DATASET_SQL = """
+def dataset_sql(months: int = 0) -> str:
+    # Only fixed expressions are repeated; every receipt boundary is a bound timestamp.
+    extra = ""
+    if months:
+        bucket = "count(*) FILTER (WHERE created_at >= %s AND created_at < %s)"
+        extra = ", ARRAY[" + ", ".join([bucket] * months) + "] AS month_counts"
+    return f"""
 SELECT source_key, dataset_url, stats.* FROM data_sources CROSS JOIN (
     SELECT count(*) AS accepted_count, min(created_at) AS min_created_at,
            max(created_at) AS max_created_at, max(source_observed_at) AS latest_observed_at,
-           max(ingested_at) AS latest_ingested_at FROM service_requests
+           max(ingested_at) AS latest_ingested_at{extra} FROM service_requests
 ) AS stats
 """
+
+
+DATASET_SQL = dataset_sql()
 
 # Reviewed problem descriptors, not arbitrary reported free text. Null is not a redaction.
 DESCRIPTORS = frozenset(
